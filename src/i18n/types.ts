@@ -163,6 +163,25 @@ export interface Dictionary {
     };
     exploringNote: string;
   };
+  github: {
+    label: string;
+    heading: string;
+    contributionsLabel: string;
+    recentCommitsHeading: string;
+    recentReposHeading: string;
+    viewProfile: string;
+    lastSyncedLabel: string;
+    loadingText: string;
+    emptyText: string;
+    unavailableText: string;
+    rateLimitedText: string;
+    staleNote: string;
+    noDescription: string;
+    daySingular: string;
+    dayPlural: string;
+    lessLabel: string;
+    moreLabel: string;
+  };
   beyond: {
     index: string;
     heading: string;

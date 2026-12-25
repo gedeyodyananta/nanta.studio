@@ -11,27 +11,27 @@ export interface SetupItem {
 export const setupItems: SetupItem[] = [
   {
     id: "laptop",
-    category: { en: "Laptop", id: "Laptop" },
+    category: { en: "Workhorse", id: "Workhorse" },
     name: "Axioo Hype 7 X8",
   },
   {
     id: "phone",
-    category: { en: "Phone", id: "Ponsel" },
+    category: { en: "Daily driver", id: "Daily driver" },
     name: "iPhone 13 Pro",
   },
   {
     id: "keyboard",
-    category: { en: "Keyboard", id: "Keyboard" },
+    category: { en: "Keystrokes", id: "Keystrokes" },
     name: "AJAZZ x NACODEX AK820 Monochrome",
   },
   {
     id: "mouse",
-    category: { en: "Mouse", id: "Mouse" },
+    category: { en: "Pointer", id: "Pointer" },
     name: "Rexus TP10",
   },
   {
     id: "earphones",
-    category: { en: "Earphones", id: "Earphone" },
+    category: { en: "Soundtrack", id: "Soundtrack" },
     name: "TOZO AeroSound 3",
   },
 ];

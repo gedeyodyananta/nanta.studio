@@ -2002,6 +2002,262 @@ function cleanup(keepPendingWelcome = false): void {
   activeCleanupFns = [];
 }
 
+function setupGithubActivity(): void {
+  const sections = document.querySelectorAll<HTMLElement>("[data-github-section]");
+  sections.forEach((section) => {
+    const bodyEl = section.querySelector<HTMLElement>("[data-gh-state]");
+    const loadingEl = section.querySelector<HTMLElement>("[data-gh-loading]");
+    const msgEl = section.querySelector<HTMLElement>("[data-gh-message]");
+    const staleEl = section.querySelector<HTMLElement>("[data-gh-stale-note]");
+    const contentEl = section.querySelector<HTMLElement>("[data-gh-content]");
+    const totalWrap = section.querySelector<HTMLElement>("[data-gh-total]");
+    const totalCountEl = section.querySelector<HTMLElement>("[data-gh-total-count]");
+    const heatmapEl = section.querySelector<HTMLElement>("[data-gh-heatmap]");
+    const commitsEl = section.querySelector<HTMLUListElement>("[data-gh-commits]");
+    const reposEl = section.querySelector<HTMLUListElement>("[data-gh-repos]");
+    const syncEl = section.querySelector<HTMLElement>("[data-gh-sync]");
+    if (
+      !bodyEl ||
+      !loadingEl ||
+      !msgEl ||
+      !contentEl ||
+      !heatmapEl ||
+      !commitsEl ||
+      !reposEl ||
+      !syncEl
+    ) {
+      return;
+    }
+
+    const locale = section.dataset.locale === "id" ? "id-ID" : "en-US";
+    const endpoint = section.dataset.endpoint || "/api/github-activity";
+    const labelSynced = section.dataset.labelSynced || "Last synced";
+    const labelEmpty = section.dataset.labelEmpty || "No recent public activity yet.";
+    const labelUnavailable =
+      section.dataset.labelUnavailable || "Live GitHub activity is unavailable right now.";
+    const labelRateLimited =
+      section.dataset.labelRateLimited || "GitHub API rate limit reached. Try again shortly.";
+    const labelNoDesc = section.dataset.labelNoDesc || "No description provided.";
+    const daySingular = section.dataset.labelDaySingular || "contribution";
+    const dayPlural = section.dataset.labelDayPlural || "contributions";
+
+    const safeGithubUrl = (value: unknown): string => {
+      if (typeof value !== "string") return "";
+      return value.startsWith("https://github.com/") ? value : "";
+    };
+
+    const formatShortDate = (iso: string): string => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(d);
+    };
+
+    const formatSyncTime = (iso: string): string => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(d);
+    };
+
+    const showMessage = (state: string, text: string) => {
+      bodyEl.dataset.ghState = state;
+      loadingEl.hidden = true;
+      contentEl.hidden = true;
+      if (totalWrap) totalWrap.hidden = true;
+      if (staleEl) staleEl.hidden = true;
+      syncEl.hidden = true;
+      msgEl.textContent = text;
+      msgEl.hidden = false;
+    };
+
+    const controller = new AbortController();
+    activeCleanupFns.push(() => controller.abort());
+
+    void fetch(endpoint, { signal: controller.signal, headers: { Accept: "application/json" } })
+      .then(async (res) => {
+        if (controller.signal.aborted) return;
+        if (res.status === 429) {
+          showMessage("rate-limited", labelRateLimited);
+          return;
+        }
+        if (!res.ok) {
+          showMessage("unavailable", labelUnavailable);
+          return;
+        }
+
+        const data = (await res.json()) as {
+          totalContributions?: number;
+          weeks?: Array<Array<{ date?: string; count?: number; level?: number }>>;
+          recentCommits?: Array<{
+            repo?: string;
+            message?: string;
+            url?: string;
+            date?: string;
+          }>;
+          recentRepos?: Array<{
+            name?: string;
+            url?: string;
+            description?: string | null;
+            language?: string | null;
+            updatedAt?: string;
+          }>;
+          syncedAt?: string;
+          stale?: boolean;
+        };
+
+        if (controller.signal.aborted) return;
+
+        const weeks = Array.isArray(data.weeks) ? data.weeks : [];
+        const commits = Array.isArray(data.recentCommits) ? data.recentCommits.slice(0, 3) : [];
+        const repos = Array.isArray(data.recentRepos) ? data.recentRepos.slice(0, 3) : [];
+        const total = Math.max(0, Number(data.totalContributions ?? 0));
+
+        if (!weeks.length && !commits.length && !repos.length) {
+          showMessage("empty", labelEmpty);
+          return;
+        }
+
+        // Render heatmap cells safely via DOM APIs
+        const heatFrag = document.createDocumentFragment();
+        for (const week of weeks) {
+          if (!Array.isArray(week)) continue;
+          for (const day of week) {
+            const cell = document.createElement("span");
+            const count = Math.max(0, Number(day?.count ?? 0));
+            const lvl = Math.min(4, Math.max(0, Number(day?.level ?? 0)));
+            cell.className = "gh-cell";
+            cell.dataset.level = String(lvl);
+            const word = count === 1 ? daySingular : dayPlural;
+            if (day?.date) {
+              cell.title = `${day.date}: ${count} ${word}`;
+            }
+            heatFrag.appendChild(cell);
+          }
+        }
+        heatmapEl.replaceChildren(heatFrag);
+
+        // Render 3 recent public commits
+        const commitFrag = document.createDocumentFragment();
+        if (commits.length) {
+          for (const item of commits) {
+            const li = document.createElement("li");
+            li.className = "gh-row";
+
+            const top = document.createElement("div");
+            top.className = "gh-row-top";
+
+            const url = safeGithubUrl(item.url);
+            const link = url ? document.createElement("a") : document.createElement("span");
+            link.className = "gh-row-link";
+            link.textContent = item.repo || "repository";
+            if (link instanceof HTMLAnchorElement) {
+              link.href = url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+            }
+
+            const dateEl = document.createElement("span");
+            dateEl.className = "gh-row-meta";
+            dateEl.textContent = formatShortDate(item.date || "");
+
+            top.append(link, dateEl);
+
+            const msg = document.createElement("p");
+            msg.className = "gh-row-sub";
+            msg.textContent = item.message || "";
+
+            li.append(top, msg);
+            commitFrag.appendChild(li);
+          }
+        } else {
+          const emptyLi = document.createElement("li");
+          emptyLi.className = "gh-row";
+          const emptySub = document.createElement("p");
+          emptySub.className = "gh-row-sub";
+          emptySub.textContent = labelEmpty;
+          emptyLi.appendChild(emptySub);
+          commitFrag.appendChild(emptyLi);
+        }
+        commitsEl.replaceChildren(commitFrag);
+
+        // Render 3 recently updated public repos
+        const repoFrag = document.createDocumentFragment();
+        if (repos.length) {
+          for (const repo of repos) {
+            const li = document.createElement("li");
+            li.className = "gh-row";
+
+            const top = document.createElement("div");
+            top.className = "gh-row-top";
+
+            const url = safeGithubUrl(repo.url);
+            const link = url ? document.createElement("a") : document.createElement("span");
+            link.className = "gh-row-link";
+            link.textContent = repo.name || "repository";
+            if (link instanceof HTMLAnchorElement) {
+              link.href = url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+            }
+
+            const meta = document.createElement("span");
+            meta.className = "gh-row-meta";
+            meta.textContent = repo.language || formatShortDate(repo.updatedAt || "");
+
+            top.append(link, meta);
+
+            const desc = document.createElement("p");
+            desc.className = "gh-row-sub";
+            desc.textContent = repo.description || labelNoDesc;
+
+            li.append(top, desc);
+            repoFrag.appendChild(li);
+          }
+        } else {
+          const emptyLi = document.createElement("li");
+          emptyLi.className = "gh-row";
+          const emptySub = document.createElement("p");
+          emptySub.className = "gh-row-sub";
+          emptySub.textContent = labelEmpty;
+          emptyLi.appendChild(emptySub);
+          repoFrag.appendChild(emptyLi);
+        }
+        reposEl.replaceChildren(repoFrag);
+
+        if (totalWrap && totalCountEl) {
+          totalCountEl.textContent = total.toLocaleString(locale);
+          totalWrap.hidden = false;
+        }
+        if (staleEl) {
+          staleEl.hidden = !data.stale;
+        }
+        const syncedText = formatSyncTime(data.syncedAt || "");
+        if (syncedText) {
+          syncEl.textContent = `${labelSynced}: ${syncedText}`;
+          syncEl.hidden = false;
+        } else {
+          syncEl.hidden = true;
+        }
+
+        loadingEl.hidden = true;
+        msgEl.hidden = true;
+        contentEl.hidden = false;
+        bodyEl.dataset.ghState = data.stale ? "stale" : "ready";
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        showMessage("unavailable", labelUnavailable);
+      });
+  });
+}
+
 function init(): void {
   cleanup(true);
   const stored = getStoredTheme();
@@ -2019,6 +2275,7 @@ function init(): void {
   setupPreviewSwitch();
   setupChapterTabs();
   setupToolkitFilter();
+  setupGithubActivity();
   setupPhotoLightbox();
   setupSpotifyEmbed();
   setupBrandEasterEgg();

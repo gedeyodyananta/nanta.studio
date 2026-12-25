@@ -1,0 +1,408 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import { contactLinks } from "../../data/site";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const githubProfileUrl =
+  contactLinks.find((link) => link.id === "github")?.href ?? "https://github.com/gedeyodyananta";
+---
+
+<section
+  class="section-band hairline-t gh-section"
+  id="github"
+  data-github-section
+  data-locale={t.locale}
+  data-endpoint="/api/github-activity"
+  data-label-contributions={t.github.contributionsLabel}
+  data-label-synced={t.github.lastSyncedLabel}
+  data-label-empty={t.github.emptyText}
+  data-label-unavailable={t.github.unavailableText}
+  data-label-rate-limited={t.github.rateLimitedText}
+  data-label-stale={t.github.staleNote}
+  data-label-no-desc={t.github.noDescription}
+  data-label-day-singular={t.github.daySingular}
+  data-label-day-plural={t.github.dayPlural}
+>
+  <div class="container-shell">
+    <div class="gh-head">
+      <div class="gh-head-left">
+        <span class="gh-kicker type-meta">{t.github.label}</span>
+        <h2 class="type-display gh-heading">{t.github.heading}</h2>
+      </div>
+
+      <div class="gh-head-right">
+        <p class="gh-total type-body" data-gh-total hidden>
+          <strong class="gh-total-count font-display" data-gh-total-count>
+            0
+          </strong>
+          <span>{t.github.contributionsLabel}</span>
+        </p>
+        <a
+          href={githubProfileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="gh-profile-link type-meta"
+        >
+          <span>{t.github.viewProfile}</span>
+          <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+
+    <div class="gh-body" data-gh-state="loading">
+      <p class="gh-status-banner type-meta" data-gh-stale-note hidden>
+        {t.github.staleNote}
+      </p>
+
+      <div class="gh-state-msg type-body" data-gh-loading role="status" aria-live="polite">
+        <span class="gh-skeleton-bar" aria-hidden="true"></span>
+        <span>{t.github.loadingText}</span>
+      </div>
+
+      <p class="gh-state-msg type-body" data-gh-message role="status" aria-live="polite" hidden></p>
+
+      <div class="gh-content" data-gh-content hidden>
+        <div class="gh-heatmap-block">
+          <div class="gh-heatmap-scroll">
+            <div
+              class="gh-heatmap"
+              data-gh-heatmap
+              role="img"
+              aria-label={`@gedeyodyananta ${t.github.contributionsLabel}`}
+            ></div>
+          </div>
+          <div class="gh-legend type-meta" aria-hidden="true">
+            <span>{t.github.lessLabel}</span>
+            <span class="gh-cell" data-level="0"></span>
+            <span class="gh-cell" data-level="1"></span>
+            <span class="gh-cell" data-level="2"></span>
+            <span class="gh-cell" data-level="3"></span>
+            <span class="gh-cell" data-level="4"></span>
+            <span>{t.github.moreLabel}</span>
+          </div>
+        </div>
+
+        <div class="gh-lists">
+          <div class="gh-col">
+            <h3 class="gh-col-title type-meta">{t.github.recentCommitsHeading}</h3>
+            <ul class="gh-list" data-gh-commits></ul>
+          </div>
+
+          <div class="gh-col">
+            <h3 class="gh-col-title type-meta">{t.github.recentReposHeading}</h3>
+            <ul class="gh-list" data-gh-repos></ul>
+          </div>
+        </div>
+      </div>
+
+      <p class="gh-sync type-meta" data-gh-sync hidden></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gh-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: clamp(1.75rem, 3.2vw, 2.5rem);
+  }
+
+  .gh-head-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .gh-kicker {
+    color: var(--text-tertiary);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .gh-heading {
+    margin: 0;
+  }
+
+  .gh-head-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .gh-total {
+    margin: 0;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .gh-total[hidden],
+  .gh-status-banner[hidden],
+  .gh-state-msg[hidden],
+  .gh-content[hidden],
+  .gh-sync[hidden] {
+    display: none;
+  }
+
+  .gh-total-count {
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  .gh-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    transition:
+      color 160ms var(--ease-out-expo),
+      border-color 160ms var(--ease-out-expo);
+  }
+
+  .gh-profile-link:hover,
+  .gh-profile-link:focus-visible {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .gh-body {
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .gh-status-banner {
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border-left: 2px solid var(--accent);
+    color: var(--text-secondary);
+    background-color: color-mix(in srgb, var(--surface) 60%, transparent);
+  }
+
+  .gh-state-msg {
+    margin: 0;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .gh-skeleton-bar {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: 88px;
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--surface) 25%,
+      color-mix(in srgb, var(--surface-elevated) 75%, var(--border)) 50%,
+      var(--surface) 75%
+    );
+    background-size: 200% 100%;
+    animation: gh-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes gh-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gh-skeleton-bar {
+      animation: none;
+    }
+  }
+
+  .gh-content {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3vw, 2.4rem);
+  }
+
+  .gh-heatmap-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .gh-heatmap-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gh-heatmap {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+    grid-template-rows: repeat(7, 11px);
+    gap: 3px;
+    width: max-content;
+  }
+
+  .gh-heatmap :global(.gh-cell),
+  .gh-legend .gh-cell {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background-color: var(--surface);
+  }
+
+  .gh-heatmap :global(.gh-cell[data-level="0"]),
+  .gh-legend .gh-cell[data-level="0"] {
+    background-color: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  }
+
+  .gh-heatmap :global(.gh-cell[data-level="1"]),
+  .gh-legend .gh-cell[data-level="1"] {
+    background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .gh-heatmap :global(.gh-cell[data-level="2"]),
+  .gh-legend .gh-cell[data-level="2"] {
+    background-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  }
+
+  .gh-heatmap :global(.gh-cell[data-level="3"]),
+  .gh-legend .gh-cell[data-level="3"] {
+    background-color: color-mix(in srgb, var(--accent) 76%, transparent);
+  }
+
+  .gh-heatmap :global(.gh-cell[data-level="4"]),
+  .gh-legend .gh-cell[data-level="4"] {
+    background-color: var(--accent);
+  }
+
+  .gh-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    color: var(--text-tertiary);
+    align-self: flex-end;
+  }
+
+  .gh-lists {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+  }
+
+  .gh-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .gh-col-title {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .gh-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .gh-list :global(.gh-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-block: 0.72rem;
+    border-bottom: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .gh-list :global(.gh-row-top) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .gh-list :global(.gh-row-link) {
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .gh-list :global(.gh-row-link:hover),
+  .gh-list :global(.gh-row-link:focus-visible) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .gh-list :global(.gh-row-meta) {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .gh-list :global(.gh-row-sub) {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    overflow-wrap: break-word;
+  }
+
+  .gh-sync {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--text-tertiary);
+  }
+
+  @media (min-width: 768px) {
+    .gh-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .gh-head-right {
+      align-items: flex-end;
+    }
+
+    .gh-lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
