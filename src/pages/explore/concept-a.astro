@@ -1,0 +1,465 @@
+---
+import ExploreLayout from "../../layouts/ExploreLayout.astro";
+import { ArrowDownRight, RotateCcw } from "@lucide/astro";
+---
+
+<ExploreLayout
+  title="Concept A: Editorial Nameplate | Nanta Exploration"
+  active="a"
+  conceptLabel="CONCEPT A"
+>
+  <section class="poster-hero" data-explore-hero>
+    <!-- Ultra-minimal top strip (not a SaaS navbar) -->
+    <header class="poster-top">
+      <a href="/explore/concept-a/" class="top-mark">
+        Nanta
+      </a>
+      <nav class="top-links" aria-label="Primary">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a href="/id/" lang="id" class="top-lang">
+          ID
+        </a>
+      </nav>
+    </header>
+
+    <!-- Monumental full-width nameplate weaving behind/in front of the portrait -->
+    <div class="poster-stage">
+      <h1 class="sr-only">Gede Yodyananta (Nanta), Software Engineering Student from Bali</h1>
+
+      <div class="word-row word-top font-display" aria-hidden="true" data-ex-split>
+        GEDE
+      </div>
+
+      <!-- Portrait physically intersects the monumental letters -->
+      <figure class="portrait-pillar" data-depth="-14" data-ex-enter>
+        <div class="portrait-surface">
+          <div class="portrait-meta-top">
+            <span class="slot-label">PORTRAIT · 4:5</span>
+            <span class="slot-sub">Replace with approved photo</span>
+          </div>
+          <div class="portrait-guide" aria-hidden="true">
+            <span class="guide-oval"></span>
+            <span class="guide-arc"></span>
+          </div>
+        </div>
+
+        <!-- Integrated draggable WITA stamp anchored directly to portrait corner -->
+        <div class="wita-stamp" data-free-drag role="group" aria-label="Bali local time">
+          <span class="stamp-city">BALI</span>
+          <strong class="stamp-time" data-wita>
+            --:--
+          </strong>
+        </div>
+      </figure>
+
+      <div class="word-row word-bottom font-display" aria-hidden="true" data-ex-split>
+        NANTA
+      </div>
+
+      <!-- Free-floating draggable paper note living directly on the open canvas -->
+      <div
+        class="free-note"
+        data-free-drag
+        data-ex-enter
+        role="group"
+        aria-label="Handwritten note"
+      >
+        <span class="note-tape" aria-hidden="true"></span>
+        <p class="note-text font-display">
+          Always curious,
+          <br />
+          always evolving.
+        </p>
+      </div>
+
+      <!-- Small tilted sticker tab -->
+      <div class="free-chip" data-free-drag data-ex-enter role="group" aria-label="Student status">
+        Politeknik Negeri Bali
+      </div>
+    </div>
+
+    <!-- Clean editorial bottom strip — zero pill buttons -->
+    <footer class="poster-bottom" data-ex-enter>
+      <p class="poster-bio">
+        Software engineering student from Bali exploring code, visual design, and life outside the
+        screen.
+      </p>
+
+      <div class="poster-actions">
+        <button type="button" class="reset-link" data-drag-reset hidden>
+          <RotateCcw size={13} stroke-width={2} aria-hidden="true" />
+          <span>Reset notes</span>
+        </button>
+        <a href="/work/bali-scenic/" class="editorial-cta">
+          <span>Selected work: Bali Scenic</span>
+          <ArrowDownRight size={19} stroke-width={1.8} aria-hidden="true" />
+        </a>
+      </div>
+    </footer>
+  </section>
+</ExploreLayout>
+
+<style>
+  .poster-hero {
+    position: relative;
+    min-height: calc(100svh - 52px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1rem, 2.4vw, 1.85rem) clamp(1.1rem, 3.2vw, 2.8rem) clamp(1.25rem, 2.5vw, 1.75rem);
+    overflow: clip;
+  }
+
+  .poster-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+    z-index: 30;
+  }
+
+  .top-mark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .top-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.85rem, 2vw, 1.75rem);
+  }
+
+  .top-links a {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 160ms var(--ease-out-expo);
+  }
+
+  .top-links a:hover {
+    color: var(--text-primary);
+  }
+
+  .top-lang {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--border-strong);
+    color: var(--text-primary) !important;
+  }
+
+  /* Monumental Poster Stage */
+  .poster-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    min-height: 520px;
+  }
+
+  .word-row {
+    width: 100%;
+    text-align: center;
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.055em;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .word-top {
+    font-size: clamp(4.6rem, 20vw, 18.5rem);
+    color: var(--text-primary);
+    position: relative;
+    z-index: 2;
+    text-align: left;
+    padding-left: clamp(0rem, 1vw, 1rem);
+  }
+
+  .word-bottom {
+    font-size: clamp(4.4rem, 18.8vw, 17.2rem);
+    color: var(--accent);
+    position: relative;
+    z-index: 8;
+    text-align: right;
+    padding-right: clamp(0rem, 0.5vw, 0.75rem);
+    margin-top: clamp(-0.9rem, -3.5vw, -2.5rem);
+    pointer-events: none;
+  }
+
+  .portrait-pillar {
+    position: relative;
+    z-index: 5;
+    margin: clamp(-0.9rem, -2.6vw, -2.2rem) auto clamp(-0.85rem, -2.5vw, -2.2rem);
+    width: clamp(210px, 26vw, 330px);
+    aspect-ratio: 4 / 5;
+    transform: rotate(-1.8deg);
+  }
+
+  .portrait-surface {
+    width: 100%;
+    height: 100%;
+    padding: 0.9rem 1rem 1.25rem;
+    border-radius: 10px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    box-shadow: var(--shadow-frame);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portrait-meta-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    width: 100%;
+    text-align: left;
+  }
+
+  .portrait-guide {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0.34;
+  }
+
+  .guide-oval {
+    width: 62px;
+    height: 76px;
+    border-radius: 50%;
+    border: 1.8px solid var(--text-primary);
+  }
+
+  .guide-arc {
+    width: 126px;
+    height: 68px;
+    border-radius: 70px 70px 8px 8px;
+    border: 1.8px solid var(--text-primary);
+    border-bottom: none;
+  }
+
+  .slot-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+  }
+
+  .slot-sub {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  /* Draggable objects integrated straight onto the canvas */
+  [data-free-drag] {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  [data-free-drag]:active {
+    cursor: grabbing;
+  }
+
+  .wita-stamp {
+    position: absolute;
+    right: -28px;
+    top: 18%;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background-color: var(--text-primary);
+    color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(9deg);
+    z-index: 12;
+  }
+
+  .stamp-city {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    opacity: 0.78;
+  }
+
+  .stamp-time {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .free-note {
+    position: relative;
+    margin-top: 1.5rem;
+    padding: 0.85rem 1.15rem;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(3.2deg);
+    z-index: 11;
+  }
+
+  .note-tape {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width: 48px;
+    height: 15px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+  }
+
+  .note-text {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.12;
+    color: var(--text-primary);
+  }
+
+  .free-chip {
+    display: none;
+    position: absolute;
+    left: 7%;
+    bottom: 24%;
+    padding: 0.55rem 0.95rem;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-4deg);
+    z-index: 11;
+  }
+
+  /* Bottom editorial strip */
+  .poster-bottom {
+    position: relative;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .poster-bio {
+    margin: 0;
+    max-width: 42ch;
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .poster-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .reset-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.35rem 0;
+  }
+
+  .reset-link[hidden] {
+    display: none;
+  }
+
+  .editorial-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.15rem;
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .editorial-cta:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 900px) {
+    .poster-hero {
+      padding-bottom: 1.75rem;
+    }
+
+    .poster-stage {
+      min-height: 0;
+      padding-block: 0;
+    }
+
+    .portrait-pillar {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: 0;
+      transform: translate(-50%, -52%) rotate(-2deg);
+      width: clamp(235px, 23vw, 315px);
+    }
+
+    .word-top {
+      margin-bottom: clamp(4.5rem, 11vh, 7.5rem);
+    }
+
+    .word-bottom {
+      margin-top: 0;
+    }
+
+    .free-note {
+      position: absolute;
+      top: 12%;
+      right: 8%;
+      margin-top: 0;
+    }
+
+    .free-chip {
+      display: block;
+    }
+
+    .poster-bottom {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+</style>

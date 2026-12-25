@@ -1,0 +1,1031 @@
+---
+import { ArrowUpRight, Maximize2, Monitor, Smartphone } from "@lucide/astro";
+import { featuredProjects } from "../../data/projects";
+import { githubReposUrl } from "../../data/site";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="section-band work-section" id="work">
+  <div class="container-shell">
+    <div class="work-opener">
+      <div class="opener-left">
+        <h2 class="type-display section-title">{t.work.heading}</h2>
+      </div>
+    </div>
+
+    <div class="projects-stack">
+      {featuredProjects.map((project, pIdx) => {
+        const content = project.content[t.locale];
+        const isReversed = pIdx % 2 === 1;
+        const desktopMedia = project.previews.desktop;
+        const mobileMedia = project.previews.mobile;
+        const groupName = `${project.id}-home`;
+        const prefix = project.id;
+
+        return (
+          <article
+            class:list={[
+              "showcase-grid",
+              `is-${project.id}`,
+              { "is-reversed": isReversed, "has-divider": pIdx > 0 },
+            ]}
+            data-project={project.id}
+          >
+            {/* Visual preview column with independent Desktop / Mobile switcher */}
+            <div class="showcase-visuals" data-preview-switch>
+              <div class="preview-toolbar">
+                <div
+                  class="preview-tablist"
+                  role="tablist"
+                  aria-label={`${t.work.previewLabel}: ${project.title}`}
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`${prefix}-preview-desktop`}
+                    aria-selected="true"
+                    aria-controls={`${prefix}-panel-desktop`}
+                    data-preview-btn="desktop"
+                    class="preview-tab type-meta"
+                  >
+                    <Monitor size={14} stroke-width={2} aria-hidden="true" />
+                    <span>{t.work.previewDesktop}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`${prefix}-preview-mobile`}
+                    aria-selected="false"
+                    aria-controls={`${prefix}-panel-mobile`}
+                    tabindex="-1"
+                    data-preview-btn="mobile"
+                    class="preview-tab type-meta"
+                  >
+                    <Smartphone size={14} stroke-width={2} aria-hidden="true" />
+                    <span>{t.work.previewMobile}</span>
+                  </button>
+                </div>
+
+                <div class="opener-stamp">
+                  <span class="stamp-tape" aria-hidden="true" />
+                  <span class="type-meta">{content.badge}</span>
+                </div>
+              </div>
+
+              <div class="showcase-mat" transition:name={`project-media-${project.id}`}>
+                <span class="mat-tape" aria-hidden="true" />
+
+                <div
+                  role="tabpanel"
+                  id={`${prefix}-panel-desktop`}
+                  aria-labelledby={`${prefix}-preview-desktop`}
+                  data-preview-panel="desktop"
+                  class="preview-panel"
+                >
+                  <button
+                    type="button"
+                    class="frame-trigger"
+                    data-lightbox-trigger
+                    data-lightbox-group={groupName}
+                    data-lightbox-title={`${project.title} · ${t.work.previewDesktop}`}
+                    data-lightbox-caption={content.devDesktopCaption}
+                    data-lightbox-src={desktopMedia?.src ?? ""}
+                    data-lightbox-alt={desktopMedia?.alt[t.locale] ?? content.devDesktopCaption}
+                    data-lightbox-placeholder={desktopMedia ? "false" : "true"}
+                    aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewDesktop}`}
+                  >
+                    {desktopMedia ? (
+                      <img
+                        src={desktopMedia.src}
+                        width={desktopMedia.width}
+                        height={desktopMedia.height}
+                        alt={desktopMedia.alt[t.locale]}
+                        loading="lazy"
+                        class="real-preview-img is-desktop-shot"
+                      />
+                    ) : (
+                      <div
+                        class:list={[
+                          "frame-desktop dev-slot",
+                          { "is-atmos-slot": project.id === "atmos" },
+                        ]}
+                      >
+                        <div class="frame-top">
+                          <span class="dev-slot-tag">{content.devDesktopLabel}</span>
+                        </div>
+
+                        {project.id === "atmos" ? (
+                          <div class="atmos-art" aria-hidden="true">
+                            <div class="at-top">
+                              <span class="at-temp"></span>
+                              <span class="at-aqi"></span>
+                            </div>
+                            <div class="at-bars">
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                            </div>
+                          </div>
+                        ) : (
+                          <div class="wireframe-art" aria-hidden="true">
+                            <div class="wf-bar" />
+                            <div class="wf-hero" />
+                            <div class="wf-row">
+                              <div class="wf-block" />
+                              <div class="wf-block" />
+                              <div class="wf-block" />
+                            </div>
+                          </div>
+                        )}
+
+                        <div class="frame-bottom">
+                          <p class="frame-caption">{content.devDesktopCaption}</p>
+                          <span class="expand-hint type-meta" aria-hidden="true">
+                            <Maximize2 size={13} stroke-width={2} />
+                            <span>{t.work.openLightbox}</span>
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </button>
+                </div>
+
+                <div
+                  role="tabpanel"
+                  id={`${prefix}-panel-mobile`}
+                  aria-labelledby={`${prefix}-preview-mobile`}
+                  data-preview-panel="mobile"
+                  class="preview-panel"
+                  hidden
+                >
+                  <div class="mobile-stage">
+                    <div class="mobile-triptych">
+                      {mobileMedia.length > 0
+                        ? mobileMedia.slice(0, 3).map((shot, idx) => {
+                            const slideTitle = `${project.title} · ${t.work.previewMobile} ${idx + 1}`;
+                            const slideCaption =
+                              shot.caption?.[t.locale] ?? content.devMobileCaption;
+                            return (
+                              <button
+                                type="button"
+                                class:list={["frame-trigger mobile-shot-card", `pos-${idx}`]}
+                                data-lightbox-trigger
+                                data-lightbox-group={groupName}
+                                data-lightbox-title={slideTitle}
+                                data-lightbox-caption={slideCaption}
+                                data-lightbox-src={shot.src}
+                                data-lightbox-alt={shot.alt[t.locale]}
+                                data-lightbox-placeholder="false"
+                                aria-label={`${t.work.openLightbox}: ${slideTitle}`}
+                              >
+                                <img
+                                  src={shot.src}
+                                  width={shot.width}
+                                  height={shot.height}
+                                  alt={shot.alt[t.locale]}
+                                  loading="lazy"
+                                  class="real-preview-img is-mobile-shot"
+                                />
+                              </button>
+                            );
+                          })
+                        : [0, 1, 2].map((idx) => (
+                            <button
+                              type="button"
+                              class:list={["frame-trigger mobile-shot-card", `pos-${idx}`]}
+                              data-lightbox-trigger
+                              data-lightbox-group={groupName}
+                              data-lightbox-title={`${project.title} · ${t.work.previewMobile} ${idx + 1}`}
+                              data-lightbox-caption={content.devMobileCaption}
+                              data-lightbox-src=""
+                              data-lightbox-alt={content.devMobileCaption}
+                              data-lightbox-placeholder="true"
+                              aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewMobile} ${idx + 1}`}
+                            >
+                              <div class="frame-mobile-single dev-slot">
+                                {idx === 1 && (
+                                  <span class="dev-slot-tag">{content.devMobileLabel}</span>
+                                )}
+                                <div class="wf-mobile-lines" aria-hidden="true">
+                                  <span class="wf-m-block" />
+                                  <span class="wf-m-line" />
+                                  <span class="wf-m-line is-short" />
+                                  <span class="wf-m-block is-mini" />
+                                </div>
+                                {idx === 1 && (
+                                  <p class="frame-caption">{content.devMobileCaption}</p>
+                                )}
+                              </div>
+                            </button>
+                          ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Narrative + interactive chapter tabs */}
+            <div class="showcase-body">
+              <p class="project-tagline">{content.tagline}</p>
+
+              <h3 class="project-title font-display">{project.title}</h3>
+              <p class="type-lead project-summary">{content.summary}</p>
+
+              <dl class="project-meta-strip">
+                {content.meta.slice(0, 3).map((m) => (
+                  <div>
+                    <dt class="meta-k type-meta">{m.label}</dt>
+                    <dd class="meta-v">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {content.callout && <p class="sandbox-note">{content.callout}</p>}
+
+              <div class="chapter-widget" data-chapter-tabs>
+                <div
+                  class="chapter-tablist"
+                  role="tablist"
+                  aria-label={`${project.title} chapters`}
+                >
+                  {content.chapters.map((chapter, index) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      class="chapter-tab type-meta"
+                      id={`${prefix}-tab-${chapter.id}`}
+                      aria-controls={`${prefix}-panel-${chapter.id}`}
+                      aria-selected={index === 0 ? "true" : "false"}
+                      tabindex={index === 0 ? 0 : -1}
+                      data-tab-target={`${prefix}-${chapter.id}`}
+                    >
+                      {chapter.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div class="chapter-panels">
+                  {content.chapters.map((chapter, index) => (
+                    <div
+                      role="tabpanel"
+                      class="chapter-panel"
+                      id={`${prefix}-panel-${chapter.id}`}
+                      aria-labelledby={`${prefix}-tab-${chapter.id}`}
+                      hidden={index !== 0}
+                      data-tab-panel={`${prefix}-${chapter.id}`}
+                    >
+                      <h4 class="type-subheading chapter-heading">{chapter.heading}</h4>
+                      <p class="type-body chapter-body">{chapter.body}</p>
+                      {chapter.id === "stack" && (
+                        <ul class="stack-list" aria-label={content.stackHeading}>
+                          {project.stack.map((item) => (
+                            <li class="stack-item type-meta">{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {chapter.note && <p class="chapter-note type-meta">{chapter.note}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div class="work-cta-row">
+                <a href={project.slug[t.locale]} class="editorial-link" data-magnetic>
+                  <span>{content.readCaseStudy}</span>
+                  <ArrowUpRight size={19} stroke-width={1.9} aria-hidden="true" />
+                </a>
+
+                {project.demoUrl && content.liveDemoLabel && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="secondary-link type-meta"
+                  >
+                    <span>{content.liveDemoLabel}</span>
+                    <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                  </a>
+                )}
+
+                {project.repoUrl && content.repoLabel && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="secondary-link type-meta"
+                  >
+                    <span>{content.repoLabel}</span>
+                    <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="more-github-row hairline-t">
+      <a
+        href={githubReposUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="more-github-link type-meta"
+      >
+        <span>{t.work.moreOnGithub}</span>
+        <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work-section {
+    position: relative;
+  }
+
+  .work-opener {
+    margin-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+  }
+
+  .opener-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .project-tagline {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .section-title {
+    margin: 0;
+  }
+
+  .projects-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4rem, 8.5vw, 7rem);
+  }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .showcase-grid.has-divider {
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .showcase-visuals {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.55rem;
+    min-width: 0;
+  }
+
+  .preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .preview-tablist {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .preview-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition:
+      background-color 170ms var(--ease-out-expo),
+      color 170ms var(--ease-out-expo);
+  }
+
+  .preview-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .preview-tab[aria-selected="true"] {
+    background-color: var(--text-primary);
+    color: var(--bg);
+  }
+
+  .opener-stamp {
+    position: relative;
+    padding: 0.45rem 0.85rem;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-2deg);
+    color: var(--text-primary);
+  }
+
+  .is-atmos .opener-stamp {
+    transform: rotate(2deg);
+  }
+
+  .stamp-tape {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(4deg);
+    width: 40px;
+    height: 12px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    border-radius: 2px;
+  }
+
+  .showcase-mat {
+    position: relative;
+    padding: 0.75rem;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-frame);
+    transform: rotate(-1deg);
+  }
+
+  .is-atmos .showcase-mat {
+    transform: rotate(1.1deg);
+  }
+
+  .mat-tape {
+    position: absolute;
+    top: -11px;
+    left: 2.2rem;
+    width: 68px;
+    height: 19px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    transform: rotate(-5deg);
+    border-radius: 2px;
+    z-index: 3;
+  }
+
+  .is-atmos .mat-tape {
+    left: auto;
+    right: 2.2rem;
+    transform: rotate(6deg);
+  }
+
+  .preview-panel[hidden] {
+    display: none;
+  }
+
+  .frame-trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    border-radius: var(--radius-sm);
+    color: inherit;
+  }
+
+  .real-preview-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  .real-preview-img.is-desktop-shot {
+    aspect-ratio: 16 / 10;
+    object-position: top center;
+  }
+
+  .real-preview-img.is-mobile-shot {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    object-fit: contain;
+    box-shadow: var(--shadow-sticker);
+    background-color: var(--bg);
+  }
+
+  .frame-desktop {
+    width: 100%;
+    min-height: 225px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  @media (min-width: 560px) {
+    .frame-desktop {
+      aspect-ratio: 16 / 10;
+      min-height: 0;
+    }
+  }
+
+  .frame-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .frame-ratio {
+    color: var(--text-secondary);
+  }
+
+  .wireframe-art {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-block: auto;
+    padding-block: 0.45rem;
+    opacity: 0.65;
+  }
+
+  .wf-bar {
+    height: 10px;
+    width: 34%;
+    border-radius: 4px;
+    background-color: var(--border-strong);
+  }
+
+  .wf-hero {
+    height: clamp(54px, 11vw, 122px);
+    border-radius: 8px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent) 20%, transparent),
+      color-mix(in srgb, var(--sand) 24%, transparent)
+    );
+    border: 1px solid var(--border);
+  }
+
+  .wf-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+
+  .wf-block {
+    height: clamp(28px, 4.5vw, 52px);
+    border-radius: 6px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  /* Distinct ATMOS visual placeholder motif (telemetry bars instead of tourism wireframe) */
+  .is-atmos-slot {
+    background-color: color-mix(in srgb, var(--text-primary) 5%, var(--surface));
+  }
+
+  .atmos-art {
+    margin-block: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding-block: 0.75rem;
+    opacity: 0.72;
+  }
+
+  .at-top {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .at-temp,
+  .at-aqi {
+    height: clamp(44px, 7.5vw, 76px);
+    border-radius: 6px;
+    border: 1.5px solid var(--border-strong);
+    background-color: var(--surface-elevated);
+  }
+
+  .at-aqi {
+    background-color: color-mix(in srgb, var(--accent) 18%, var(--surface-elevated));
+  }
+
+  .at-bars {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.4rem;
+    align-items: end;
+    height: clamp(36px, 6vw, 62px);
+  }
+
+  .at-bars span {
+    border-radius: 3px 3px 0 0;
+    background-color: var(--border-strong);
+    height: 45%;
+  }
+
+  .at-bars span:nth-child(2n) {
+    height: 75%;
+    background-color: var(--accent);
+  }
+
+  .at-bars span:nth-child(3n) {
+    height: 60%;
+  }
+
+  .at-bars span:nth-child(5) {
+    height: 92%;
+  }
+
+  .frame-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .frame-caption {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  .expand-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .mobile-stage {
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: color-mix(in srgb, var(--surface) 45%, transparent);
+    border-radius: var(--radius-sm);
+    padding: clamp(0.75rem, 2vw, 1.15rem);
+    overflow: hidden;
+  }
+
+  .mobile-triptych {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(0.45rem, 1.3vw, 0.9rem);
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobile-shot-card {
+    position: relative;
+    height: 92%;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sticker);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    transition: transform 280ms var(--ease-spring);
+  }
+
+  .mobile-shot-card.pos-0 {
+    transform: rotate(-3deg) translateY(5px);
+  }
+
+  .mobile-shot-card.pos-1 {
+    height: 98%;
+    z-index: 2;
+    transform: translateY(-2px);
+  }
+
+  .mobile-shot-card.pos-2 {
+    transform: rotate(3deg) translateY(6px);
+  }
+
+  .mobile-shot-card:hover,
+  .mobile-shot-card:focus-visible {
+    z-index: 4;
+    transform: rotate(0deg) translateY(-4px) scale(1.03);
+  }
+
+  .real-preview-img.is-mobile-shot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 0;
+  }
+
+  .frame-mobile-single {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background-color: var(--surface-elevated);
+    padding: clamp(0.45rem, 1.2vw, 0.75rem);
+    box-shadow: none;
+  }
+
+  .wf-mobile-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-block: auto;
+  }
+
+  .wf-m-block {
+    height: 44px;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+    border: 1px solid var(--border);
+  }
+
+  .wf-m-block.is-mini {
+    height: 28px;
+    margin-top: 0.4rem;
+  }
+
+  .wf-m-line {
+    height: 7px;
+    border-radius: 3px;
+    background-color: var(--border);
+  }
+
+  .wf-m-line.is-short {
+    width: 65%;
+  }
+
+  .showcase-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+  }
+
+  .project-title {
+    margin: 0;
+    font-size: clamp(2.6rem, 5.8vw, 4.8rem);
+    font-weight: 800;
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+  }
+
+  .project-summary {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .project-meta-strip {
+    margin: 0.25rem 0 0;
+    padding-block: 1rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+  }
+
+  .meta-k {
+    display: block;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+  }
+
+  .meta-v {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+
+  .sandbox-note {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    border-inline-start: 2px solid var(--accent);
+    padding-inline-start: 0.85rem;
+  }
+
+  .chapter-widget {
+    margin-top: 0.35rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .chapter-tablist {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.25rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chapter-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chapter-tab {
+    position: relative;
+    flex-shrink: 0;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem 0.55rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .chapter-tab::after {
+    content: "";
+    position: absolute;
+    left: 0.55rem;
+    right: 0.55rem;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out-expo);
+  }
+
+  .chapter-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .chapter-tab[aria-selected="true"] {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .chapter-tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .chapter-panels {
+    padding-top: 1.15rem;
+    min-height: 210px;
+  }
+
+  .chapter-panel[hidden] {
+    display: none;
+  }
+
+  .chapter-heading {
+    margin: 0 0 0.55rem;
+  }
+
+  .chapter-body {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .chapter-note {
+    margin: 0.75rem 0 0;
+    color: var(--accent);
+  }
+
+  .stack-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.9rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .stack-item {
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .work-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
+    padding-top: 0.35rem;
+  }
+
+  .editorial-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.5vw, 1.32rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.14rem;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .editorial-link:hover {
+    color: var(--accent);
+  }
+
+  .secondary-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .secondary-link:hover {
+    color: var(--accent);
+  }
+
+  .more-github-row {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .more-github-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .more-github-link:hover {
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 1024px) {
+    .showcase-grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.92fr);
+    }
+
+    .showcase-grid.is-reversed {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);
+    }
+
+    .showcase-grid.is-reversed .showcase-visuals {
+      order: 2;
+    }
+
+    .showcase-grid.is-reversed .showcase-body {
+      order: 1;
+    }
+
+    .showcase-visuals {
+      position: sticky;
+      top: calc(var(--header-height) + 2.5rem);
+    }
+  }
+</style>

@@ -1,0 +1,209 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/manrope";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+import { Moon, Sun } from "@lucide/astro";
+
+interface Props {
+  title: string;
+  active: "a" | "b" | "c" | "d";
+  conceptLabel: string;
+}
+
+const { title, active, conceptLabel } = Astro.props;
+
+const themeInitScript = `(()=>{try{const s=localStorage.getItem("nanta-theme");const d=window.matchMedia("(prefers-color-scheme: dark)").matches;const th=s==="light"||s==="dark"?s:(d?"dark":"light");document.documentElement.dataset.theme=th;}catch{document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}})();`;
+
+const tabs = [
+  { id: "a", href: "/explore/concept-a/", label: "A · Nameplate" },
+  { id: "b", href: "/explore/concept-b/", label: "B · Desk Spread" },
+  { id: "c", href: "/explore/concept-c/", label: "C · Center Presence" },
+  { id: "d", href: "/explore/concept-d/", label: "D · Hybrid Studio" },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline set:html={themeInitScript} />
+  </head>
+  <body class="explore-body">
+    <main class="explore-main" id="main-content">
+      <slot />
+    </main>
+
+    <!-- Slim bottom exploration bar (never overlaps hero elements on desktop or mobile) -->
+    <nav class="explore-dock" aria-label="Hero exploration switcher">
+      <div class="dock-inner">
+        <span class="dock-caption type-meta">{conceptLabel}</span>
+        <div class="dock-tabs">
+          {tabs.map((tab) => (
+            <a
+              href={tab.href}
+              class:list={["dock-tab type-meta", { "is-active": active === tab.id }]}
+              aria-current={active === tab.id ? "page" : undefined}
+            >
+              <span class="dock-label-full">{tab.label}</span>
+              <span class="dock-label-short">{tab.id.toUpperCase()}</span>
+            </a>
+          ))}
+        </div>
+        <a href="/" class="dock-back type-meta">
+          Current /
+        </a>
+        <button
+          type="button"
+          class="dock-theme"
+          data-explore-theme
+          aria-label="Toggle light or dark theme"
+          title="Toggle light or dark theme"
+        >
+          <span class="ex-sun" aria-hidden="true">
+            <Sun size={15} stroke-width={2} />
+          </span>
+          <span class="ex-moon" aria-hidden="true">
+            <Moon size={15} stroke-width={2} />
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <script>
+      import "../scripts/explore";
+    </script>
+  </body>
+</html>
+
+<style>
+  .explore-body {
+    min-height: 100svh;
+    margin: 0;
+    padding-bottom: 58px;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  .explore-main {
+    min-height: calc(100svh - 58px);
+  }
+
+  /* Slim full-width footer bar — never overlaps hero elements on desktop or mobile */
+  .explore-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    background-color: color-mix(in srgb, var(--surface-elevated) 94%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .dock-inner {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 0.45rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .dock-caption {
+    display: none;
+    color: var(--text-secondary);
+    font-size: 0.68rem;
+  }
+
+  .dock-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .dock-label-full {
+    display: none;
+  }
+
+  .dock-label-short {
+    display: inline;
+  }
+
+  .dock-tab,
+  .dock-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding-inline: 0.7rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .dock-tab:hover,
+  .dock-back:hover {
+    color: var(--text-primary);
+    background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
+
+  .dock-tab.is-active {
+    background-color: var(--text-primary);
+    color: var(--bg);
+  }
+
+  .dock-back {
+    margin-inline-start: auto;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: 0.75rem;
+    border-radius: 0 7px 7px 0;
+  }
+
+  .dock-theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+  }
+
+  :global(:root[data-theme="light"]) .ex-sun,
+  :global(:root[data-theme="dark"]) .ex-moon {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .dock-label-full {
+      display: inline;
+    }
+
+    .dock-label-short {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .dock-caption {
+      display: inline;
+    }
+  }
+</style>

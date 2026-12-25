@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CaseStudyView from "../../components/CaseStudyView.astro";
+import { getDictionary } from "../../i18n/utils";
+
+const t = getDictionary("en");
+---
+
+<BaseLayout t={t} title={t.meta.projectTitle} description={t.meta.projectDescription}>
+  <CaseStudyView t={t} />
+</BaseLayout>

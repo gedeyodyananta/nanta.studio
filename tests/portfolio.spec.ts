@@ -1,0 +1,546 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import fs from "node:fs";
+import path from "node:path";
+
+const WIDTHS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
+const ROUTES = [
+  "/",
+  "/id/",
+  "/work/bali-scenic/",
+  "/id/proyek/bali-scenic/",
+  "/work/atmos/",
+  "/id/proyek/atmos/",
+];
+
+test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
+  test("excludes /explore/* routes from production dist/ and includes both case studies in sitemap", async () => {
+    expect(fs.existsSync(path.resolve("dist/explore"))).toBe(false);
+    const sitemap = fs.readFileSync(path.resolve("dist/sitemap-0.xml"), "utf8");
+    expect(sitemap).not.toContain("/explore/");
+    expect(sitemap).toContain("/work/bali-scenic/");
+    expect(sitemap).toContain("/id/proyek/bali-scenic/");
+    expect(sitemap).toContain("/work/atmos/");
+    expect(sitemap).toContain("/id/proyek/atmos/");
+  });
+
+  test("renders EN & ID routes with zero console errors, proper lang & hreflang", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    for (const route of ROUTES) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      const expectedLang = route.startsWith("/id/") ? "id" : "en";
+      await expect(page.locator("html")).toHaveAttribute("lang", expectedLang);
+      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+      await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
+      await expect(page.locator('link[rel="alternate"][hreflang="id"]')).toHaveCount(1);
+      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
+      await expect(page.locator("[data-monogram-eyes]")).toBeVisible();
+    }
+
+    expect(errors, `Unexpected console/page errors: ${errors.join("; ")}`).toHaveLength(0);
+  });
+
+  test("has no horizontal overflow across all target widths (EN & ID)", async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const route of ["/", "/id/", "/work/bali-scenic/", "/work/atmos/"]) {
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(route, { waitUntil: "networkidle" });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        );
+        expect(
+          overflow,
+          `Horizontal overflow on ${route} at ${width}px: ${overflow}px`
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("persists theme toggle across reload and respects explicit URLs", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const initial = await page.locator("html").getAttribute("data-theme");
+    const expected = initial === "dark" ? "light" : "dark";
+    await page.locator("[data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+
+    await page.goto("/id/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+  });
+
+  test("tracks pointer with monogram eyes and resets on mouseleave", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "Synthetic mouseleave behaves inconsistently in WebKit");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => !document.querySelector("[data-welcome-reveal]"));
+    await page.waitForTimeout(150);
+    const getPupil = () =>
+      page.evaluate(() => {
+        const el = document.querySelector("[data-pupil]");
+        return el ? getComputedStyle(el).transform : "none";
+      });
+    await page.mouse.move(1180, 720);
+    await page.waitForTimeout(450);
+    const looking = await getPupil();
+    expect(looking).not.toBe("none");
+    expect(looking).not.toBe("matrix(1, 0, 0, 1, 0, 0)");
+
+    await page.evaluate(() =>
+      document.documentElement.dispatchEvent(new MouseEvent("mouseleave", { bubbles: false }))
+    );
+    await page.waitForTimeout(450);
+    const reset = await getPupil();
+    expect(reset === "none" || reset === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
+  });
+
+  test("animates marquee, pauses reliably via button, and starts paused under reduced motion", async ({
+    page,
+    browser,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const getTx = () =>
+      page.evaluate(() => {
+        const el = document.querySelector(".marquee-track");
+        return el ? getComputedStyle(el).transform : "none";
+      });
+    const tx1 = await getTx();
+    await page.waitForTimeout(550);
+    const tx2 = await getTx();
+    expect(tx1).not.toBe(tx2);
+
+    await page.click("[data-marquee-toggle]");
+    await expect(page.locator("[data-marquee]")).toHaveAttribute("data-paused", "true");
+    await expect(page.locator("[data-marquee-toggle]")).toHaveAttribute("aria-pressed", "true");
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    );
+    const p1 = await getTx();
+    await page.waitForTimeout(500);
+    const p2 = await getTx();
+    expect(p1).toBe(p2);
+
+    const rmCtx = await browser.newContext({ reducedMotion: "reduce" });
+    const rmPage = await rmCtx.newPage();
+    await rmPage.goto("/", { waitUntil: "networkidle" });
+    await expect(rmPage.locator("[data-marquee]")).toHaveAttribute("data-paused", "true");
+    await rmCtx.close();
+  });
+
+  test("drags hero print, lifts z-index, and resets via Tidy desk", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => !document.querySelector("[data-welcome-reveal]"));
+    await page.waitForTimeout(150);
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".print-work");
+      return el && getComputedStyle(el).opacity === "1";
+    });
+    await page.waitForTimeout(300);
+    const card = page.locator(".print-work");
+    const before = await card.boundingBox();
+    expect(before).not.toBeNull();
+    const zBefore = await page.evaluate(() =>
+      Number(getComputedStyle(document.querySelector(".layer-work")!).zIndex)
+    );
+
+    await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      before!.x + before!.width / 2 - 110,
+      before!.y + before!.height / 2 - 60,
+      {
+        steps: 12,
+      }
+    );
+    await page.waitForTimeout(80);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+
+    const after = await card.boundingBox();
+    const zAfter = await page.evaluate(() =>
+      Number(getComputedStyle(document.querySelector(".layer-work")!).zIndex)
+    );
+    expect(Math.abs(after!.x - before!.x)).toBeGreaterThan(20);
+    expect(zAfter).toBeGreaterThan(zBefore);
+    const tidy = page.locator("[data-sticker-reset]");
+    await expect(tidy).toBeVisible();
+    await tidy.click();
+    await expect(tidy).toBeHidden();
+  });
+
+  test("features only Bali Scenic and ATMOS with More on GitHub link", async ({ page }) => {
+    for (const route of ["/", "/id/"]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("#work [data-project]")).toHaveCount(2);
+      await expect(page.locator('#work [data-project="bali-scenic"]')).toBeVisible();
+      await expect(page.locator('#work [data-project="atmos"]')).toBeVisible();
+
+      const bodyText = await page.locator("main").innerText();
+      expect(bodyText.toLowerCase()).not.toContain("linkvault");
+      expect(bodyText.toLowerCase()).not.toContain("ukmcc");
+
+      const moreLink = page.locator("#work .more-github-link");
+      await expect(moreLink).toHaveAttribute(
+        "href",
+        "https://github.com/gedeyodyananta?tab=repositories"
+      );
+      await expect(moreLink).toContainText(
+        route === "/id/" ? "Lainnya di GitHub" : "More on GitHub"
+      );
+    }
+
+    // Verify ATMOS live demo and GitHub repo links on homepage
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(
+      page.locator('[data-project="atmos"] a[href="https://atmos-weather-azure.vercel.app"]')
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        '[data-project="atmos"] a[href="https://github.com/gedeyodyananta/atmos-weather"]'
+      )
+    ).toBeVisible();
+  });
+
+  test("switches Bali Scenic desktop/mobile preview and operates photo lightbox", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Switch Desktop -> Mobile via click & back via ArrowLeft
+    const desktopTab = page.locator("#bali-scenic-preview-desktop");
+    const mobileTab = page.locator("#bali-scenic-preview-mobile");
+    await mobileTab.click();
+    await expect(mobileTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#bali-scenic-panel-mobile")).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(desktopTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#bali-scenic-panel-desktop")).toBeVisible();
+
+    // Open accessible lightbox, cycle with ArrowRight, close with Escape, focus returns
+    const trigger = page.locator("#bali-scenic-panel-desktop [data-lightbox-trigger]");
+    await trigger.click();
+    const dialog = page.locator("[data-photo-lightbox]");
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("[data-lb-counter]")).toContainText("1 / 4");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("[data-lb-counter]")).toContainText("2 / 4");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    // ATMOS mobile triptych renders 3 independent mobile screenshots
+    await page.locator("#atmos-preview-mobile").click();
+    await expect(page.locator("#atmos-panel-mobile")).toBeVisible();
+    await expect(page.locator("#atmos-panel-mobile [data-lightbox-trigger]")).toHaveCount(3);
+    await expect(page.locator("#bali-scenic-panel-desktop")).toBeVisible();
+
+    // About image trail is completely removed
+    await expect(page.locator("#about[data-image-trail-root]")).toHaveCount(0);
+    await expect(page.locator("#about .trail-layer")).toHaveCount(0);
+    // Bali Scenic uses temporary placeholders; ATMOS keeps live screenshots
+    await expect(page.locator("#bali-scenic-panel-desktop .dev-slot")).toBeVisible();
+    await page.locator("#atmos-preview-desktop").click();
+    await expect(page.locator("#atmos-panel-desktop img.real-preview-img")).toBeVisible();
+    // No autoplay audio elements anywhere
+    await expect(page.locator("audio[autoplay]")).toHaveCount(0);
+  });
+
+  test("opens Case Study galleries inside lightbox and steps through 5 slots", async ({ page }) => {
+    for (const route of ["/work/bali-scenic/", "/work/atmos/"]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await page.locator(".gallery-card.slot-0 [data-lightbox-trigger]").click();
+      await expect(page.locator("[data-lb-counter]")).toContainText("1 / 5");
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator("[data-lb-counter]")).toContainText("2 / 5");
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-photo-lightbox]")).toBeHidden();
+    }
+  });
+
+  test("moves draggable hero items via keyboard arrows and resets with Home", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => !document.querySelector("[data-welcome-reveal]"));
+    await page.waitForTimeout(150);
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".canvas-note");
+      return el && getComputedStyle(el).opacity === "1";
+    });
+    await page.waitForTimeout(250);
+
+    // All 5 draggable items must be keyboard-focusable with role description
+    const count = await page.locator("[data-free-drag][tabindex='0']").count();
+    expect(count).toBe(5);
+
+    const note = page.locator(".canvas-note");
+    const before = await note.boundingBox();
+    expect(before).not.toBeNull();
+    await note.focus();
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press("Shift+ArrowDown");
+    const afterMove = await note.boundingBox();
+    expect(afterMove!.x).toBeLessThan(before!.x - 20);
+    expect(afterMove!.y).toBeGreaterThan(before!.y + 20);
+
+    // Drag hint fades out and Tidy desk appears
+    await expect(page.locator("[data-drag-hint]")).toHaveClass(/is-dismissed/);
+    await expect(page.locator("[data-sticker-reset]")).toBeVisible();
+
+    // Home resets focused item back to origin
+    await page.keyboard.press("Home");
+    await page.waitForTimeout(450);
+    const afterReset = await note.boundingBox();
+    expect(Math.abs(afterReset!.x - before!.x)).toBeLessThanOrEqual(4);
+    expect(Math.abs(afterReset!.y - before!.y)).toBeLessThanOrEqual(4);
+  });
+
+  test("keeps mobile tap targets >=44px, skip-link hidden off-focus, and chapter tabs stable", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Skip link invisible by default, visible on focus
+    const skipOpacity = await page.evaluate(
+      () => getComputedStyle(document.querySelector(".skip-link")!).opacity
+    );
+    expect(skipOpacity).toBe("0");
+
+    // Check key mobile tap targets
+    const smallTargets = await page.evaluate(() => {
+      const bad: string[] = [];
+      document
+        .querySelectorAll("header .lang-btn, [role='tab'], [data-theme-toggle], [data-menu-open]")
+        .forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (r.width < 43.5 || r.height < 43.5) {
+            bad.push(
+              `${el.textContent?.trim() || el.getAttribute("aria-label")} (${Math.round(r.width)}x${Math.round(r.height)})`
+            );
+          }
+        });
+      return bad;
+    });
+    expect(smallTargets, `Sub-44px tap targets: ${smallTargets.join(", ")}`).toHaveLength(0);
+
+    // Case study mobile metadata last item spans both columns (no orphan cell)
+    await page.goto("/work/bali-scenic/", { waitUntil: "networkidle" });
+    const lastSpan = await page.evaluate(
+      () => getComputedStyle(document.querySelector(".case-meta-item:last-child")!).gridColumnStart
+    );
+    expect(lastSpan).toContain("span 2");
+
+    // Desktop #beyond height tightened well below previous 1709px
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => !document.querySelector("[data-welcome-reveal]"));
+    await page.waitForTimeout(150);
+    const beyondH = await page.evaluate(
+      () => document.getElementById("beyond")!.getBoundingClientRect().height
+    );
+    expect(beyondH).toBeLessThan(1250);
+  });
+
+  test("switches chapter tabs via click and keyboard arrows", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const firstTab = page.locator("#bali-scenic-tab-overview");
+    await firstTab.click();
+    await expect(firstTab).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#bali-scenic-tab-features")).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    await expect(page.locator("#bali-scenic-panel-features")).toBeVisible();
+    await page.locator("#bali-scenic-tab-stack").click();
+    await expect(page.locator("#bali-scenic-panel-stack")).toContainText("Midtrans Sandbox");
+
+    // ATMOS tabs operate independently
+    await page.locator("#atmos-tab-haze").click();
+    await expect(page.locator("#atmos-panel-haze")).toContainText("Palangkaraya");
+    await expect(page.locator("#bali-scenic-panel-stack")).toBeVisible();
+  });
+
+  test("filters Toolkit stickers, keeps Docker/Hermes under Exploring, and renders LinkedIn/email", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Navbar includes Toolkit link
+    await expect(page.locator('header .desktop-nav a[href$="#toolkit"]')).toBeVisible();
+
+    // Toolkit tabs filter cleanly + keyboard arrows work
+    const exploringTab = page.locator("#toolkit-tab-exploring");
+    await exploringTab.click();
+    await expect(exploringTab).toHaveAttribute("aria-selected", "true");
+    const exploringGroup = page.locator('[data-toolkit-group][data-category="exploring"]');
+    await expect(exploringGroup).toBeVisible();
+    await expect(exploringGroup).toContainText("Docker");
+    await expect(exploringGroup).toContainText("Hermes Agent");
+    await expect(exploringGroup).toContainText("Python");
+    await expect(page.locator('[data-toolkit-group][data-category="build"]').first()).toBeHidden();
+
+    // Keyboard ArrowRight wraps from Exploring back to All
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#toolkit-tab-all")).toHaveAttribute("aria-selected", "true");
+
+    // Journey milestones: exact degree, Semester 3, both CV internships, UKM & CHAT with real dates & certificates
+    const journey = page.locator("#about .journey-list");
+    await expect(journey).toContainText(
+      "Applied Bachelor's Degree in Software Engineering Technology"
+    );
+    await expect(journey).toContainText("Semester 3");
+    await expect(journey).toContainText("Alpha Creative");
+    await expect(journey).toContainText("Junior Computer");
+    await expect(journey).toContainText("UKM Computer Club");
+    await expect(journey).toContainText("2025 - 2026");
+    await expect(journey).toContainText("1 October 2026");
+    await expect(journey).toContainText("CHAT");
+    await expect(journey).toContainText("November 2026");
+    await expect(journey).toContainText("19 November 2026");
+    await expect(journey.locator(".journey-period", { hasText: "—" })).toHaveCount(0);
+    await expect(journey.locator(".journey-cert-btn")).toHaveCount(2);
+    await expect(journey).not.toContainText("Working toward AI Engineering");
+    // AI Engineering aspiration moved naturally into About narrative
+    await expect(page.locator("#about .about-copy")).toContainText("AI Engineer");
+
+    // Single Resume action (EN: "View Resume", no Download button or "Résumé")
+    const resumeLink = page.locator('#about a[href="/cv/CV_Nanta_EN.pdf"]');
+    await expect(resumeLink).toHaveCount(1);
+    await expect(resumeLink).toHaveText("View Resume");
+    await expect(resumeLink).toHaveAttribute("target", "_blank");
+    await expect(page.locator("#about .credentials-block")).toHaveCount(0);
+
+    // Toolkit hides Testing, PHPUnit, Vitest, Playwright, and Vite; shows Vercel & Cloudflare in Build & deployment
+    const toolkitText = await page.locator("#toolkit").innerText();
+    expect(toolkitText).not.toMatch(/\b(PHPUnit|Vitest|Playwright|Testing|Vite)\b/i);
+    const buildDeployGroup = page.locator("#toolkit .toolkit-group", {
+      hasText: "Build & deployment",
+    });
+    const buildDeployItems = await buildDeployGroup.locator(".sticker-name").allInnerTexts();
+    expect(buildDeployItems).toEqual(["Vercel", "Cloudflare"]);
+
+    // Beyond Code vinyl displays Raindance by Dave & Tems with direct Spotify iFrame API trigger
+    await expect(page.locator("#beyond")).toContainText("Raindance");
+    await expect(page.locator("#beyond")).toContainText("Dave & Tems");
+    await expect(page.locator("#beyond [data-spotify-toggle]")).toBeVisible();
+    await expect(page.locator("#beyond [data-spotify-toggle]")).toContainText("Play");
+    await expect(page.locator("#beyond iframe")).toHaveCount(0);
+
+    // Minimal footer has n., Gede Yodyananta, copyright year, last updated, and Back to top
+    const footer = page.locator("footer");
+    await expect(footer).toContainText("n.");
+    await expect(footer).toContainText("Gede Yodyananta");
+    await expect(footer).toContainText(String(new Date().getFullYear()));
+    await expect(footer).toContainText("Updated");
+    await expect(footer.locator("[data-back-to-top]")).toBeVisible();
+
+    // Subtle n. logo easter egg works at top of homepage without reloading
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator("[data-brand-lockup]").click();
+    await expect(page.locator("[data-brand-toast]")).toBeVisible();
+    await expect(page.locator("[data-brand-toast]")).toContainText("Hi from Bali!");
+
+    // No em dashes, en dashes, or "Résumé" in rendered main copy
+    const mainTextEn = await page.locator("main").innerText();
+    expect(mainTextEn).not.toMatch(/[—–]/);
+    expect(mainTextEn).not.toContain("Résumé");
+
+    // Contact displays updated LinkedIn, Spotify profile, and copyable public email
+    await expect(
+      page.locator('#contact a[href="https://www.linkedin.com/in/gedeyodyananta"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('#contact a[href="https://open.spotify.com/user/31wndz4iatn2rm7euvxgncpbiyo4"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('#contact [data-copy-email="gedeyodyananta14@gmail.com"]')
+    ).toBeVisible();
+
+    // Indonesian route swaps CV action ("Lihat CV") & degree wording and stays free of em/en dashes
+    await page.goto("/id/", { waitUntil: "networkidle" });
+    const cvLink = page.locator('#about a[href="/cv/CV_Nanta_ID.pdf"]');
+    await expect(cvLink).toHaveCount(1);
+    await expect(cvLink).toHaveText("Lihat CV");
+    await expect(page.locator("#about .journey-list")).toContainText(
+      "Sarjana Terapan Teknologi Rekayasa Perangkat Lunak"
+    );
+    const mainTextId = await page.locator("main").innerText();
+    expect(mainTextId).not.toMatch(/[—–]/);
+
+    // Branded 404 page renders cleanly with bilingual links
+    await page.goto("/tidak-ada/", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toContainText("404");
+    await expect(page.locator('main a[href="/"]')).toBeVisible();
+    await expect(page.locator('main a[href="/id/"]')).toBeVisible();
+  });
+
+  test("opens and closes mobile drawer with Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const openBtn = page.locator("[data-menu-open]");
+    const drawer = page.locator("[data-mobile-drawer]");
+    await openBtn.click();
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(openBtn).toBeFocused();
+  });
+
+  test("preserves active section hash across language switch", async ({ page }) => {
+    await page.goto("/#about", { waitUntil: "networkidle" });
+    const idLink = page.locator('header [data-lang-link="id"]').first();
+    await expect(idLink).toHaveAttribute("href", "/id/#about");
+  });
+
+  test("keeps core content readable without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("h1")).toContainText("Nanta");
+    await expect(page.locator("#work")).toBeVisible();
+    await expect(page.locator("#about")).toBeVisible();
+    await expect(page.locator("#contact")).toBeVisible();
+    await context.close();
+  });
+
+  test("passes axe-core WCAG AA checks in light and dark themes", async ({ page }) => {
+    for (const theme of ["light", "dark"] as const) {
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.waitForFunction(() => {
+        const els = Array.from(document.querySelectorAll("[data-hero-enter]"));
+        return els.length > 0 && els.every((el) => getComputedStyle(el).opacity === "1");
+      });
+      await page.evaluate((th) => {
+        document.documentElement.dataset.theme = th;
+      }, theme);
+      await page.waitForTimeout(250);
+
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+        .analyze();
+
+      expect(
+        results.violations,
+        `axe violations (${theme}): ${results.violations.map((v) => `${v.id}: ${v.help}`).join(" | ")}`
+      ).toHaveLength(0);
+    }
+  });
+});

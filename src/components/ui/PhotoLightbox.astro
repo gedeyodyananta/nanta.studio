@@ -1,0 +1,198 @@
+---
+import { ChevronLeft, ChevronRight, X } from "@lucide/astro";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<dialog
+  class="photo-lightbox"
+  data-photo-lightbox
+  aria-label={t.lightbox.dialogLabel}
+  data-placeholder-tag={t.lightbox.placeholderTag}
+  data-placeholder-note={t.lightbox.placeholderNote}
+>
+  <div class="lb-shell">
+    <header class="lb-bar">
+      <span class="lb-counter type-meta" data-lb-counter></span>
+      <button type="button" class="lb-close" data-lb-close aria-label={t.lightbox.close}>
+        <X size={20} stroke-width={2} aria-hidden="true" />
+      </button>
+    </header>
+
+    <div class="lb-stage">
+      <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label={t.lightbox.prev} hidden>
+        <ChevronLeft size={22} stroke-width={2} aria-hidden="true" />
+      </button>
+
+      <figure class="lb-figure">
+        <img class="lb-image" data-lb-img alt="" hidden />
+        <div class="lb-placeholder dev-slot" data-lb-placeholder hidden>
+          <span class="dev-slot-tag" data-lb-ph-tag>
+            {t.lightbox.placeholderTag}
+          </span>
+          <p class="lb-ph-title font-display" data-lb-ph-title></p>
+          <p class="lb-ph-note">{t.lightbox.placeholderNote}</p>
+        </div>
+        <figcaption class="lb-caption" data-lb-caption></figcaption>
+      </figure>
+
+      <button type="button" class="lb-nav lb-next" data-lb-next aria-label={t.lightbox.next} hidden>
+        <ChevronRight size={22} stroke-width={2} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .photo-lightbox {
+    padding: 0;
+    margin: auto;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    width: min(94vw, 1080px);
+    max-width: 1080px;
+    max-height: 92svh;
+    overflow: visible;
+  }
+
+  .photo-lightbox::backdrop {
+    background-color: rgba(16, 18, 15, 0.86);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .lb-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(0.85rem, 2vw, 1.35rem);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-frame);
+  }
+
+  .lb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .lb-counter {
+    color: var(--text-secondary);
+  }
+
+  .lb-close,
+  .lb-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    transition:
+      border-color 160ms var(--ease-out-expo),
+      color 160ms var(--ease-out-expo),
+      background-color 160ms var(--ease-out-expo);
+  }
+
+  .lb-close:hover,
+  .lb-nav:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .lb-nav[hidden] {
+    display: none;
+  }
+
+  .lb-stage {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+  }
+
+  .lb-figure {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .lb-image {
+    max-width: 100%;
+    max-height: 76svh;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-xs);
+    object-fit: contain;
+    background-color: var(--surface);
+  }
+
+  .lb-image[hidden],
+  .lb-placeholder[hidden] {
+    display: none;
+  }
+
+  .lb-placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: 62svh;
+    border-radius: var(--radius-sm);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .lb-ph-title {
+    margin: auto 0;
+    font-size: clamp(1.4rem, 3vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+
+  .lb-ph-note {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .lb-caption {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    text-align: center;
+    max-width: 62ch;
+  }
+
+  @media (max-width: 640px) {
+    .lb-stage {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .lb-figure {
+      width: 100%;
+      flex-basis: 100%;
+      order: -1;
+    }
+  }
+</style>

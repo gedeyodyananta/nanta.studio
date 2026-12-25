@@ -1,0 +1,374 @@
+---
+import { Bot, BrainCircuit, CodeXml, Database, Network, Palette, Sparkles } from "@lucide/astro";
+import {
+  toolkitItems,
+  type LucideIconName,
+  type ToolkitCategory,
+  type ToolkitGroupId,
+} from "../../data/toolkit";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+
+const tabs: Array<{ id: "all" | ToolkitCategory; label: string }> = [
+  { id: "all", label: t.toolkit.tabs.all },
+  { id: "build", label: t.toolkit.tabs.build },
+  { id: "tools", label: t.toolkit.tabs.tools },
+  { id: "ai", label: t.toolkit.tabs.ai },
+  { id: "exploring", label: t.toolkit.tabs.exploring },
+];
+
+const groupOrder: Array<{ id: ToolkitGroupId; category: ToolkitCategory; label: string }> = [
+  { id: "languages", category: "build", label: t.toolkit.groups.languages },
+  { id: "frameworks", category: "build", label: t.toolkit.groups.frameworks },
+  { id: "databases", category: "build", label: t.toolkit.groups.databases },
+  { id: "devTools", category: "tools", label: t.toolkit.groups.devTools },
+  { id: "designDocs", category: "tools", label: t.toolkit.groups.designDocs },
+  { id: "buildDeploy", category: "tools", label: t.toolkit.groups.buildDeploy },
+  { id: "aiAssisted", category: "ai", label: t.toolkit.groups.aiAssisted },
+  { id: "exploring", category: "exploring", label: t.toolkit.groups.exploring },
+];
+
+const grouped = groupOrder.map((g) => ({
+  ...g,
+  items: toolkitItems.filter((item) => item.group === g.id),
+}));
+
+const tiltPattern = [-1.4, 1.1, -0.8, 1.5, -1.1, 0.9];
+const iconMap: Record<LucideIconName, typeof Database> = {
+  database: Database,
+  code: CodeXml,
+  palette: Palette,
+  sparkles: Sparkles,
+  network: Network,
+  brain: BrainCircuit,
+  bot: Bot,
+};
+---
+
+<section class="section-band hairline-t toolkit-section" id="toolkit" data-toolkit-root>
+  <div class="container-shell">
+    <div class="toolkit-head">
+      <div class="toolkit-head-copy">
+        <h2 class="type-display toolkit-heading">{t.toolkit.heading}</h2>
+        <p class="type-body toolkit-intro">{t.toolkit.intro}</p>
+      </div>
+
+      <div
+        class="toolkit-tablist"
+        role="tablist"
+        aria-label={t.toolkit.filterLabel}
+        data-toolkit-tablist
+      >
+        {tabs.map((tab, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`toolkit-tab-${tab.id}`}
+            aria-selected={idx === 0 ? "true" : "false"}
+            tabindex={idx === 0 ? 0 : -1}
+            data-toolkit-filter={tab.id}
+            class="toolkit-tab"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="toolkit-groups" data-toolkit-groups>
+      {grouped.map((group) => (
+        <div
+          class:list={["toolkit-group", { "is-exploring-group": group.category === "exploring" }]}
+          data-toolkit-group
+          data-category={group.category}
+        >
+          <h3 class="group-label">{group.label}</h3>
+          <ul class="sticker-sheet" role="list">
+            {group.items.map((item, idx) => {
+              const FallbackIcon = item.lucide ? iconMap[item.lucide] : null;
+              const tilt = tiltPattern[(idx + group.label.length) % tiltPattern.length];
+              return (
+                <li>
+                  <span
+                    class:list={["tool-sticker", { "is-exploring": item.category === "exploring" }]}
+                    tabindex="0"
+                    style={`--tilt: ${tilt}deg; --brand-light: ${item.brandLight}; --brand-dark: ${item.brandDark};`}
+                  >
+                    <span class="sticker-logo" aria-hidden="true">
+                      {item.svg ? (
+                        <Fragment set:html={item.svg} />
+                      ) : FallbackIcon ? (
+                        <FallbackIcon size={17} stroke-width={1.9} />
+                      ) : null}
+                    </span>
+                    <span class="sticker-name">{item.name}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {group.category === "exploring" && (
+            <p class="exploring-note">{t.toolkit.exploringNote}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .toolkit-section {
+    position: relative;
+  }
+
+  .toolkit-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .toolkit-head-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .toolkit-heading,
+  .toolkit-intro {
+    margin: 0;
+  }
+
+  .toolkit-intro {
+    color: var(--text-secondary);
+    max-width: 44rem;
+  }
+
+  .toolkit-tablist {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.3rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toolkit-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolkit-tab {
+    position: relative;
+    flex-shrink: 0;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem 0.4rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .toolkit-tab::after {
+    content: "";
+    position: absolute;
+    left: 0.4rem;
+    right: 0.4rem;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out-expo);
+  }
+
+  .toolkit-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .toolkit-tab[aria-selected="true"] {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .toolkit-tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .toolkit-groups {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.65rem, 3vw, 2.35rem) clamp(1.75rem, 3.5vw, 3rem);
+  }
+
+  .toolkit-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .toolkit-group[hidden] {
+    display: none;
+  }
+
+  .toolkit-group.is-exploring-group {
+    border-top-style: dashed;
+    border-top-color: var(--border-strong);
+  }
+
+  .group-label {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .sticker-sheet {
+    list-style: none;
+    margin: 0;
+    padding: 0.15rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 0.7rem;
+  }
+
+  .tool-sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.52rem;
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 10px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sticker);
+    color: var(--text-primary);
+    transform: rotate(var(--tilt, 0deg));
+    transition:
+      transform 260ms var(--ease-spring),
+      border-color 180ms var(--ease-out-expo),
+      box-shadow 200ms var(--ease-out-expo);
+    cursor: default;
+  }
+
+  .tool-sticker.is-exploring {
+    background-color: var(--surface);
+    border-style: dashed;
+    border-color: var(--border-strong);
+  }
+
+  .sticker-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--text-primary);
+    transition: color 200ms var(--ease-out-expo);
+  }
+
+  .sticker-logo :global(svg) {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+
+  .sticker-name {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .tool-sticker:hover,
+  .tool-sticker:focus-visible {
+    transform: rotate(0deg) translateY(-3px);
+    border-color: var(--brand-light);
+    outline: none;
+  }
+
+  .tool-sticker:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 0 4px var(--accent);
+  }
+
+  .tool-sticker:hover .sticker-logo,
+  .tool-sticker:focus-visible .sticker-logo {
+    color: var(--brand-light);
+  }
+
+  :global(:root[data-theme="dark"]) .tool-sticker:hover,
+  :global(:root[data-theme="dark"]) .tool-sticker:focus-visible {
+    border-color: var(--brand-dark);
+  }
+
+  :global(:root[data-theme="dark"]) .tool-sticker:hover .sticker-logo,
+  :global(:root[data-theme="dark"]) .tool-sticker:focus-visible .sticker-logo {
+    color: var(--brand-dark);
+  }
+
+  .exploring-note {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .toolkit-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .toolkit-group.is-exploring-group {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .toolkit-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .toolkit-tablist {
+      flex-shrink: 0;
+    }
+
+    .toolkit-groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .toolkit-group.is-exploring-group {
+      grid-column: span 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tool-sticker {
+      transform: none;
+      transition: border-color 150ms ease;
+    }
+
+    .tool-sticker:hover,
+    .tool-sticker:focus-visible {
+      transform: none;
+    }
+  }
+</style>

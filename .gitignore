@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Astro & Cloudflare build output / caches
+dist/
+.astro/
+.wrangler/
+.cache/
+
+# Environment, secrets & local credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.crt
+*.local
+
+# Private original assets & unredacted root source documents (keep local only)
+private-originals/
+private/
+/certificate-*.webp
+/CV_Nanta_Ready_*.pdf
+
+# Tests, debug logs & generated visual artifacts
+test-results/
+playwright-report/
+artifacts/
+coverage/
+.lighthouse/
+lighthouse-report.*
+*.log
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

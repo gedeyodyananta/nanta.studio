@@ -1,0 +1,22 @@
+---
+import HeroSection from "./sections/HeroSection.astro";
+import SelectedWorkSection from "./sections/SelectedWorkSection.astro";
+import AboutSection from "./sections/AboutSection.astro";
+import ToolkitSection from "./sections/ToolkitSection.astro";
+import BeyondCodeSection from "./sections/BeyondCodeSection.astro";
+import ContactSection from "./sections/ContactSection.astro";
+import type { Dictionary } from "../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<HeroSection t={t} />
+<SelectedWorkSection t={t} />
+<AboutSection t={t} />
+<ToolkitSection t={t} />
+<BeyondCodeSection t={t} />
+<ContactSection t={t} />

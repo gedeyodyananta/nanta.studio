@@ -1,0 +1,122 @@
+---
+// Minimal fine-pointer custom cursor:
+// - 5px central dot (exact pointer position, never stretched)
+// - 24px outer ring (smooth interpolation, expands to 38px on hover, compresses on press, subtle velocity stretch)
+// Native cursor stays untouched on touch/coarse devices, reduced motion, dialogs, or before JS initialization succeeds.
+---
+
+<div class="custom-cursor" data-custom-cursor transition:persist="custom-cursor" aria-hidden="true">
+  <div class="cursor-ring" data-cursor-ring></div>
+  <div class="cursor-dot" data-cursor-dot></div>
+</div>
+
+<style is:global>
+  .custom-cursor {
+    display: none;
+    pointer-events: none;
+  }
+
+  /* Only hide native cursor after JS confirms fine-pointer + hover + motion-safe initialization */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html.has-custom-cursor .custom-cursor {
+      display: block;
+    }
+
+    html.has-custom-cursor,
+    html.has-custom-cursor a[href],
+    html.has-custom-cursor button:not(:disabled),
+    html.has-custom-cursor summary,
+    html.has-custom-cursor [role="tab"] {
+      cursor: none;
+    }
+
+    /* Preserve specialized native cursors for inputs, text editing, and drag handles */
+    html.has-custom-cursor input,
+    html.has-custom-cursor textarea,
+    html.has-custom-cursor select,
+    html.has-custom-cursor [contenteditable="true"],
+    html.has-custom-cursor [data-free-drag],
+    html.has-custom-cursor [data-free-drag] *,
+    html.has-custom-cursor:has(dialog[open]),
+    html.has-custom-cursor:has(dialog[open]) * {
+      cursor: revert;
+    }
+
+    html.has-custom-cursor:has(dialog[open]) .custom-cursor {
+      opacity: 0;
+    }
+  }
+
+  .cursor-ring,
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* Outer ring — 24px default, 38px hover, crisp 1.25px border */
+  .cursor-ring {
+    z-index: 95;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    border-radius: 50%;
+    border: 1.25px solid color-mix(in srgb, var(--text-primary) 50%, transparent);
+    background-color: transparent;
+    transition:
+      width 220ms var(--ease-out-expo),
+      height 220ms var(--ease-out-expo),
+      margin-left 220ms var(--ease-out-expo),
+      margin-top 220ms var(--ease-out-expo),
+      border-color 180ms var(--ease-out-expo),
+      background-color 180ms var(--ease-out-expo),
+      opacity 200ms var(--ease-out-expo);
+  }
+
+  .custom-cursor.is-hover .cursor-ring {
+    width: 38px;
+    height: 38px;
+    margin-left: -19px;
+    margin-top: -19px;
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  /* Precise 5px central dot — never stretched */
+  .cursor-dot {
+    z-index: 96;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background-color: var(--text-primary);
+    transition:
+      background-color 160ms var(--ease-out-expo),
+      opacity 180ms var(--ease-out-expo);
+  }
+
+  .custom-cursor.is-hover .cursor-dot {
+    background-color: var(--accent);
+  }
+
+  .custom-cursor.is-visible .cursor-ring,
+  .custom-cursor.is-visible .cursor-dot {
+    opacity: 1;
+  }
+
+  .custom-cursor.is-native .cursor-ring,
+  .custom-cursor.is-native .cursor-dot {
+    opacity: 0;
+  }
+
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .custom-cursor {
+      display: none !important;
+    }
+  }
+</style>

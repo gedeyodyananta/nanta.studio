@@ -1,0 +1,294 @@
+---
+import { ArrowUpRight, Copy, Check, Mail } from "@lucide/astro";
+import { contactLinks, publicEmail } from "../../data/site";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const headingText = t.contact.heading.replace(/\.$/, "");
+const activeLinks = contactLinks.filter((link) => Boolean(link.href));
+---
+
+<section class="section-band hairline-t contact-section" id="contact">
+  <div class="container-shell contact-grid">
+    <div class="contact-main">
+      <h2 class="contact-heading font-display" data-reveal-headline>
+        {headingText}
+        <span class="accent-dot" aria-hidden="true">
+          .
+        </span>
+      </h2>
+      <p class="type-lead contact-body">{t.contact.body}</p>
+
+      {publicEmail && (
+        <div class="email-row">
+          <button
+            type="button"
+            class="editorial-email-btn"
+            data-magnetic
+            data-copy-email={publicEmail}
+            data-label-default={t.contact.copyEmailLabel}
+            data-label-copied={t.contact.emailCopiedLabel}
+            data-label-failed={t.contact.copyFailedLabel}
+          >
+            <Mail size={17} stroke-width={2} aria-hidden="true" />
+            <span data-copy-text>{publicEmail}</span>
+            <span class="copy-badge" aria-hidden="true">
+              <Copy size={14} stroke-width={2} class="icon-copy" />
+              <Check size={14} stroke-width={2.4} class="icon-check" />
+            </span>
+          </button>
+          <span class="sr-only" aria-live="polite" data-copy-announcer></span>
+        </div>
+      )}
+    </div>
+
+    <aside class="contact-aside">
+      <!-- Live Bali clock echoing the hero's WITA pill -->
+      <div class="wita-poster">
+        <span class="clock-label">{t.contact.clockLabel}</span>
+        <span class="clock-display font-mono-meta" data-bali-clock="full">
+          --:--:--
+        </span>
+        <span class="clock-tz">UTC+8 · Denpasar, Bali</span>
+      </div>
+
+      <div class="links-block">
+        <h3 class="links-heading">{t.contact.linksHeading}</h3>
+        <ul class="links-list">
+          {activeLinks.map((link) => (
+            <li class="link-row">
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                data-magnetic
+                aria-label={`${link.label} ${link.displayValue} (${t.contact.openInNewTab})`}
+              >
+                <span class="social-name font-display">{link.label}</span>
+                <span class="social-meta type-meta">
+                  <span>{link.displayValue}</span>
+                  <ArrowUpRight size={15} stroke-width={2} aria-hidden="true" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.75rem, 6vw, 5.5rem);
+    align-items: end;
+  }
+
+  .contact-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .contact-heading {
+    margin: 0;
+    font-size: clamp(3.1rem, 8.2vw, 7rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: var(--text-primary);
+  }
+
+  .accent-dot {
+    color: var(--accent);
+  }
+
+  .contact-body {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .email-row {
+    padding-top: 0.45rem;
+  }
+
+  .editorial-email-btn {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.55rem;
+    min-height: 48px;
+    max-width: 100%;
+    padding: 0.5rem 0;
+    border: none;
+    border-bottom: 2px solid var(--accent);
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: clamp(0.95rem, 1.8vw, 1.45rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .editorial-email-btn:hover {
+    color: var(--accent);
+  }
+
+  .copy-badge {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .editorial-email-btn .icon-check {
+    display: none;
+    color: var(--accent);
+  }
+
+  .editorial-email-btn.is-copied .icon-copy {
+    display: none;
+  }
+
+  .editorial-email-btn.is-copied .icon-check {
+    display: inline-block;
+  }
+
+  .email-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1.05rem;
+    border-radius: 5px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    max-width: 34rem;
+  }
+
+  .email-pending .type-meta {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+  }
+
+  .contact-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85rem;
+  }
+
+  .wita-poster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.25rem 1.45rem;
+    border-radius: 16px;
+    background-color: var(--text-primary);
+    color: var(--bg);
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-1.2deg);
+  }
+
+  .clock-label {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    opacity: 0.78;
+  }
+
+  .clock-display {
+    font-size: clamp(2rem, 3.2vw, 2.7rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .clock-tz {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: #bccaa2; /* high contrast on light-mode #181818 poster pill */
+  }
+
+  :global(:root[data-theme="dark"]) .wita-poster .clock-tz {
+    color: #495437; /* high contrast on dark-mode #f5f3ee poster pill */
+  }
+
+  .links-heading {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .links-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .link-row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .social-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding-block: 0.65rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition:
+      color 180ms var(--ease-out-expo),
+      transform 180ms var(--ease-out-expo);
+  }
+
+  a.social-link:hover {
+    color: var(--accent);
+  }
+
+  .social-link.is-pending {
+    color: var(--text-secondary);
+  }
+
+  .social-name {
+    font-size: 1.28rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .social-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .verify-tag {
+    padding: 0.14rem 0.45rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 1024px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.72fr);
+    }
+  }
+</style>

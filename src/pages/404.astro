@@ -1,0 +1,145 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getDictionary } from "../i18n/utils";
+
+const t = getDictionary("en");
+const tId = getDictionary("id");
+---
+
+<BaseLayout t={t} title={t.meta.notFoundTitle} description={t.notFound.body} noindex={true}>
+  <section class="container-shell not-found-section">
+    <div class="nf-eyebrow">
+      <span class="nf-eyes-wrap" aria-hidden="true">
+        <svg width="58" height="28" viewBox="0 0 36 18" fill="none">
+          <g transform="rotate(-10 9.5 9)">
+            <ellipse
+              cx="9.5"
+              cy="9"
+              rx="6.6"
+              ry="7.4"
+              fill="var(--surface-elevated)"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <circle cx="11.5" cy="7.5" r="2.8" fill="currentColor" />
+          </g>
+          <g transform="rotate(8 26.5 9)">
+            <ellipse
+              cx="26.5"
+              cy="9"
+              rx="6.6"
+              ry="7.4"
+              fill="var(--surface-elevated)"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <circle cx="24.5" cy="10.8" r="2.8" fill="currentColor" />
+          </g>
+        </svg>
+      </span>
+      <span class="nf-badge">404</span>
+    </div>
+
+    <h1 class="nf-title font-display">
+      404
+      <span class="nf-dot" aria-hidden="true">
+        .
+      </span>
+    </h1>
+
+    <p class="type-lead nf-body">{t.notFound.heading}</p>
+    <p class="type-body nf-sub">{t.notFound.body}</p>
+    <p class="type-body nf-sub" lang="id">
+      {tId.notFound.body}
+    </p>
+
+    <div class="nf-actions">
+      <a href="/" class="nf-link">
+        {t.notFound.returnHome}
+      </a>
+      <a href="/id/" class="nf-link is-subtle" lang="id">
+        {tId.notFound.returnHome}
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-section {
+    min-height: calc(100svh - var(--header-height) - 8rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding-block: 4rem;
+  }
+
+  .nf-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .nf-badge {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .nf-title {
+    margin: 0;
+    font-size: clamp(4.8rem, 15vw, 10rem);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.06em;
+  }
+
+  .nf-dot {
+    color: var(--accent);
+  }
+
+  .nf-body {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .nf-sub {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding-top: 0.85rem;
+  }
+
+  .nf-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .nf-link.is-subtle {
+    border-bottom-color: var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .nf-link:hover {
+    color: var(--accent);
+  }
+</style>

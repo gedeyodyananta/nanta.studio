@@ -1,0 +1,838 @@
+---
+import ExploreLayout from "../../layouts/ExploreLayout.astro";
+import { ArrowDownRight, Pause, Play, RotateCcw } from "@lucide/astro";
+
+const marqueeItems = [
+  "Gede Yodyananta",
+  "Bali, Indonesia",
+  "Software Engineering Student",
+  "Politeknik Negeri Bali",
+  "Code & Visual Design",
+  "Fitness, Music, Nature",
+];
+---
+
+<ExploreLayout
+  title="Concept D: Hybrid Studio | Nanta Exploration"
+  active="d"
+  conceptLabel="CONCEPT D"
+>
+  <section class="hybrid-hero" data-explore-hero>
+    <!-- Ultra-minimal editorial top strip with `n.` monogram + expressive eyes -->
+    <header class="hybrid-top">
+      <a href="/explore/concept-d/" class="hybrid-brand" aria-label="Nanta, home">
+        <span class="monogram font-display" aria-hidden="true">
+          n<span class="monogram-dot">.</span>
+        </span>
+        <svg
+          class="monogram-eyes"
+          data-monogram-eyes
+          width="36"
+          height="18"
+          viewBox="0 0 36 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <g data-eye-lid>
+            <ellipse
+              cx="9.5"
+              cy="9"
+              rx="6.6"
+              ry="7.4"
+              class="eye-sclera"
+              stroke="currentColor"
+              stroke-width="1.35"
+            />
+            <g data-pupil>
+              <circle cx="9.5" cy="9" r="3" class="eye-pupil" />
+              <circle cx="10.6" cy="7.8" r="0.9" class="eye-glint" />
+            </g>
+          </g>
+          <g data-eye-lid>
+            <ellipse
+              cx="26.5"
+              cy="9"
+              rx="6.6"
+              ry="7.4"
+              class="eye-sclera"
+              stroke="currentColor"
+              stroke-width="1.35"
+            />
+            <g data-pupil>
+              <circle cx="26.5" cy="9" r="3" class="eye-pupil" />
+              <circle cx="27.6" cy="7.8" r="0.9" class="eye-glint" />
+            </g>
+          </g>
+        </svg>
+      </a>
+      <nav class="hybrid-nav" aria-label="Primary">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a href="/id/" lang="id" class="nav-lang">
+          ID
+        </a>
+      </nav>
+    </header>
+
+    <!-- Open, free-canvas studio stage: balanced diagonal constellation with monumental Nanta. -->
+    <div class="hybrid-canvas">
+      <!-- Depth-separated free-canvas print cluster (wrapper carries parallax; inner card carries Draggable) -->
+      <div class="print-layer layer-outdoors" data-depth="8" data-stack-layer>
+        <figure
+          class="desk-print print-outdoors"
+          data-stack-item
+          data-free-drag
+          data-ex-enter
+          tabindex="0"
+          aria-label="Outdoors photo placeholder, draggable"
+        >
+          <span class="print-tape is-left" aria-hidden="true"></span>
+          <div class="print-mat mat-outdoors">
+            <svg class="contour-mark" viewBox="0 0 180 64" fill="none" aria-hidden="true">
+              <path
+                d="M10 52 L54 18 L92 42 L130 12 L170 52"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <figcaption class="print-cap">Outdoors · photo slot</figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <!-- Artistic arch-crowned portrait (from Concept C) placed freely on the desk (from Concept B) -->
+      <div class="print-layer layer-portrait" data-depth="-8" data-stack-layer>
+        <figure
+          class="desk-print print-portrait"
+          data-stack-item
+          data-free-drag
+          data-ex-enter
+          tabindex="0"
+          aria-label="Portrait photo placeholder, draggable"
+        >
+          <span class="print-tape is-center" aria-hidden="true"></span>
+          <div class="arch-mat">
+            <div class="arch-silhouette" aria-hidden="true">
+              <span class="sil-head"></span>
+              <span class="sil-shoulders"></span>
+            </div>
+            <figcaption class="arch-cap">Portrait · 4:5</figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <!-- Featured project print resting lower-right, clickable to lift -->
+      <div class="print-layer layer-work" data-depth="14" data-stack-layer>
+        <figure
+          class="desk-print print-work"
+          data-stack-item
+          data-free-drag
+          data-ex-enter
+          tabindex="0"
+          aria-label="Bali Scenic project preview placeholder, draggable"
+        >
+          <div class="work-mat">
+            <span class="work-kicker">Bali Scenic</span>
+            <div class="work-wire" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <figcaption class="print-cap">Team project preview</figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <!-- Subtle floating personal note & live Bali time integrated on the open canvas -->
+      <div class="print-layer layer-note" data-depth="18" data-stack-layer>
+        <div
+          class="canvas-note"
+          data-free-drag
+          data-stack-item
+          data-ex-enter
+          role="group"
+          aria-label="Personal note"
+        >
+          Always curious.
+        </div>
+      </div>
+
+      <div class="print-layer layer-time" data-depth="11" data-stack-layer>
+        <div
+          class="canvas-time"
+          data-free-drag
+          data-stack-item
+          data-ex-enter
+          role="group"
+          aria-label="Bali local time"
+        >
+          <span class="ct-city">Bali</span>
+          <strong class="ct-clock" data-wita>
+            --:--
+          </strong>
+        </div>
+      </div>
+
+      <!-- Foreground personal identity anchor: monumental NANTA. weaving clearly in front of the spread -->
+      <div class="identity-foreground" data-stack-layer>
+        <h1 class="hero-name font-display">
+          <span class="sr-only">Gede Yodyananta</span>
+          <span class="name-lockup" aria-hidden="true">
+            <span class="name-word" data-ex-split>
+              Nanta
+            </span>
+            <span class="name-dot">.</span>
+          </span>
+        </h1>
+
+        <div class="identity-foot" data-ex-enter>
+          <p class="identity-bio">
+            Software engineering student at Politeknik Negeri Bali exploring web products, visual
+            design, and life beyond the screen.
+          </p>
+
+          <div class="identity-actions">
+            <a href="/work/bali-scenic/" class="work-link">
+              <span>See Bali Scenic</span>
+              <ArrowDownRight size={19} stroke-width={1.9} aria-hidden="true" />
+            </a>
+
+            <button type="button" class="tidy-btn" data-drag-reset hidden>
+              <RotateCcw size={13} stroke-width={2} aria-hidden="true" />
+              <span>Tidy desk</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seamless infinite marquee ribbon with accessible pause control -->
+    <div class="marquee-band" data-marquee data-paused="false">
+      <div class="marquee-viewport">
+        <div class="marquee-track font-display">
+          <div class="marquee-group">
+            {marqueeItems.map((item) => (
+              <>
+                <span class="mq-item">{item}</span>
+                <span class="mq-sep" aria-hidden="true">
+                  ·
+                </span>
+              </>
+            ))}
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            {marqueeItems.map((item) => (
+              <>
+                <span class="mq-item">{item}</span>
+                <span class="mq-sep" aria-hidden="true">
+                  ·
+                </span>
+              </>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="marquee-toggle"
+        data-marquee-toggle
+        aria-pressed="false"
+        aria-label="Pause scrolling banner"
+        title="Pause scrolling banner"
+      >
+        <span class="mq-icon-pause" aria-hidden="true">
+          <Pause size={13} stroke-width={2.2} />
+        </span>
+        <span class="mq-icon-play" aria-hidden="true">
+          <Play size={13} stroke-width={2.2} />
+        </span>
+        <span class="mq-toggle-text" data-marquee-label>
+          Pause
+        </span>
+      </button>
+    </div>
+  </section>
+</ExploreLayout>
+
+<style>
+  .hybrid-hero {
+    position: relative;
+    min-height: calc(100svh - 58px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: clip;
+  }
+
+  /* Minimal editorial top bar */
+  .hybrid-top {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(0.95rem, 2.2vw, 1.5rem) clamp(1.1rem, 3vw, 2.75rem);
+  }
+
+  .hybrid-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    color: var(--text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .monogram {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .monogram-dot {
+    color: var(--accent);
+  }
+
+  .monogram-eyes {
+    display: block;
+    color: var(--text-primary);
+    transform: translateY(1px);
+    overflow: visible;
+  }
+
+  .eye-sclera {
+    fill: var(--surface-elevated);
+  }
+
+  .eye-pupil {
+    fill: var(--text-primary);
+  }
+
+  .eye-glint {
+    fill: var(--bg);
+  }
+
+  .hybrid-brand:hover .eye-sclera {
+    stroke: var(--accent);
+  }
+
+  .hybrid-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.9vw, 1.6rem);
+  }
+
+  .hybrid-nav a {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 160ms var(--ease-out-expo);
+  }
+
+  .hybrid-nav a:hover {
+    color: var(--text-primary);
+  }
+
+  .nav-lang {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--border-strong);
+    color: var(--text-primary) !important;
+  }
+
+  /* Open studio canvas */
+  .hybrid-canvas {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.5rem clamp(1.1rem, 3vw, 2.75rem) clamp(1.25rem, 2.4vw, 2rem);
+  }
+
+  /* Free-canvas depth wrappers */
+  .print-layer {
+    position: relative;
+    z-index: 10;
+  }
+
+  .desk-print {
+    margin: 0;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-frame);
+    transition: box-shadow 220ms var(--ease-out-expo);
+  }
+
+  .desk-print:active {
+    cursor: grabbing;
+  }
+
+  .desk-print:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .print-tape {
+    position: absolute;
+    top: -10px;
+    width: 60px;
+    height: 17px;
+    border-radius: 2px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    z-index: 4;
+  }
+
+  .print-tape.is-center {
+    left: 50%;
+    transform: translateX(-50%) rotate(2.2deg);
+  }
+
+  .print-tape.is-left {
+    left: 22%;
+    transform: rotate(-8deg);
+  }
+
+  /* Arch portrait print */
+  .layer-portrait {
+    z-index: 12;
+    display: flex;
+    justify-content: center;
+  }
+
+  .print-portrait {
+    width: min(285px, 76vw);
+    padding: 0.65rem 0.65rem 0.8rem;
+    border-radius: 999px 999px 10px 10px;
+    transform: rotate(-2deg);
+  }
+
+  .arch-mat {
+    aspect-ratio: 4 / 5;
+    border-radius: 999px 999px 5px 5px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    padding: 1.8rem 1rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .arch-silhouette {
+    margin-block: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0.34;
+  }
+
+  .sil-head {
+    width: 58px;
+    height: 70px;
+    border-radius: 50%;
+    border: 1.7px solid var(--text-primary);
+  }
+
+  .sil-shoulders {
+    width: 122px;
+    height: 62px;
+    border-radius: 64px 64px 6px 6px;
+    border: 1.7px solid var(--text-primary);
+    border-bottom: none;
+  }
+
+  .arch-cap,
+  .print-cap {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-secondary);
+  }
+
+  /* Outdoors print */
+  .layer-outdoors {
+    display: none;
+  }
+
+  .print-outdoors {
+    width: 196px;
+    padding: 0.5rem 0.5rem 0.65rem;
+    border-radius: 6px;
+    transform: rotate(3.6deg);
+  }
+
+  .mat-outdoors {
+    aspect-ratio: 4 / 3;
+    border-radius: 3px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    padding: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .contour-mark {
+    width: 82%;
+    margin-block: auto;
+    color: var(--accent);
+    opacity: 0.72;
+  }
+
+  /* Bali Scenic print */
+  .layer-work {
+    z-index: 14;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .print-work {
+    width: min(290px, 82vw);
+    padding: 0.5rem 0.5rem 0.65rem;
+    border-radius: 7px;
+    transform: rotate(2.4deg);
+  }
+
+  .work-mat {
+    aspect-ratio: 16 / 10;
+    border-radius: 3px;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 16%, var(--surface)),
+      var(--surface)
+    );
+    border: 1px dashed var(--border-strong);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .work-kicker {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .work-wire {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 0.35rem;
+    height: 44px;
+    margin-block: auto;
+  }
+
+  .work-wire span {
+    border-radius: 4px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  /* Floating note & live Bali time */
+  .layer-note,
+  .layer-time {
+    display: none;
+  }
+
+  .canvas-note {
+    width: fit-content;
+    padding: 0.55rem 0.95rem;
+    border-radius: 4px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-4.5deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .canvas-time {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    width: fit-content;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background-color: var(--text-primary);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-3deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .ct-city {
+    font-size: 0.64rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Foreground identity block */
+  .identity-foreground {
+    position: relative;
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    order: -1;
+  }
+
+  .hero-name {
+    margin: 0;
+    font-size: clamp(4.6rem, 19vw, 13rem);
+    font-weight: 800;
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+    color: var(--text-primary);
+  }
+
+  .name-lockup {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .name-dot {
+    color: var(--accent);
+    margin-left: -0.02em;
+  }
+
+  .identity-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-width: 31rem;
+  }
+
+  .identity-bio {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.15vw, 1.06rem);
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .identity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.5vw, 1.32rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.14rem;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .work-link:hover {
+    color: var(--accent);
+  }
+
+  .tidy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.3rem 0;
+  }
+
+  .tidy-btn[hidden] {
+    display: none;
+  }
+
+  /* Seamless infinite marquee with accessible pause toggle */
+  .marquee-band {
+    position: relative;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    background-color: color-mix(in srgb, var(--surface) 58%, transparent);
+    min-height: 46px;
+  }
+
+  .marquee-viewport {
+    flex: 1;
+    overflow: hidden;
+    padding-block: 0.7rem;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: hybrid-marquee 30s linear infinite;
+  }
+
+  .marquee-band[data-paused="true"] .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-right: 1.5rem; /* Exact match with gap so loop seam is invisible */
+    flex-shrink: 0;
+    font-size: clamp(0.88rem, 1.2vw, 1.05rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .mq-sep {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  @keyframes hybrid-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+
+  .marquee-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: none;
+    border-inline-start: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition:
+      background-color 160ms var(--ease-out-expo),
+      color 160ms var(--ease-out-expo);
+  }
+
+  .marquee-toggle:hover {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .marquee-band[data-paused="false"] .mq-icon-play,
+  .marquee-band[data-paused="true"] .mq-icon-pause {
+    display: none;
+  }
+
+  /* Desktop free-canvas art direction (rebalanced without background GEDE) */
+  @media (min-width: 960px) {
+    .hybrid-canvas {
+      display: block;
+      padding: 0;
+      min-height: 600px;
+    }
+
+    .identity-foreground {
+      position: absolute;
+      left: clamp(1.5rem, 3.2vw, 3rem);
+      bottom: clamp(2.2rem, 5.5vh, 3.6rem);
+      order: 0;
+      max-width: 40rem;
+    }
+
+    .print-layer {
+      position: absolute;
+    }
+
+    .layer-portrait {
+      top: 6%;
+      right: clamp(12%, 15.5vw, 18.5%);
+      display: block;
+    }
+
+    .print-portrait {
+      width: clamp(268px, 24.5vw, 348px);
+    }
+
+    .layer-work {
+      bottom: 7%;
+      right: clamp(1.4rem, 3vw, 2.85rem);
+      display: block;
+    }
+
+    .print-work {
+      width: clamp(262px, 22.5vw, 332px);
+    }
+
+    .layer-outdoors {
+      display: block;
+      top: 13%;
+      left: clamp(18%, 24vw, 29%);
+    }
+
+    .print-outdoors {
+      width: clamp(192px, 16vw, 226px);
+    }
+
+    .layer-note {
+      display: block;
+      top: 11%;
+      right: clamp(2.2rem, 4.5vw, 4.5rem);
+      z-index: 19;
+    }
+
+    .layer-time {
+      display: block;
+      bottom: 14%;
+      right: clamp(26%, 29vw, 32%);
+      z-index: 18;
+    }
+  }
+</style>

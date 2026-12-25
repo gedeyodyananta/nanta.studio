@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import CaseStudyView from "../../../components/CaseStudyView.astro";
+import { getProjectById } from "../../../data/projects";
+import { getDictionary } from "../../../i18n/utils";
+
+const t = getDictionary("id");
+const project = getProjectById("atmos");
+---
+
+<BaseLayout
+  t={t}
+  title="Studi Kasus ATMOS | Gede Yodyananta"
+  description={project.content.id.summary}
+>
+  <CaseStudyView t={t} project={project} />
+</BaseLayout>

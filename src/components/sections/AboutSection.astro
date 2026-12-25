@@ -1,0 +1,595 @@
+---
+import { ArrowUpRight, Award, FileText, Plus } from "@lucide/astro";
+import { personalPhotos } from "../../data/media";
+import { journeyEntries, credentials, resumePdfs } from "../../data/profile";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const resumeUrl = resumePdfs[t.locale];
+---
+
+<section class="section-band hairline-t about-section" id="about">
+  <div class="container-shell about-grid">
+    <div class="about-narrative">
+      <h2 class="about-name font-display">Gede Yodyananta</h2>
+
+      <p class="type-heading about-sub">{t.about.heading}</p>
+
+      <div class="about-copy">
+        <p class="type-lead">{t.about.body1}</p>
+        <p class="type-body about-muted">{t.about.body2}</p>
+      </div>
+
+      {/* Single localized Resume / CV action opening PDF in a new tab */}
+      <div class="resume-row">
+        <a href={resumeUrl} target="_blank" rel="noopener noreferrer" class="resume-link">
+          <FileText size={16} stroke-width={1.9} aria-hidden="true" />
+          <span>{t.about.resumeView}</span>
+        </a>
+      </div>
+
+      {/* Journey & experience hairline-ruled ledger */}
+      <div class="journey-block">
+        <h3 class="sub-block-label">{t.about.journeyHeading}</h3>
+        <ol class="journey-list">
+          {journeyEntries.map((entry) => {
+            const periodLabel = entry.period ? entry.period[t.locale] : null;
+            return (
+              <li class:list={["journey-row", { "no-period": !periodLabel }]}>
+                {periodLabel && <div class="journey-period">{periodLabel}</div>}
+                <div class="journey-body">
+                  <p class="journey-title font-display">{entry.title[t.locale]}</p>
+                  <p
+                    class="journey-org"
+                    data-academic-semester={entry.dynamicSemester ? "true" : undefined}
+                  >
+                    {entry.organization[t.locale]}
+                  </p>
+                  <p class="journey-detail">{entry.detail[t.locale]}</p>
+                  {entry.certificate && (
+                    <div class="journey-cert-row">
+                      <button
+                        type="button"
+                        class="journey-cert-btn"
+                        data-lightbox-trigger
+                        data-lightbox-group={`cert-${entry.id}`}
+                        data-lightbox-src={entry.certificate.src}
+                        data-lightbox-alt={entry.certificate.alt[t.locale]}
+                        data-lightbox-title={entry.certificate.title[t.locale]}
+                        data-lightbox-caption={entry.certificate.caption[t.locale]}
+                      >
+                        <Award size={14} stroke-width={1.9} aria-hidden="true" />
+                        <span>{t.about.viewCertificate}</span>
+                      </button>
+                      <span class="journey-cert-date">
+                        {t.about.certificateIssuedLabel} {entry.certificate.issueDate[t.locale]}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      {/* Compact credentials slip row — hidden until verified certificates are added */}
+      {credentials.length > 0 && (
+        <div class="credentials-block">
+          <h3 class="sub-block-label">{t.about.credentialsHeading}</h3>
+          <ul class="credentials-list">
+            {credentials.map((cred) => (
+              <li class="cred-slip">
+                <div class="cred-info">
+                  <span class="cred-title font-display">{cred.title[t.locale]}</span>
+                  <span class="cred-meta">
+                    {cred.issuer}
+                    {cred.date ? ` · ${cred.date}` : ""}
+                  </span>
+                </div>
+                {cred.url && (
+                  <a
+                    href={cred.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="cred-link"
+                    aria-label={`${cred.title[t.locale]} (${t.contact.openInNewTab})`}
+                  >
+                    <ArrowUpRight size={15} stroke-width={2} aria-hidden="true" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- Margin annotations (native accessible <details>, works 100% without JS) -->
+      <div class="notes-block">
+        <h3 class="notes-label">{t.about.notesHeading}</h3>
+        <div class="notes-list">
+          {t.about.notes.map((note, idx) => (
+            <details class="note-item" open={idx === 0}>
+              <summary class="note-summary">
+                <span class="note-q font-display">{note.question}</span>
+                <span class="note-icon" aria-hidden="true">
+                  <Plus size={17} stroke-width={2} />
+                </span>
+              </summary>
+              <p class="type-body note-answer">{note.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tactile polaroid studio card distinct from hero arch -->
+    <div class="about-visual-col">
+      <figure class="studio-polaroid" data-tilt-frame>
+        <span class="tape-strip" aria-hidden="true"></span>
+        <div class="polaroid-frame has-photo">
+          <img
+            src={personalPhotos.portrait.src}
+            width={personalPhotos.portrait.width}
+            height={personalPhotos.portrait.height}
+            alt={personalPhotos.portrait.alt[t.locale]}
+            loading="lazy"
+            class="polaroid-photo"
+          />
+        </div>
+        <figcaption class="polaroid-caption">
+          <span class="cap-main font-display">Bali, Indonesia</span>
+          <span class="cap-sub">Politeknik Negeri Bali · TRPL</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-section {
+    position: relative;
+  }
+
+  .about-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.75rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+
+  .about-narrative {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .about-name {
+    margin: 0;
+    font-size: clamp(2.4rem, 5.6vw, 4.7rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    color: var(--text-primary);
+  }
+
+  .accent-dot {
+    color: var(--accent);
+  }
+
+  .about-sub {
+    margin: 0.15rem 0 0;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .about-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 0.65rem;
+  }
+
+  .about-copy p {
+    margin: 0;
+  }
+
+  .about-muted {
+    color: var(--text-secondary);
+  }
+
+  .resume-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.25rem;
+    padding-top: 0.65rem;
+  }
+
+  .resume-label {
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .resume-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--accent);
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .resume-link.is-subtle {
+    border-bottom-color: var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .resume-link:hover {
+    color: var(--accent);
+  }
+
+  .journey-block,
+  .credentials-block {
+    margin-top: clamp(1.35rem, 3vw, 2rem);
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sub-block-label {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .journey-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .journey-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem 1.25rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .journey-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .journey-period {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    padding-top: 0.2rem;
+  }
+
+  .journey-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .journey-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+
+  .journey-org {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .journey-detail {
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .journey-cert-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.95rem;
+    margin-top: 0.35rem;
+  }
+
+  .journey-cert-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    border-bottom: 1.5px solid var(--accent);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .journey-cert-btn:hover {
+    color: var(--accent);
+  }
+
+  .journey-cert-date {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  .credentials-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .cred-slip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sticker);
+  }
+
+  .cred-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .cred-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .cred-meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .cred-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    color: var(--accent);
+  }
+
+  .notes-block {
+    margin-top: clamp(1.5rem, 3.2vw, 2.4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .notes-label {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .note-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .note-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 54px;
+    padding-block: 0.85rem;
+    color: var(--text-primary);
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .note-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .note-summary:hover {
+    color: var(--accent);
+  }
+
+  .note-q {
+    font-size: clamp(1.06rem, 1.5vw, 1.24rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .note-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+    transition:
+      transform 240ms var(--ease-out-expo),
+      background-color 180ms var(--ease-out-expo),
+      border-color 180ms var(--ease-out-expo);
+  }
+
+  .note-item[open] .note-icon {
+    transform: rotate(45deg);
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .note-answer {
+    margin: 0 0 1.25rem;
+    color: var(--text-secondary);
+  }
+
+  .about-visual-col {
+    display: flex;
+    justify-content: center;
+  }
+
+  .studio-polaroid {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: 370px;
+    padding: 0.85rem 0.85rem 1.3rem;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow-frame);
+    transform: rotate(2.1deg);
+    transition: transform 380ms var(--ease-spring);
+  }
+
+  .studio-polaroid:hover,
+  .studio-polaroid:focus-within {
+    transform: rotate(0deg) translateY(-5px);
+  }
+
+  .tape-strip {
+    position: absolute;
+    top: -11px;
+    left: 22%;
+    transform: rotate(-7deg);
+    width: 72px;
+    height: 20px;
+    border-radius: 2px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    z-index: 2;
+  }
+
+  .polaroid-frame {
+    aspect-ratio: 1 / 1.05;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: var(--surface);
+  }
+
+  .polaroid-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+
+  .polaroid-mark {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0.3;
+  }
+
+  .mark-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1.8px solid var(--text-primary);
+  }
+
+  .mark-arc {
+    width: 108px;
+    height: 56px;
+    border-radius: 58px 58px 6px 6px;
+    border: 1.8px solid var(--text-primary);
+    border-bottom: none;
+  }
+
+  .polaroid-ratio {
+    text-align: right;
+    color: var(--text-secondary);
+  }
+
+  .polaroid-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    margin-top: 0.9rem;
+  }
+
+  .cap-main {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+
+  .cap-sub {
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+  }
+
+  @media (min-width: 720px) {
+    .journey-row {
+      grid-template-columns: 148px minmax(0, 1fr);
+    }
+
+    .journey-row.no-period .journey-body {
+      grid-column: 2;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      align-items: start;
+    }
+
+    .about-visual-col {
+      justify-content: flex-end;
+      position: sticky;
+      top: calc(var(--header-height) + 2.5rem);
+    }
+  }
+</style>

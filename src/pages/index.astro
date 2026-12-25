@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeView from "../components/HomeView.astro";
+import { getDictionary } from "../i18n/utils";
+
+const t = getDictionary("en");
+---
+
+<BaseLayout t={t} title={t.meta.homeTitle} description={t.meta.homeDescription} showWelcome>
+  <HomeView t={t} />
+</BaseLayout>

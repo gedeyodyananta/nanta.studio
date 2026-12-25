@@ -1,0 +1,110 @@
+---
+import { ArrowUp } from "@lucide/astro";
+import { getHomePath } from "../../i18n/utils";
+import { lastContentUpdated } from "../../data/site";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const homeHref = getHomePath(t.locale);
+const buildYear = new Date().getFullYear();
+
+const formattedUpdated = new Intl.DateTimeFormat(t.locale === "id" ? "id-ID" : "en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Makassar",
+}).format(new Date(`${lastContentUpdated}T12:00:00+08:00`));
+---
+
+<footer class="site-footer hairline-t">
+  <div class="container-shell footer-inner">
+    <div class="footer-brand">
+      <a href={homeHref} class="footer-monogram font-display" aria-label={`Nanta, ${t.nav.home}`}>
+        n<span class="brand-dot">.</span>
+      </a>
+      <span class="footer-copy">
+        © <span data-current-year>{buildYear}</span> Gede Yodyananta
+      </span>
+      <span class="footer-updated">
+        {t.contact.updatedLabel} {formattedUpdated}
+      </span>
+    </div>
+
+    <a href="#main-content" class="footer-link" data-back-to-top>
+      <ArrowUp size={14} stroke-width={2} aria-hidden="true" />
+      <span>{t.contact.backToTop}</span>
+    </a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 1.75rem max(1.75rem, env(safe-area-inset-bottom));
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.9rem;
+  }
+
+  .footer-monogram {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .brand-dot {
+    color: var(--accent);
+  }
+
+  .footer-copy,
+  .footer-updated {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-updated {
+    font-size: 0.8rem;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .footer-link:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 768px) {
+    .footer-inner {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+</style>

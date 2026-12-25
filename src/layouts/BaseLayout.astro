@@ -1,0 +1,99 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/manrope";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+
+import { ClientRouter } from "astro:transitions";
+import SiteHeader from "../components/layout/SiteHeader.astro";
+import SiteFooter from "../components/layout/SiteFooter.astro";
+import PhotoLightbox from "../components/ui/PhotoLightbox.astro";
+import WelcomeReveal from "../components/ui/WelcomeReveal.astro";
+import CustomCursor from "../components/ui/CustomCursor.astro";
+import { getAlternatePath } from "../i18n/utils";
+import type { Dictionary } from "../i18n/types";
+
+interface Props {
+  t: Dictionary;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  showWelcome?: boolean;
+}
+
+const { t, title, description, noindex = false, showWelcome = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, "") ?? "https://gedeyodyananta.pages.dev";
+const canonicalUrl = `${siteOrigin}${currentPath}`;
+const enUrl = `${siteOrigin}${getAlternatePath(currentPath, "en")}`;
+const idUrl = `${siteOrigin}${getAlternatePath(currentPath, "id")}`;
+const ogImageUrl = `${siteOrigin}/og-image.png`;
+
+// Inline pre-paint theme + first-session welcome flag initialization.
+// Keep in sync with SHA-256 CSP hash in public/_headers.
+const themeInitScript = `(()=>{const d=document.documentElement;try{const s=localStorage.getItem("nanta-theme");d.dataset.theme=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch{d.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}try{const p=location.pathname;if((p==="/"||p==="/id/")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&sessionStorage.getItem("nanta-welcome-seen")!=="1"){d.dataset.welcome="pending";setTimeout(()=>{if(d.dataset.welcome==="pending")delete d.dataset.welcome;},2800);}}catch{}})();`;
+---
+
+<!doctype html>
+<html lang={t.htmlLang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="author" content="Gede Yodyananta" />
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141512" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <title>{title}</title>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gede Yodyananta" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gede Yodyananta personal portfolio preview" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline set:html={themeInitScript} />
+    <ClientRouter />
+  </head>
+  <body>
+    {showWelcome && <WelcomeReveal />}
+
+    <a class="skip-link" href="#main-content">
+      {t.nav.skip}
+    </a>
+
+    <SiteHeader t={t} currentPath={currentPath} />
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <SiteFooter t={t} />
+
+    <PhotoLightbox t={t} />
+
+    <CustomCursor />
+
+    <script>
+      import "../scripts/app";
+    </script>
+  </body>
+</html>

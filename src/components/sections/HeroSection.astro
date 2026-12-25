@@ -1,0 +1,843 @@
+---
+import { ArrowDownRight, Pause, Play, RotateCcw } from "@lucide/astro";
+import { personalPhotos } from "../../data/media";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="hero-hybrid" id="home" data-hero-stage>
+  <div
+    class="container-shell hybrid-canvas"
+    data-sticker-bounds
+    data-drag-moved-msg={t.hero.dragMovedAnnouncement}
+    data-drag-reset-msg={t.hero.dragResetAnnouncement}
+  >
+    <p class="sr-only" id="hero-drag-help">
+      {t.hero.dragKeyboardHelp}
+    </p>
+    <p class="sr-only" aria-live="polite" data-drag-announcer></p>
+    <span class="drag-whisper type-meta" data-drag-hint aria-hidden="true">
+      {t.hero.dragHint}
+    </span>
+
+    <!-- Outdoors tactile print (desktop free-canvas constellation) -->
+    <div class="print-layer layer-outdoors" data-depth="9" data-stack-layer>
+      <figure
+        class="desk-print print-outdoors"
+        data-stack-item
+        data-free-drag
+        data-hero-enter
+        tabindex="0"
+        role="group"
+        aria-roledescription={t.hero.draggableRoleDesc}
+        aria-describedby="hero-drag-help"
+        aria-label={t.hero.outdoorsAria}
+      >
+        <span class="print-tape is-left" aria-hidden="true"></span>
+        <div class="mat-outdoors has-photo">
+          <img
+            src={personalPhotos.nature.src}
+            width={personalPhotos.nature.width}
+            height={personalPhotos.nature.height}
+            alt={personalPhotos.nature.alt[t.locale]}
+            class="hero-photo hero-photo-nature"
+            loading="eager"
+          />
+        </div>
+      </figure>
+    </div>
+
+    <!-- Artistic arch-crowned portrait frame -->
+    <div class="print-layer layer-portrait" data-depth="-9" data-stack-layer>
+      <figure
+        class="desk-print print-portrait"
+        data-stack-item
+        data-free-drag
+        data-hero-enter
+        tabindex="0"
+        role="group"
+        aria-roledescription={t.hero.draggableRoleDesc}
+        aria-describedby="hero-drag-help"
+        aria-label={t.hero.portraitAria}
+      >
+        <span class="print-tape is-center" aria-hidden="true"></span>
+        <div class="arch-mat has-photo">
+          <img
+            src={personalPhotos.portrait.src}
+            width={personalPhotos.portrait.width}
+            height={personalPhotos.portrait.height}
+            alt={personalPhotos.portrait.alt[t.locale]}
+            class="hero-photo hero-photo-portrait"
+            fetchpriority="high"
+          />
+        </div>
+      </figure>
+    </div>
+
+    <!-- Bali Scenic tactile preview print -->
+    <div class="print-layer layer-work" data-depth="14" data-stack-layer>
+      <figure
+        class="desk-print print-work"
+        data-stack-item
+        data-free-drag
+        data-hero-enter
+        tabindex="0"
+        role="group"
+        aria-roledescription={t.hero.draggableRoleDesc}
+        aria-describedby="hero-drag-help"
+        aria-label={t.hero.workPrintAria}
+      >
+        <div class="work-mat">
+          <span class="work-kicker">{t.hero.workPrintTitle}</span>
+          <div class="work-wire" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <figcaption class="print-cap">{t.hero.workPrintCaption}</figcaption>
+        </div>
+      </figure>
+    </div>
+
+    <!-- Floating personal note & live Bali clock pill -->
+    <div class="print-layer layer-note" data-depth="18" data-stack-layer>
+      <div
+        class="canvas-note"
+        data-free-drag
+        data-stack-item
+        data-hero-enter
+        tabindex="0"
+        role="group"
+        aria-roledescription={t.hero.draggableRoleDesc}
+        aria-describedby="hero-drag-help"
+        aria-label={t.hero.noteAria}
+      >
+        {t.hero.noteCopy}
+      </div>
+    </div>
+
+    <div class="print-layer layer-time" data-depth="11" data-stack-layer>
+      <div
+        class="canvas-time"
+        data-free-drag
+        data-stack-item
+        data-hero-enter
+        tabindex="0"
+        role="group"
+        aria-roledescription={t.hero.draggableRoleDesc}
+        aria-describedby="hero-drag-help"
+        aria-label={t.hero.clockAria}
+      >
+        <span class="ct-city">{t.hero.clockCity}</span>
+        <strong class="ct-clock" data-bali-clock="short">
+          --:--
+        </strong>
+      </div>
+    </div>
+
+    <!-- Primary identity anchor -->
+    <div class="identity-foreground" data-stack-layer>
+      <h1 class="hero-name font-display">
+        <span class="sr-only">Gede Yodyananta</span>
+        <span class="name-lockup" aria-hidden="true">
+          <span class="name-word" data-hero-split>
+            {t.hero.nameWord}
+          </span>
+          <span class="name-dot">.</span>
+        </span>
+      </h1>
+
+      <div class="identity-foot" data-hero-enter>
+        <p class="identity-bio">{t.hero.intro}</p>
+
+        <div class="identity-actions">
+          <a href="#work" class="work-link" data-magnetic>
+            <span>{t.hero.primaryCta}</span>
+            <ArrowDownRight size={19} stroke-width={1.9} aria-hidden="true" />
+          </a>
+
+          <button type="button" class="tidy-btn" data-sticker-reset hidden>
+            <RotateCcw size={13} stroke-width={2} aria-hidden="true" />
+            <span>{t.hero.resetDeskLabel}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seamless infinite marquee ribbon with accessible pause control -->
+  <div
+    class="marquee-band"
+    data-marquee
+    data-paused="false"
+    data-label-pause={t.hero.marqueePause}
+    data-label-play={t.hero.marqueePlay}
+    data-aria-pause={t.hero.marqueePauseAria}
+    data-aria-play={t.hero.marqueePlayAria}
+  >
+    <div class="marquee-viewport">
+      <div class="marquee-track font-display">
+        <div class="marquee-group">
+          {t.hero.marqueeItems.map((item) => (
+            <>
+              <span class="mq-item">{item}</span>
+              <span class="mq-sep" aria-hidden="true">
+                ·
+              </span>
+            </>
+          ))}
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          {t.hero.marqueeItems.map((item) => (
+            <>
+              <span class="mq-item">{item}</span>
+              <span class="mq-sep" aria-hidden="true">
+                ·
+              </span>
+            </>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="marquee-toggle"
+      data-marquee-toggle
+      aria-pressed="false"
+      aria-label={t.hero.marqueePauseAria}
+      title={t.hero.marqueePauseAria}
+    >
+      <span class="mq-icon-pause" aria-hidden="true">
+        <Pause size={13} stroke-width={2.2} />
+      </span>
+      <span class="mq-icon-play" aria-hidden="true">
+        <Play size={13} stroke-width={2.2} />
+      </span>
+      <span data-marquee-label>{t.hero.marqueePause}</span>
+    </button>
+  </div>
+</section>
+
+<style>
+  .hero-hybrid {
+    position: relative;
+    min-height: calc(100svh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: clip;
+  }
+
+  .hybrid-canvas {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-top: clamp(1rem, 2.5vw, 1.85rem);
+    padding-bottom: clamp(1.35rem, 2.5vw, 2rem);
+  }
+
+  /* Free-canvas depth wrappers & tactile prints */
+  .print-layer {
+    position: relative;
+    z-index: 10;
+  }
+
+  .desk-print {
+    margin: 0;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-frame);
+    transition: box-shadow 220ms var(--ease-out-expo);
+  }
+
+  .desk-print:active {
+    cursor: grabbing;
+  }
+
+  .desk-print:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .print-tape {
+    position: absolute;
+    top: -10px;
+    width: 60px;
+    height: 17px;
+    border-radius: 2px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    z-index: 4;
+  }
+
+  .print-tape.is-center {
+    left: 50%;
+    transform: translateX(-50%) rotate(2.2deg);
+  }
+
+  .print-tape.is-left {
+    left: 22%;
+    transform: rotate(-8deg);
+  }
+
+  .layer-portrait {
+    z-index: 12;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-photo-portrait {
+    object-position: center 18%;
+  }
+
+  .hero-photo-nature {
+    object-position: 62% 72%;
+  }
+
+  .hero-photo-work {
+    object-position: top center;
+  }
+
+  .arch-mat.has-photo,
+  .mat-outdoors.has-photo,
+  .work-mat.has-photo {
+    padding: 0;
+    border: none;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .mat-outdoors.has-photo {
+    aspect-ratio: 3 / 4;
+  }
+
+  .work-cap-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.25rem 0;
+  }
+
+  .print-portrait {
+    width: min(295px, 78vw);
+    padding: 0.65rem 0.65rem 0.8rem;
+    border-radius: 999px 999px 10px 10px;
+    transform: rotate(-2deg);
+  }
+
+  .arch-mat {
+    aspect-ratio: 4 / 5;
+    border-radius: 999px 999px 5px 5px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    padding: 2.1rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+  }
+
+  .arch-cap-top {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-secondary);
+  }
+
+  .arch-silhouette {
+    margin-block: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0.34;
+  }
+
+  .sil-head {
+    width: 60px;
+    height: 72px;
+    border-radius: 50%;
+    border: 1.7px solid var(--text-primary);
+  }
+
+  .sil-shoulders {
+    width: 126px;
+    height: 64px;
+    border-radius: 66px 66px 6px 6px;
+    border: 1.7px solid var(--text-primary);
+    border-bottom: none;
+  }
+
+  .drag-whisper {
+    display: none;
+    position: absolute;
+    top: 0.9rem;
+    right: var(--gutter);
+    z-index: 6;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: opacity 280ms var(--ease-out-expo);
+  }
+
+  .drag-whisper.is-dismissed {
+    opacity: 0;
+  }
+
+  .print-cap {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+
+  .layer-outdoors {
+    display: none;
+  }
+
+  .print-outdoors {
+    width: 210px;
+    padding: 0.5rem 0.5rem 0.65rem;
+    border-radius: 6px;
+    transform: rotate(3.6deg);
+  }
+
+  .mat-outdoors {
+    aspect-ratio: 4 / 3;
+    border-radius: 3px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    padding: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .contour-mark {
+    width: 82%;
+    margin-block: auto;
+    color: var(--accent);
+    opacity: 0.72;
+  }
+
+  .layer-work {
+    z-index: 14;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .print-work {
+    width: min(295px, 84vw);
+    padding: 0.5rem 0.5rem 0.65rem;
+    border-radius: 7px;
+    transform: rotate(2.4deg);
+  }
+
+  .work-mat {
+    aspect-ratio: 16 / 10;
+    border-radius: 3px;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 16%, var(--surface)),
+      var(--surface)
+    );
+    border: 1px dashed var(--border-strong);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .work-kicker {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .work-wire {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 0.35rem;
+    height: 44px;
+    margin-block: auto;
+  }
+
+  .work-wire span {
+    border-radius: 4px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .layer-note:focus-visible,
+  .canvas-note:focus-visible,
+  .canvas-time:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .layer-time {
+    display: none;
+  }
+
+  .canvas-note {
+    width: fit-content;
+    padding: 0.55rem 0.95rem;
+    border-radius: 4px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-4.5deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .canvas-time {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    width: fit-content;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background-color: var(--text-primary);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-3deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .ct-city {
+    font-size: 0.64rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Primary identity anchor */
+  .identity-foreground {
+    position: relative;
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    order: -1;
+  }
+
+  .hero-name {
+    margin: 0;
+    font-size: clamp(4.6rem, 18.5vw, 13rem);
+    font-weight: 800;
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+    color: var(--text-primary);
+  }
+
+  .name-lockup {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .name-dot {
+    color: var(--accent);
+    margin-left: -0.02em;
+  }
+
+  .identity-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    max-width: 31rem;
+  }
+
+  .identity-bio {
+    margin: 0;
+    font-size: clamp(0.96rem, 1.15vw, 1.06rem);
+    line-height: 1.56;
+    color: var(--text-secondary);
+  }
+
+  .identity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.5vw, 1.32rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.14rem;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .work-link:hover {
+    color: var(--accent);
+  }
+
+  .tidy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.3rem 0.2rem;
+  }
+
+  .tidy-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .tidy-btn[hidden] {
+    display: none;
+  }
+
+  /* Seamless infinite marquee with accessible pause toggle */
+  .marquee-band {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background-color: color-mix(in srgb, var(--surface) 58%, transparent);
+    min-height: 48px;
+  }
+
+  .marquee-viewport {
+    flex: 1;
+    overflow: hidden;
+    padding-block: 0.72rem;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: hero-marquee 32s linear infinite;
+  }
+
+  .marquee-band[data-paused="true"] .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 1.65rem;
+    padding-right: 1.65rem;
+    flex-shrink: 0;
+    font-size: clamp(0.88rem, 1.2vw, 1.05rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .mq-sep {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  @keyframes hero-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+
+  .marquee-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 46px;
+    padding: 0 1.05rem;
+    border: none;
+    border-inline-start: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition:
+      background-color 160ms var(--ease-out-expo),
+      color 160ms var(--ease-out-expo);
+  }
+
+  .marquee-toggle:hover {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .marquee-band[data-paused="false"] .mq-icon-play,
+  .marquee-band[data-paused="true"] .mq-icon-pause {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .drag-whisper {
+      display: block;
+    }
+
+    .hybrid-canvas {
+      display: block;
+      padding-block: 0;
+      min-height: 610px;
+    }
+
+    .identity-foreground {
+      position: absolute;
+      left: var(--gutter);
+      bottom: clamp(2.4rem, 5.5vh, 3.8rem);
+      order: 0;
+      max-width: 40rem;
+    }
+
+    .print-layer {
+      position: absolute;
+    }
+
+    .layer-portrait {
+      top: 7%;
+      right: clamp(13%, 16vw, 19%);
+      display: block;
+    }
+
+    .hero-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-photo-portrait {
+      object-position: center 18%;
+    }
+
+    .hero-photo-nature {
+      object-position: 62% 72%;
+    }
+
+    .hero-photo-work {
+      object-position: top center;
+    }
+
+    .arch-mat.has-photo,
+    .mat-outdoors.has-photo,
+    .work-mat.has-photo {
+      padding: 0;
+      border: none;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .mat-outdoors.has-photo {
+      aspect-ratio: 3 / 4;
+    }
+
+    .work-cap-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.25rem 0;
+    }
+
+    .print-portrait {
+      width: clamp(270px, 24.5vw, 352px);
+    }
+
+    .layer-work {
+      bottom: 6%;
+      right: var(--gutter);
+      display: block;
+    }
+
+    .print-work {
+      width: clamp(262px, 22vw, 330px);
+    }
+
+    .layer-outdoors {
+      display: block;
+      top: 13%;
+      left: clamp(20%, 24vw, 29%);
+    }
+
+    .print-outdoors {
+      width: clamp(194px, 16vw, 228px);
+    }
+
+    .layer-note {
+      display: block;
+      top: 12%;
+      right: clamp(2rem, 4vw, 4.2rem);
+      z-index: 19;
+    }
+
+    .canvas-note:focus-visible,
+    .canvas-time:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .layer-time {
+      display: block;
+      bottom: 14%;
+      right: clamp(27%, 30vw, 34%);
+      z-index: 18;
+    }
+  }
+</style>

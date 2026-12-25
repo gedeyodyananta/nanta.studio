@@ -1,0 +1,735 @@
+---
+import { ArrowUpRight, Menu, Moon, Sun, X } from "@lucide/astro";
+import { contactLinks } from "../../data/site";
+import { getAlternatePath, getHomePath } from "../../i18n/utils";
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  t: Dictionary;
+  currentPath: string;
+}
+
+const { t, currentPath } = Astro.props;
+const homeHref = getHomePath(t.locale);
+const isHome = currentPath === "/" || currentPath === "/id/" || currentPath === "/id";
+const isCaseStudy = currentPath.includes("/work/") || currentPath.includes("/proyek/");
+const navItems = [
+  { href: `${homeHref}#work`, label: t.nav.work, active: isCaseStudy },
+  { href: `${homeHref}#about`, label: t.nav.about, active: false },
+  { href: `${homeHref}#toolkit`, label: t.nav.toolkit, active: false },
+  { href: `${homeHref}#contact`, label: t.nav.contact, active: false },
+];
+const drawerSocials = contactLinks.filter(
+  (l) => l.href && (l.id === "github" || l.id === "instagram" || l.id === "linkedin")
+);
+
+const targetEn = getAlternatePath(currentPath, "en");
+const targetId = getAlternatePath(currentPath, "id");
+---
+
+<header
+  class="site-header"
+  data-site-header
+  data-label-to-light={t.nav.themeToLight}
+  data-label-to-dark={t.nav.themeToDark}
+>
+  <div class="container-shell header-inner">
+    <div class="brand-slot">
+      <a
+        href={homeHref}
+        class="brand-lockup"
+        data-brand-lockup
+        data-easter-msg={t.nav.easterEgg}
+        aria-label={`Nanta, ${t.nav.home}`}
+      >
+        <span class="monogram font-display" aria-hidden="true">
+          n<span class="brand-dot">.</span>
+        </span>
+        <svg
+          class="monogram-eyes"
+          data-monogram-eyes
+          width="36"
+          height="18"
+          viewBox="0 0 36 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <g data-eye-lid class="eye-left">
+            <ellipse
+              cx="9.5"
+              cy="9"
+              rx="6.6"
+              ry="7.4"
+              class="eye-sclera"
+              stroke="currentColor"
+              stroke-width="1.35"
+            />
+            <g data-pupil>
+              <circle cx="9.5" cy="9" r="3" class="eye-pupil" />
+              <circle cx="10.6" cy="7.8" r="0.9" class="eye-glint" />
+            </g>
+          </g>
+          <g data-eye-lid class="eye-right">
+            <ellipse
+              cx="26.5"
+              cy="9"
+              rx="6.6"
+              ry="7.4"
+              class="eye-sclera"
+              stroke="currentColor"
+              stroke-width="1.35"
+            />
+            <g data-pupil>
+              <circle cx="26.5" cy="9" r="3" class="eye-pupil" />
+              <circle cx="27.6" cy="7.8" r="0.9" class="eye-glint" />
+            </g>
+          </g>
+        </svg>
+      </a>
+      <span class="brand-toast" data-brand-toast role="status" aria-live="polite" hidden></span>
+    </div>
+
+    <nav class="desktop-nav" aria-label={t.nav.primaryNavLabel}>
+      {navItems.map((item) => (
+        <a href={item.href} class="nav-link" aria-current={item.active ? "page" : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label={t.nav.languageLabel}>
+        <a
+          href={targetEn}
+          data-lang-link="en"
+          class:list={["lang-btn type-meta", { "is-active": t.locale === "en" }]}
+          aria-current={t.locale === "en" ? "page" : undefined}
+          lang="en"
+          hreflang="en"
+        >
+          EN
+        </a>
+        <a
+          href={targetId}
+          data-lang-link="id"
+          class:list={["lang-btn type-meta", { "is-active": t.locale === "id" }]}
+          aria-current={t.locale === "id" ? "page" : undefined}
+          lang="id"
+          hreflang="id"
+        >
+          ID
+        </a>
+      </div>
+
+      <button
+        type="button"
+        class="icon-btn theme-toggle"
+        data-theme-toggle
+        aria-label={t.nav.themeToggle}
+        title={t.nav.themeToggle}
+      >
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">
+          <Sun size={18} stroke-width={1.9} />
+        </span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">
+          <Moon size={18} stroke-width={1.9} />
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn mobile-menu-btn"
+        data-menu-open
+        aria-label={t.nav.menuOpen}
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <Menu size={20} stroke-width={1.9} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Editorial fullscreen mobile menu rendered outside <header> so backdrop-filter never traps position: fixed -->
+<div
+  id="mobile-drawer"
+  class="mobile-drawer"
+  data-mobile-drawer
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label={t.nav.primaryNavLabel}
+>
+  <div class="container-shell drawer-top" data-drawer-chrome>
+    <a href={homeHref} class="brand-lockup" data-drawer-link aria-label={`Nanta, ${t.nav.home}`}>
+      <span class="monogram font-display" aria-hidden="true">
+        n<span class="brand-dot">.</span>
+      </span>
+    </a>
+    <button type="button" class="drawer-close-btn" data-menu-close aria-label={t.nav.menuClose}>
+      <X size={22} stroke-width={1.7} aria-hidden="true" />
+    </button>
+  </div>
+
+  <nav class="container-shell drawer-links" aria-label={t.nav.primaryNavLabel}>
+    <a
+      href={homeHref}
+      class:list={["drawer-link font-display", { "is-active": isHome }]}
+      aria-current={isHome ? "page" : undefined}
+      data-drawer-link
+      data-drawer-item
+    >
+      <span>{t.nav.home}</span>
+      <ArrowUpRight class="drawer-arrow" size={20} stroke-width={1.6} aria-hidden="true" />
+    </a>
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={["drawer-link font-display", { "is-active": item.active }]}
+        aria-current={item.active ? "page" : undefined}
+        data-drawer-link
+        data-drawer-item
+      >
+        <span>{item.label}</span>
+        <ArrowUpRight class="drawer-arrow" size={20} stroke-width={1.6} aria-hidden="true" />
+      </a>
+    ))}
+  </nav>
+
+  <div class="container-shell drawer-footer" data-drawer-chrome>
+    <div class="drawer-meta-row">
+      <div class="drawer-lang" role="group" aria-label={t.nav.languageLabel}>
+        <a
+          href={targetEn}
+          data-lang-link="en"
+          class:list={["drawer-lang-btn", { "is-active": t.locale === "en" }]}
+          aria-current={t.locale === "en" ? "page" : undefined}
+          lang="en"
+          hreflang="en"
+        >
+          EN
+        </a>
+        <span class="drawer-lang-sep" aria-hidden="true">
+          /
+        </span>
+        <a
+          href={targetId}
+          data-lang-link="id"
+          class:list={["drawer-lang-btn", { "is-active": t.locale === "id" }]}
+          aria-current={t.locale === "id" ? "page" : undefined}
+          lang="id"
+          hreflang="id"
+        >
+          ID
+        </a>
+      </div>
+
+      <span class="drawer-location">Bali, Indonesia</span>
+    </div>
+
+    {drawerSocials.length > 0 && (
+      <div class="drawer-elsewhere">
+        <span class="drawer-elsewhere-label">{t.contact.linksHeading}</span>
+        <ul class="drawer-social-list" role="list">
+          {drawerSocials.map((link) => (
+            <li>
+              <a
+                href={link.href!}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="drawer-social-link"
+              >
+                <span>{link.label}</span>
+                <ArrowUpRight size={13} stroke-width={1.9} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-height);
+    background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 220ms var(--ease-out-expo),
+      background-color 260ms var(--ease-out-expo);
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--border);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .brand-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding-inline-end: 0.25rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand-lockup:hover .eye-right {
+    transform-origin: 26.5px 9px;
+    transform: scaleY(0.18);
+  }
+
+  .eye-right {
+    transform-origin: 26.5px 9px;
+    transition: transform 150ms var(--ease-out-expo);
+  }
+
+  .brand-toast {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 4px);
+    padding: 0.32rem 0.68rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--text-primary);
+    color: var(--bg);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sticker);
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  .brand-toast[hidden] {
+    display: none;
+  }
+
+  .monogram {
+    font-size: 1.72rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .brand-dot {
+    color: var(--accent);
+  }
+
+  .monogram-eyes {
+    display: block;
+    color: var(--text-primary);
+    transform: translateY(1px);
+    overflow: visible;
+  }
+
+  .eye-sclera {
+    fill: var(--surface-elevated);
+    transition: stroke 180ms var(--ease-out-expo);
+  }
+
+  .eye-pupil {
+    fill: var(--text-primary);
+  }
+
+  .eye-glint {
+    fill: var(--bg);
+  }
+
+  .brand-lockup:hover .eye-sclera {
+    stroke: var(--accent);
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.9rem;
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-pill);
+    transition:
+      color 180ms var(--ease-out-expo),
+      background-color 180ms var(--ease-out-expo);
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    color: var(--text-primary);
+    background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 0.65rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition:
+      background-color 180ms var(--ease-out-expo),
+      color 180ms var(--ease-out-expo);
+  }
+
+  .lang-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .lang-btn.is-active {
+    background-color: var(--text-primary);
+    color: var(--bg);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    transition:
+      border-color 180ms var(--ease-out-expo),
+      color 180ms var(--ease-out-expo),
+      transform 180ms var(--ease-spring);
+  }
+
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .theme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(:root[data-theme="light"]) .theme-icon-sun,
+  :global(:root[data-theme="dark"]) .theme-icon-moon {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  /* Mobile Drawer */
+  :global(html.has-mobile-drawer),
+  :global(html.has-mobile-drawer body) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--bg);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-drawer[hidden] {
+    display: none;
+  }
+
+  .drawer-top {
+    flex-shrink: 0;
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-inline-end: -0.5rem;
+    border: none;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--text-primary);
+    transition:
+      color 180ms var(--ease-out-expo),
+      transform 220ms var(--ease-out-expo);
+  }
+
+  .drawer-close-btn:hover {
+    color: var(--accent);
+    transform: rotate(90deg);
+  }
+
+  .drawer-links {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: clamp(1.25rem, 4vh, 2.75rem);
+    padding-bottom: clamp(1.25rem, 3vh, 2rem);
+  }
+
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: clamp(0.65rem, 2vh, 1.05rem);
+    border-bottom: 1px solid var(--border);
+    font-size: clamp(2.15rem, 10.5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition:
+      color 180ms var(--ease-out-expo),
+      padding-inline-start 220ms var(--ease-out-expo);
+  }
+
+  .drawer-link:first-child {
+    border-top: 1px solid var(--border);
+  }
+
+  .drawer-link.is-active {
+    color: var(--accent);
+  }
+
+  .drawer-link:hover,
+  .drawer-link:focus-visible {
+    color: var(--accent);
+    padding-inline-start: 0.35rem;
+  }
+
+  .drawer-arrow {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    transition:
+      color 180ms var(--ease-out-expo),
+      transform 220ms var(--ease-out-expo);
+  }
+
+  .drawer-link.is-active .drawer-arrow,
+  .drawer-link:hover .drawer-arrow {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  .drawer-footer {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 1.1rem;
+    padding-bottom: 0.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .drawer-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .drawer-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .drawer-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .drawer-lang-btn.is-active {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+
+  .drawer-lang-sep {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--border-strong);
+  }
+
+  .drawer-location {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .drawer-elsewhere {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .drawer-elsewhere-label {
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .drawer-social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .drawer-social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-height: 44px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color 170ms var(--ease-out-expo);
+  }
+
+  .drawer-social-link:hover {
+    color: var(--accent);
+  }
+
+  @media (max-height: 600px) {
+    .drawer-links {
+      padding-block: 0.85rem;
+    }
+
+    .drawer-link {
+      font-size: clamp(1.75rem, 8vw, 2.3rem);
+      padding-block: 0.45rem;
+    }
+
+    .drawer-location {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .brand-toast {
+      max-width: calc(100vw - 2.25rem);
+      white-space: normal;
+    }
+
+    .site-header {
+      background-color: color-mix(in srgb, var(--bg) 92%, transparent);
+    }
+  }
+
+  @media (max-width: 359px) {
+    .brand-lockup {
+      gap: 0.28rem;
+    }
+
+    .header-actions {
+      gap: 0.25rem;
+    }
+
+    .lang-btn {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .desktop-nav {
+      display: flex;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>

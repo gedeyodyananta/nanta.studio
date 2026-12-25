@@ -1,0 +1,7 @@
+# Redirect rules for Cloudflare Pages (static output).
+# Ensure trailing-slash canonical consistency for localized entry points if needed.
+/id /id/ 301
+/work/bali-scenic /work/bali-scenic/ 301
+/id/proyek/bali-scenic /id/proyek/bali-scenic/ 301
+/work/atmos /work/atmos/ 301
+/id/proyek/atmos /id/proyek/atmos/ 301

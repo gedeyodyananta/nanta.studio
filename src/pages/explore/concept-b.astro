@@ -1,0 +1,466 @@
+---
+import ExploreLayout from "../../layouts/ExploreLayout.astro";
+import { ArrowDownRight, RotateCcw } from "@lucide/astro";
+---
+
+<ExploreLayout
+  title="Concept B: Studio Desk Spread | Nanta Exploration"
+  active="b"
+  conceptLabel="CONCEPT B"
+>
+  <section class="desk-hero" data-explore-hero>
+    <header class="desk-top">
+      <a href="/explore/concept-b/" class="desk-brand">
+        Gede Yodyananta
+      </a>
+      <nav class="desk-nav" aria-label="Primary">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a href="/id/" lang="id">
+          ID
+        </a>
+      </nav>
+    </header>
+
+    <!-- Open full-bleed collage: no boxed playground, photos & notes live on the table -->
+    <div class="desk-canvas">
+      <!-- Primary identity anchor: bottom-left human statement + huge Nanta -->
+      <div class="identity-anchor" data-ex-enter>
+        <h1 class="desk-name font-display" data-ex-split>
+          Nanta.
+        </h1>
+        <p class="desk-intro">
+          Software engineering student from Bali. Exploring how software, visual design, and
+          everyday curiosity fit together.
+        </p>
+        <div class="desk-action-row">
+          <a href="/work/bali-scenic/" class="desk-link">
+            <span>Open Bali Scenic</span>
+            <ArrowDownRight size={18} stroke-width={1.9} aria-hidden="true" />
+          </a>
+          <button type="button" class="desk-reset" data-drag-reset hidden>
+            <RotateCcw size={13} stroke-width={2} aria-hidden="true" />
+            <span>Tidy desk</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Layered interactive photo spread (click/focus lifts print to front) -->
+      <figure class="print print-portrait" data-stack-item data-free-drag tabindex="0">
+        <span class="print-tape" aria-hidden="true"></span>
+        <div class="print-inner">
+          <span class="print-kicker">01 · ME</span>
+          <div class="print-glyph" aria-hidden="true">
+            <span class="g-circle"></span>
+            <span class="g-shoulder"></span>
+          </div>
+          <figcaption class="print-cap">Approved portrait slot (4:5)</figcaption>
+        </div>
+      </figure>
+
+      <figure class="print print-work" data-stack-item data-free-drag tabindex="0">
+        <div class="print-inner is-work">
+          <span class="print-kicker">02 · BALI SCENIC</span>
+          <div class="mini-ui" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <figcaption class="print-cap">Team project preview (redacted)</figcaption>
+        </div>
+      </figure>
+
+      <figure class="print print-life" data-stack-item data-free-drag tabindex="0">
+        <span class="print-tape is-side" aria-hidden="true"></span>
+        <div class="print-inner is-arch">
+          <span class="print-kicker">03 · OUTDOORS</span>
+          <svg class="hill-line" viewBox="0 0 180 70" fill="none" aria-hidden="true">
+            <path
+              d="M8 58 L56 18 L94 44 L132 14 L172 58"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <figcaption class="print-cap">Nature / gym photo slot</figcaption>
+        </div>
+      </figure>
+
+      <!-- Free-floating sticky & time token right on the desk -->
+      <div class="sticky-slogan" data-free-drag data-stack-item>
+        <span>Always curious.</span>
+        <strong>Always evolving.</strong>
+      </div>
+
+      <div class="desk-clock" data-free-drag data-stack-item>
+        <span class="dc-label">WITA</span>
+        <span class="dc-time" data-wita>
+          --:--
+        </span>
+      </div>
+
+      <span class="desk-hint type-meta" aria-hidden="true">
+        drag prints &amp; notes anywhere
+      </span>
+    </div>
+  </section>
+</ExploreLayout>
+
+<style>
+  .desk-hero {
+    position: relative;
+    min-height: calc(100svh - 52px);
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1rem, 2.4vw, 1.85rem) clamp(1.1rem, 3vw, 2.6rem) clamp(1.25rem, 2.4vw, 1.85rem);
+    overflow: clip;
+  }
+
+  .desk-top {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desk-brand {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .desk-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.8rem, 2vw, 1.5rem);
+  }
+
+  .desk-nav a {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .desk-nav a:hover {
+    color: var(--accent);
+  }
+
+  .desk-canvas {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-top: 2rem;
+  }
+
+  .identity-anchor {
+    position: relative;
+    z-index: 30;
+    max-width: 30rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .desk-name {
+    margin: 0;
+    font-size: clamp(4.4rem, 15vw, 11.5rem);
+    font-weight: 800;
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+    color: var(--text-primary);
+  }
+
+  .desk-intro {
+    margin: 0;
+    font-size: clamp(1rem, 1.25vw, 1.16rem);
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 38ch;
+  }
+
+  .desk-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.15rem;
+    padding-top: 0.35rem;
+  }
+
+  .desk-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 0.14rem;
+  }
+
+  .desk-link:hover {
+    color: var(--text-primary);
+  }
+
+  .desk-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .desk-reset[hidden] {
+    display: none;
+  }
+
+  /* Tactile prints living freely on the canvas */
+  .print {
+    position: relative;
+    margin: 0;
+    padding: 0.6rem 0.6rem 0.9rem;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow-frame);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: box-shadow 220ms var(--ease-out-expo);
+  }
+
+  .print:active {
+    cursor: grabbing;
+  }
+
+  .print-tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width: 62px;
+    height: 18px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    z-index: 2;
+  }
+
+  .print-tape.is-side {
+    left: 18%;
+    transform: rotate(-14deg);
+  }
+
+  .print-inner {
+    aspect-ratio: 4 / 5;
+    padding: 0.9rem;
+    border-radius: 3px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .print-inner.is-work {
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 14%, var(--surface)),
+      var(--surface)
+    );
+  }
+
+  .print-inner.is-arch {
+    aspect-ratio: 4 / 3;
+    border-radius: 80px 80px 3px 3px;
+  }
+
+  .print-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+  }
+
+  .print-cap {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    padding-top: 0.55rem;
+  }
+
+  .print-glyph {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0.34;
+  }
+
+  .g-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.8px solid var(--text-primary);
+  }
+
+  .g-shoulder {
+    width: 102px;
+    height: 54px;
+    border-radius: 52px 52px 6px 6px;
+    border: 1.8px solid var(--text-primary);
+    border-bottom: none;
+  }
+
+  .mini-ui {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 0.4rem;
+    margin-block: auto;
+    height: 54px;
+  }
+
+  .mini-ui span {
+    border-radius: 4px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .hill-line {
+    width: 82%;
+    margin: auto;
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  .sticky-slogan {
+    display: inline-flex;
+    flex-direction: column;
+    width: fit-content;
+    padding: 0.8rem 1.05rem;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 3px;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-4deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    font-family: var(--font-display);
+    line-height: 1.1;
+  }
+
+  .desk-clock {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    width: fit-content;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    background-color: var(--text-primary);
+    color: var(--bg);
+    box-shadow: var(--shadow-sticker);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .dc-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    opacity: 0.75;
+  }
+
+  .dc-time {
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+
+  .desk-hint {
+    display: none;
+    color: var(--text-secondary);
+    opacity: 0.75;
+  }
+
+  @media (min-width: 960px) {
+    .desk-canvas {
+      display: block;
+      padding-top: 0;
+    }
+
+    .identity-anchor {
+      position: absolute;
+      left: 0;
+      bottom: 4%;
+      max-width: 34rem;
+    }
+
+    .print {
+      position: absolute;
+    }
+
+    .print-portrait {
+      top: 4%;
+      right: 22%;
+      width: clamp(230px, 21vw, 295px);
+      transform: rotate(-3.2deg);
+      z-index: 12;
+    }
+
+    .print-work {
+      top: 44%;
+      right: 1%;
+      width: clamp(250px, 23.5vw, 330px);
+      transform: rotate(2.6deg);
+      z-index: 14;
+    }
+
+    .print-life {
+      top: 9%;
+      left: 28%;
+      width: clamp(190px, 17vw, 240px);
+      transform: rotate(4.2deg);
+      z-index: 10;
+    }
+
+    .sticky-slogan {
+      position: absolute;
+      top: 10%;
+      left: 2%;
+      transform: rotate(-5.5deg);
+      z-index: 16;
+    }
+
+    .desk-clock {
+      position: absolute;
+      bottom: 24%;
+      right: 34%;
+      transform: rotate(-3deg);
+      z-index: 18;
+    }
+
+    .desk-hint {
+      display: block;
+      position: absolute;
+      top: 1rem;
+      right: 0;
+      font-size: 0.68rem;
+    }
+  }
+</style>

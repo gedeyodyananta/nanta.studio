@@ -1,0 +1,81 @@
+---
+// Layered Signature welcome reveal:
+// Centered `n.` monogram is attached directly to the frontmost color layer so
+// both move upward together as one physical sheet. No FLIP morph toward the navbar.
+---
+
+<div class="welcome-reveal" data-welcome-reveal aria-hidden="true">
+  <div class="wr-layer wr-layer-back" data-wr-layer></div>
+  <div class="wr-layer wr-layer-mid" data-wr-layer></div>
+  <div class="wr-layer wr-layer-front" data-wr-layer>
+    <span class="wr-mark font-display" data-wr-mark>
+      n<span class="wr-dot">.</span>
+    </span>
+  </div>
+</div>
+
+<style is:global>
+  .welcome-reveal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    pointer-events: auto;
+    touch-action: none;
+    overflow: hidden;
+  }
+
+  html[data-welcome="pending"] .welcome-reveal,
+  html[data-welcome="active"] .welcome-reveal {
+    display: block;
+  }
+
+  .wr-layer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  .wr-layer-back {
+    z-index: 1;
+    background-color: var(--surface);
+  }
+
+  .wr-layer-mid {
+    z-index: 2;
+    background-color: var(--accent);
+  }
+
+  .wr-layer-front {
+    z-index: 3;
+    background-color: var(--bg);
+    display: grid;
+    place-items: center;
+  }
+
+  .wr-mark {
+    display: inline-block;
+    font-size: clamp(4.75rem, 12vw, 7.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: var(--text-primary);
+    transform-origin: center center;
+    will-change: transform, opacity;
+    white-space: nowrap;
+  }
+
+  html[data-welcome="pending"] .wr-mark {
+    opacity: 0;
+  }
+
+  .wr-dot {
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .welcome-reveal {
+      display: none !important;
+    }
+  }
+</style>
