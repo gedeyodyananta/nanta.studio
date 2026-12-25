@@ -212,6 +212,7 @@ function setupMonogramEyes(): void {
   const isFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const pupils = Array.from(eyesWidget.querySelectorAll<SVGGElement>("[data-pupil]"));
   const lids = Array.from(eyesWidget.querySelectorAll<SVGGElement>("[data-eye-lid]"));
+  const rightLid = eyesWidget.querySelector<SVGGElement>(".eye-right");
 
   if (!pupils.length && !lids.length) return;
 
@@ -221,7 +222,7 @@ function setupMonogramEyes(): void {
   let disposed = false;
   let isDancing = false;
   let isScrolling = false;
-  let transientBusy = false; // tap / theme-switch takes top priority
+  let transientBusy = false; // tap / wink / theme-switch takes top priority
   let danceTl: gsap.core.Timeline | null = null;
   let idleTimer: number | null = null;
   let scrollResetTimer: number | null = null;
@@ -285,6 +286,22 @@ function setupMonogramEyes(): void {
   if (activeSpotify?.dataset.playing === "true") {
     startDance();
   }
+
+  // Desktop hover: single brief wink on the right eye, then reopen even if cursor stays over the logo
+  const onHoverWink = () => {
+    if (disposed || !isFine || !rightLid || document.hidden || transientBusy) return;
+    transientBusy = true;
+    if (transientTimer !== null) window.clearTimeout(transientTimer);
+    gsap.killTweensOf(rightLid);
+    gsap
+      .timeline()
+      .to(rightLid, { scaleY: 0.14, duration: 0.1, ease: "power2.in" })
+      .to(rightLid, { scaleY: 1, duration: 0.18, ease: "power2.out", delay: 0.06 });
+    transientTimer = window.setTimeout(() => {
+      transientBusy = false;
+      transientTimer = null;
+    }, 380);
+  };
 
   // Theme switch: brief gentle close and reopen
   const onThemeSwitch = () => {
@@ -414,6 +431,7 @@ function setupMonogramEyes(): void {
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("mouseleave", resetGaze);
     window.addEventListener("blur", resetGaze);
+    lockup?.addEventListener("pointerenter", onHoverWink, { passive: true });
   } else {
     scheduleIdleGlance();
   }
@@ -447,6 +465,7 @@ function setupMonogramEyes(): void {
     window.removeEventListener("pointermove", onMove);
     document.documentElement.removeEventListener("mouseleave", resetGaze);
     window.removeEventListener("blur", resetGaze);
+    lockup?.removeEventListener("pointerenter", onHoverWink);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("nanta:theme-switch", onThemeSwitch);
     window.removeEventListener("nanta:music-playback", onMusicPlayback);
