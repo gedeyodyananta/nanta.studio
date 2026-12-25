@@ -288,6 +288,13 @@ export const id: Dictionary = {
       slotLabel: "Alam",
       slotDetail: "Foto segera hadir.",
     },
+    setup: {
+      label: "PERANGKAT HARIAN",
+      heading: "Perangkatku.",
+      affiliateDisclosure:
+        "Sebagian tautan adalah tautan afiliasi yang mungkin memberi komisi kecil.",
+      openLinkAria: "dibuka di tab baru",
+    },
   },
   contact: {
     index: "04 / KONTAK",

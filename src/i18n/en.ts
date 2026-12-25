@@ -285,6 +285,12 @@ export const en: Dictionary = {
       slotLabel: "Nature",
       slotDetail: "Photo coming soon.",
     },
+    setup: {
+      label: "DAILY ESSENTIALS",
+      heading: "My setup.",
+      affiliateDisclosure: "Some links are affiliate links and may earn a small commission.",
+      openLinkAria: "opens in a new tab",
+    },
   },
   contact: {
     index: "04 / CONTACT",

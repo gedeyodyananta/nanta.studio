@@ -195,6 +195,12 @@ export interface Dictionary {
       slotLabel: string;
       slotDetail: string;
     };
+    setup: {
+      label: string;
+      heading: string;
+      affiliateDisclosure: string;
+      openLinkAria: string;
+    };
   };
   contact: {
     index: string;

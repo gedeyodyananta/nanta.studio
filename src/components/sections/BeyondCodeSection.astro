@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRight, Pause, Play } from "@lucide/astro";
 import { currentlyListening, personalPhotos } from "../../data/media";
+import { hasAffiliateLinks, setupItems } from "../../data/setup";
 import type { Dictionary } from "../../i18n/types";
 
 interface Props {
@@ -174,6 +175,43 @@ const pick = currentlyListening;
           <p class="type-meta scrap-caption">{t.beyond.nature.caption}</p>
         </div>
       </article>
+    </div>
+
+    <div class="setup-subsection" aria-labelledby="setup-heading">
+      <div class="setup-head">
+        <span class="setup-label type-meta">{t.beyond.setup.label}</span>
+        <h3 id="setup-heading" class="type-heading setup-heading">
+          {t.beyond.setup.heading}
+        </h3>
+      </div>
+
+      <dl class="setup-list">
+        {setupItems.map((item) => (
+          <div class="setup-row">
+            <dt class="setup-category type-meta">{item.category[t.locale]}</dt>
+            <dd class="setup-name">
+              {item.affiliateUrl ? (
+                <a
+                  href={item.affiliateUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  class="setup-link"
+                >
+                  <span>{item.name}</span>
+                  <ArrowUpRight size={13} stroke-width={2} aria-hidden="true" />
+                  <span class="sr-only"> ({t.beyond.setup.openLinkAria})</span>
+                </a>
+              ) : (
+                item.name
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {hasAffiliateLinks && (
+        <p class="setup-disclosure type-meta">{t.beyond.setup.affiliateDisclosure}</p>
+      )}
     </div>
   </div>
 </section>
@@ -588,6 +626,96 @@ const pick = currentlyListening;
     margin: 0;
     color: var(--text-secondary);
     line-height: 1.35;
+  }
+
+  .setup-subsection {
+    margin-top: clamp(3rem, 5.5vw, 4.75rem);
+    max-width: 600px;
+  }
+
+  .setup-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .setup-label {
+    color: var(--text-tertiary);
+    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+  }
+
+  .setup-heading {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    line-height: 1.15;
+  }
+
+  .setup-list {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .setup-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-block: 0.78rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setup-category {
+    color: var(--text-tertiary);
+    font-size: 0.8rem;
+  }
+
+  .setup-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .setup-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    transition:
+      color 160ms var(--ease-out-expo),
+      border-color 160ms var(--ease-out-expo);
+  }
+
+  .setup-link:hover,
+  .setup-link:focus-visible {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .setup-disclosure {
+    margin: 0.85rem 0 0;
+    font-size: 0.76rem;
+    color: var(--text-tertiary);
+    line-height: 1.45;
+  }
+
+  @media (min-width: 520px) {
+    .setup-row {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .setup-name {
+      text-align: right;
+    }
   }
 
   @media (min-width: 768px) {

@@ -349,7 +349,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     );
     expect(lastSpan).toContain("span 2");
 
-    // Desktop #beyond height tightened well below previous 1709px
+    // Desktop #beyond height stays compact with the added My Setup subsection
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(() => !document.querySelector("[data-welcome-reveal]"));
@@ -357,7 +357,13 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     const beyondH = await page.evaluate(
       () => document.getElementById("beyond")!.getBoundingClientRect().height
     );
-    expect(beyondH).toBeLessThan(1250);
+    expect(beyondH).toBeLessThan(1450);
+
+    // My Setup renders exactly 5 text-only items with no links/disclosure when affiliate URLs are unset
+    const setupRows = page.locator("#beyond .setup-row");
+    await expect(setupRows).toHaveCount(5);
+    await expect(page.locator("#beyond .setup-subsection a")).toHaveCount(0);
+    await expect(page.locator("#beyond .setup-disclosure")).toHaveCount(0);
   });
 
   test("switches chapter tabs via click and keyboard arrows", async ({ page }) => {
