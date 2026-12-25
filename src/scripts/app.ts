@@ -79,6 +79,7 @@ function setupThemeToggle(): void {
     const current = root.dataset.theme === "dark" ? "dark" : "light";
     const next = current === "dark" ? "light" : "dark";
     setStoredTheme(next);
+    window.dispatchEvent(new CustomEvent("nanta:theme-switch", { detail: { theme: next } }));
 
     // Abort any in-flight transition cleanly so rapid repeated clicks stay responsive
     if (activeThemeAnim) {
@@ -207,71 +208,255 @@ function setupMonogramEyes(): void {
   const eyesWidget = document.querySelector<SVGSVGElement>("[data-monogram-eyes]");
   if (!eyesWidget || prefersReducedMotion()) return;
 
+  const lockup = document.querySelector<HTMLAnchorElement>("[data-brand-lockup]");
   const isFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const pupils = Array.from(eyesWidget.querySelectorAll<SVGGElement>("[data-pupil]"));
-  const blinkTargets = Array.from(eyesWidget.querySelectorAll<SVGGElement>("[data-eye-lid]"));
+  const lids = Array.from(eyesWidget.querySelectorAll<SVGGElement>("[data-eye-lid]"));
 
-  if (isFine && pupils.length) {
-    const trackers = pupils.map((el) => ({
-      xTo: gsap.quickTo(el, "x", { duration: 0.24, ease: "power3.out" }),
-      yTo: gsap.quickTo(el, "y", { duration: 0.24, ease: "power3.out" }),
-    }));
+  if (!pupils.length && !lids.length) return;
 
-    const onMove = (ev: PointerEvent) => {
-      const rect = eyesWidget.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = ev.clientX - cx;
-      const dy = ev.clientY - cy;
-      const angle = Math.atan2(dy, dx);
-      const dist = Math.min(2.6, Math.hypot(dx, dy) / 55);
-      const ox = Math.cos(angle) * dist;
-      const oy = Math.sin(angle) * dist;
-      trackers.forEach(({ xTo, yTo }) => {
-        xTo(ox);
-        yTo(oy);
+  gsap.set(lids, { transformOrigin: "center center" });
+  gsap.set(eyesWidget, { transformOrigin: "center center" });
+
+  let disposed = false;
+  let isDancing = false;
+  let isScrolling = false;
+  let transientBusy = false; // tap / theme-switch takes top priority
+  let danceTl: gsap.core.Timeline | null = null;
+  let idleTimer: number | null = null;
+  let scrollResetTimer: number | null = null;
+  let transientTimer: number | null = null;
+  let lastScrollY = window.scrollY;
+
+  const pupilTrackers = pupils.map((el) => ({
+    xTo: gsap.quickTo(el, "x", { duration: 0.24, ease: "power3.out" }),
+    yTo: gsap.quickTo(el, "y", { duration: 0.24, ease: "power3.out" }),
+  }));
+
+  const setGaze = (x: number, y: number) => {
+    pupilTrackers.forEach(({ xTo, yTo }) => {
+      xTo(x);
+      yTo(y);
+    });
+  };
+
+  const startDance = () => {
+    if (disposed || danceTl) return;
+    isDancing = true;
+    gsap.killTweensOf(eyesWidget);
+    danceTl = gsap.timeline({ repeat: -1, yoyo: false });
+    // Subtle, playful rhythmic sway + bounce on both desktop and mobile
+    danceTl
+      .to(eyesWidget, { y: -2.4, rotation: -4.5, duration: 0.28, ease: "power2.out" }, 0)
+      .to(pupils, { x: -1.3, y: -0.6, duration: 0.28, ease: "power2.out" }, 0)
+      .to(eyesWidget, { y: 0, rotation: 0, duration: 0.24, ease: "power2.in" }, 0.28)
+      .to(eyesWidget, { y: -2.4, rotation: 4.5, duration: 0.28, ease: "power2.out" }, 0.52)
+      .to(pupils, { x: 1.3, y: -0.6, duration: 0.28, ease: "power2.out" }, 0.52)
+      .to(eyesWidget, { y: 0, rotation: 0, duration: 0.24, ease: "power2.in" }, 0.8);
+
+    if (document.hidden) danceTl.pause();
+  };
+
+  const stopDance = () => {
+    isDancing = false;
+    if (danceTl) {
+      danceTl.kill();
+      danceTl = null;
+    }
+    gsap.to(eyesWidget, {
+      y: 0,
+      rotation: 0,
+      duration: 0.28,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+    if (!isScrolling) setGaze(0, 0);
+  };
+
+  // Sync strictly with existing Spotify playback state (no beat simulation)
+  const onMusicPlayback = (ev: Event) => {
+    const playing = Boolean((ev as CustomEvent<{ playing?: boolean }>).detail?.playing);
+    if (playing) startDance();
+    else stopDance();
+  };
+
+  // If Spotify is already playing when monogram initializes
+  const activeSpotify = document.querySelector<HTMLElement>("[data-spotify-card]");
+  if (activeSpotify?.dataset.playing === "true") {
+    startDance();
+  }
+
+  // Theme switch: brief gentle close and reopen
+  const onThemeSwitch = () => {
+    if (disposed || !lids.length) return;
+    transientBusy = true;
+    if (transientTimer !== null) window.clearTimeout(transientTimer);
+    gsap.killTweensOf(lids);
+    gsap
+      .timeline()
+      .to(lids, { scaleY: 0.08, duration: 0.14, ease: "power2.in" })
+      .to(lids, { scaleY: 1, duration: 0.24, ease: "power2.out", delay: 0.08 });
+    transientTimer = window.setTimeout(() => {
+      transientBusy = false;
+      transientTimer = null;
+    }, 480);
+  };
+
+  // Tap reaction: brief widen and bounce without interfering with navigation
+  const onTap = () => {
+    if (disposed) return;
+    transientBusy = true;
+    if (transientTimer !== null) window.clearTimeout(transientTimer);
+    if (lids.length) {
+      gsap.killTweensOf(lids);
+      gsap
+        .timeline()
+        .to(lids, { scaleX: 1.08, scaleY: 1.18, duration: 0.11, ease: "power2.out" })
+        .to(lids, { scaleX: 1, scaleY: 1, duration: 0.24, ease: "back.out(2.2)" });
+    }
+    if (!isDancing) {
+      gsap.killTweensOf(eyesWidget);
+      gsap
+        .timeline()
+        .to(eyesWidget, { y: -3, duration: 0.11, ease: "power2.out" })
+        .to(eyesWidget, { y: 0, duration: 0.26, ease: "back.out(2.4)" });
+    }
+    transientTimer = window.setTimeout(() => {
+      transientBusy = false;
+      transientTimer = null;
+    }, 400);
+  };
+
+  // Scroll glance: look briefly down when scrolling down, up when scrolling up
+  const onScroll = () => {
+    const curY = window.scrollY;
+    const delta = curY - lastScrollY;
+    lastScrollY = curY;
+    if (Math.abs(delta) < 10 || isDancing || document.hidden) return;
+    isScrolling = true;
+    setGaze(0, delta > 0 ? 2.1 : -2.0);
+    if (scrollResetTimer !== null) window.clearTimeout(scrollResetTimer);
+    scrollResetTimer = window.setTimeout(() => {
+      isScrolling = false;
+      scrollResetTimer = null;
+      if (!isDancing && !isFine) setGaze(0, 0);
+    }, 620);
+  };
+
+  // Desktop: preserve cursor-tracking
+  const onMove = (ev: PointerEvent) => {
+    if (!isFine || isDancing || isScrolling || document.hidden) return;
+    const rect = eyesWidget.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = ev.clientX - cx;
+    const dy = ev.clientY - cy;
+    const angle = Math.atan2(dy, dx);
+    const dist = Math.min(2.6, Math.hypot(dx, dy) / 55);
+    setGaze(Math.cos(angle) * dist, Math.sin(angle) * dist);
+  };
+
+  const resetGaze = () => {
+    if (!isDancing && !isScrolling) setGaze(0, 0);
+  };
+
+  // Mobile: subtle idle eye movements and occasional glances
+  const scheduleIdleGlance = () => {
+    if (disposed || isFine) return;
+    const delay = 2600 + Math.random() * 2600;
+    idleTimer = window.setTimeout(() => {
+      if (disposed) return;
+      if (!document.hidden && !isDancing && !isScrolling && !transientBusy) {
+        const glances = [
+          { x: -1.7, y: -0.4 },
+          { x: 1.7, y: -0.3 },
+          { x: 0, y: -1.3 },
+          { x: 1.2, y: 1.0 },
+          { x: -1.2, y: 0.9 },
+          { x: 0, y: 0 },
+        ];
+        const pick = glances[Math.floor(Math.random() * glances.length)];
+        setGaze(pick.x, pick.y);
+      }
+      scheduleIdleGlance();
+    }, delay);
+  };
+
+  // Natural blinking (desktop & mobile)
+  const scheduleBlink = () => {
+    if (disposed || !lids.length) return;
+    const delay = 3400 + Math.random() * 4400;
+    blinkTimer = window.setTimeout(() => {
+      if (disposed) return;
+      if (document.hidden || transientBusy) {
+        scheduleBlink();
+        return;
+      }
+      gsap.to(lids, {
+        scaleY: 0.12,
+        duration: 0.085,
+        ease: "power2.in",
+        yoyo: true,
+        repeat: 1,
+        onComplete: scheduleBlink,
       });
-    };
+    }, delay);
+  };
 
-    const resetGaze = () => {
-      trackers.forEach(({ xTo, yTo }) => {
-        xTo(0);
-        yTo(0);
-      });
-    };
+  // Pause unnecessary animation when tab is hidden
+  const onVisibility = () => {
+    if (!danceTl) return;
+    if (document.hidden) danceTl.pause();
+    else if (isDancing) danceTl.resume();
+  };
 
+  if (isFine) {
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("mouseleave", resetGaze);
     window.addEventListener("blur", resetGaze);
-
-    activeCleanupFns.push(() => {
-      window.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("mouseleave", resetGaze);
-      window.removeEventListener("blur", resetGaze);
-    });
+  } else {
+    scheduleIdleGlance();
   }
 
-  if (blinkTargets.length) {
-    const scheduleBlink = () => {
-      const delay = 3400 + Math.random() * 4400;
-      blinkTimer = window.setTimeout(() => {
-        if (document.hidden) {
-          scheduleBlink();
-          return;
-        }
-        gsap.to(blinkTargets, {
-          scaleY: 0.12,
-          transformOrigin: "center center",
-          duration: 0.085,
-          ease: "power2.in",
-          yoyo: true,
-          repeat: 1,
-          onComplete: scheduleBlink,
-        });
-      }, delay);
-    };
-    scheduleBlink();
-  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("nanta:theme-switch", onThemeSwitch);
+  window.addEventListener("nanta:music-playback", onMusicPlayback);
+  document.addEventListener("visibilitychange", onVisibility);
+  lockup?.addEventListener("pointerdown", onTap, { passive: true });
+
+  scheduleBlink();
+
+  activeCleanupFns.push(() => {
+    disposed = true;
+    if (idleTimer !== null) {
+      window.clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+    if (scrollResetTimer !== null) {
+      window.clearTimeout(scrollResetTimer);
+      scrollResetTimer = null;
+    }
+    if (transientTimer !== null) {
+      window.clearTimeout(transientTimer);
+      transientTimer = null;
+    }
+    if (danceTl) {
+      danceTl.kill();
+      danceTl = null;
+    }
+    window.removeEventListener("pointermove", onMove);
+    document.documentElement.removeEventListener("mouseleave", resetGaze);
+    window.removeEventListener("blur", resetGaze);
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("nanta:theme-switch", onThemeSwitch);
+    window.removeEventListener("nanta:music-playback", onMusicPlayback);
+    document.removeEventListener("visibilitychange", onVisibility);
+    lockup?.removeEventListener("pointerdown", onTap);
+    gsap.killTweensOf(eyesWidget);
+    gsap.killTweensOf(lids);
+    gsap.killTweensOf(pupils);
+    gsap.set([eyesWidget, ...lids, ...pupils], { clearProps: "transform" });
+  });
 }
 
 function setupMobileDrawer(): void {
@@ -860,6 +1045,7 @@ function setupSpotifyEmbed(): void {
       toggleBtn.setAttribute("aria-pressed", String(playing));
       if (btnLabel) btnLabel.textContent = playing ? labelPause : labelPlay;
       if (statusEl) statusEl.textContent = playing ? labelPause : labelPlay;
+      window.dispatchEvent(new CustomEvent("nanta:music-playback", { detail: { playing } }));
     };
 
     const sendCommand = (command: string) => {
