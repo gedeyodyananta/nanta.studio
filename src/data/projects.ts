@@ -403,8 +403,8 @@ export const featuredProjects: ProjectData[] = [
             description: "Humidity, pressure, UV, visibility, sun arc, and saved locations.",
           },
           {
-            label: "Mobile layout",
-            description: "Responsive mobile view with haze status and mask guidance card.",
+            label: "Mobile views",
+            description: "Haze guidance, pollutant thresholds, and 7-day forecast on mobile.",
           },
         ],
         devDesktopLabel: "Desktop preview",
@@ -512,7 +512,7 @@ export const featuredProjects: ProjectData[] = [
           },
           {
             label: "Tampilan mobile",
-            description: "Antarmuka mobile responsif dengan status kabut asap dan panduan masker.",
+            description: "Panduan kabut asap, ambang polutan, dan prakiraan 7 hari di mobile.",
           },
         ],
         devDesktopLabel: "Pratinjau desktop",

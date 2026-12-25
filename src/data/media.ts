@@ -1,3 +1,4 @@
+import type { ImageMetadata } from "astro";
 import portraitImg from "../assets/personal/portrait.webp";
 import fitnessImg from "../assets/personal/fitness.webp";
 import natureImg from "../assets/personal/nature.webp";
@@ -17,6 +18,8 @@ export interface CuratedPhoto {
   src: string;
   width: number;
   height: number;
+  /** Original Astro image metadata for responsive build-time resampling (srcset/sizes). */
+  asset?: ImageMetadata;
   alt: { en: string; id: string };
   caption?: { en: string; id: string };
 }
@@ -109,6 +112,7 @@ export const atmosPreviews: {
     src: atmosHero.src,
     width: atmosHero.width,
     height: atmosHero.height,
+    asset: atmosHero,
     alt: {
       en: "ATMOS live desktop dashboard in English showing haze status, AQI 57 in Kuta Selatan, pollutant limits, 24-hour trend, and karhutla quick-add presets.",
       id: "Dashboard desktop ATMOS menampilkan status kabut asap, AQI 57 di Kuta Selatan, ambang polutan, tren 24 jam, dan preset kota rawan karhutla.",
@@ -119,6 +123,7 @@ export const atmosPreviews: {
       src: atmosMobile.src,
       width: atmosMobile.width,
       height: atmosMobile.height,
+      asset: atmosMobile,
       alt: {
         en: "ATMOS mobile view showing haze status, AQI 57, and mask guidance.",
         id: "Tampilan mobile ATMOS menampilkan status kabut asap, AQI 57, dan saran masker.",
@@ -132,6 +137,7 @@ export const atmosPreviews: {
       src: atmosMobilePollutants.src,
       width: atmosMobilePollutants.width,
       height: atmosMobilePollutants.height,
+      asset: atmosMobilePollutants,
       alt: {
         en: "ATMOS mobile view showing pollutant thresholds and 24-hour air trend.",
         id: "Tampilan mobile ATMOS menampilkan ambang polutan dan tren udara 24 jam.",
@@ -145,6 +151,7 @@ export const atmosPreviews: {
       src: atmosMobileForecast.src,
       width: atmosMobileForecast.width,
       height: atmosMobileForecast.height,
+      asset: atmosMobileForecast,
       alt: {
         en: "ATMOS mobile view showing 7-day forecast and 24-hour temperature chart.",
         id: "Tampilan mobile ATMOS menampilkan prakiraan 7 hari dan grafik suhu 24 jam.",
@@ -167,6 +174,7 @@ export const atmosGalleryPhotos: Array<CuratedPhoto | null> = [
     src: atmosHero.src,
     width: atmosHero.width,
     height: atmosHero.height,
+    asset: atmosHero,
     alt: {
       en: "ATMOS haze status hero, pollutant breakdown, 24-hour air trend, and karhutla presets.",
       id: "Status kabut asap ATMOS, rincian polutan, tren udara 24 jam, dan preset karhutla.",
@@ -176,6 +184,7 @@ export const atmosGalleryPhotos: Array<CuratedPhoto | null> = [
     src: atmosWeather.src,
     width: atmosWeather.width,
     height: atmosWeather.height,
+    asset: atmosWeather,
     alt: {
       en: "ATMOS current weather panel showing 30.6°C light drizzle in Kuta Selatan, US AQI meter, and wind compass.",
       id: "Panel cuaca terkini ATMOS menampilkan 30,6°C gerimis ringan di Kuta Selatan, meter US AQI, dan kompas angin.",
@@ -185,6 +194,7 @@ export const atmosGalleryPhotos: Array<CuratedPhoto | null> = [
     src: atmosForecast.src,
     width: atmosForecast.width,
     height: atmosForecast.height,
+    asset: atmosForecast,
     alt: {
       en: "ATMOS 7-day forecast bars, 24-hour temperature and rain chart, and downwind smoke direction.",
       id: "Prakiraan 7 hari ATMOS, grafik suhu dan hujan 24 jam, serta estimasi arah pergerakan asap.",
@@ -194,6 +204,7 @@ export const atmosGalleryPhotos: Array<CuratedPhoto | null> = [
     src: atmosSun.src,
     width: atmosSun.width,
     height: atmosSun.height,
+    asset: atmosSun,
     alt: {
       en: "ATMOS atmospheric stats, sun arc panel, and saved location sidebar.",
       id: "Statistik atmosfer ATMOS, panel busur matahari, dan daftar lokasi tersimpan.",
@@ -203,6 +214,7 @@ export const atmosGalleryPhotos: Array<CuratedPhoto | null> = [
     src: atmosMobile.src,
     width: atmosMobile.width,
     height: atmosMobile.height,
+    asset: atmosMobile,
     alt: {
       en: "ATMOS mobile layout showing haze guidance card.",
       id: "Tampilan mobile ATMOS menampilkan kartu panduan kabut asap.",

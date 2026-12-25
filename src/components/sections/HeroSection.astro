@@ -1,6 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import { ArrowDownRight, Pause, Play, RotateCcw } from "@lucide/astro";
-import { personalPhotos } from "../../data/media";
+import { atmosPreviews, personalPhotos } from "../../data/media";
 import type { Dictionary } from "../../i18n/types";
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const { t } = Astro.props;
+const atmosShot = atmosPreviews.desktop;
 ---
 
 <section class="hero-hybrid" id="home" data-hero-stage>
@@ -79,7 +81,7 @@ const { t } = Astro.props;
       </figure>
     </div>
 
-    <!-- Bali Scenic tactile preview print -->
+    <!-- Bali Scenic tactile preview print (primary project card, placeholder preserved) -->
     <div class="print-layer layer-work" data-depth="14" data-stack-layer>
       <figure
         class="desk-print print-work"
@@ -103,6 +105,55 @@ const { t } = Astro.props;
         </div>
       </figure>
     </div>
+
+    <!-- ATMOS secondary project card reusing existing screenshot asset -->
+    {atmosShot && (
+      <div class="print-layer layer-atmos" data-depth="16" data-stack-layer>
+        <figure
+          class="desk-print print-atmos"
+          data-stack-item
+          data-free-drag
+          data-hero-enter
+          tabindex="0"
+          role="group"
+          aria-roledescription={t.hero.draggableRoleDesc}
+          aria-describedby="hero-drag-help"
+          aria-label={t.hero.atmosPrintAria}
+        >
+          <span class="print-tape is-atmos" aria-hidden="true"></span>
+          <div class="atmos-mat">
+            {atmosShot.asset ? (
+              <Image
+                src={atmosShot.asset}
+                alt={atmosShot.alt[t.locale]}
+                widths={[240, 480, 720]}
+                sizes="(min-width: 1280px) 228px, (min-width: 1024px) 206px, 232px"
+                format="webp"
+                quality={90}
+                class="hero-photo hero-photo-atmos"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+            ) : (
+              <img
+                src={atmosShot.src}
+                width={atmosShot.width}
+                height={atmosShot.height}
+                alt={atmosShot.alt[t.locale]}
+                class="hero-photo hero-photo-atmos"
+                loading="eager"
+                draggable="false"
+              />
+            )}
+          </div>
+          <figcaption class="work-cap-bar">
+            <span class="atmos-kicker">{t.hero.atmosPrintTitle}</span>
+            <span class="print-cap">{t.hero.atmosPrintCaption}</span>
+          </figcaption>
+        </figure>
+      </div>
+    )}
 
     <!-- Floating personal note & live Bali clock pill -->
     <div class="print-layer layer-note" data-depth="18" data-stack-layer>
@@ -293,6 +344,13 @@ const { t } = Astro.props;
     transform: rotate(-8deg);
   }
 
+  .print-tape.is-atmos {
+    left: 16%;
+    width: 48px;
+    height: 15px;
+    transform: rotate(-5deg);
+  }
+
   .layer-portrait {
     z-index: 12;
     display: flex;
@@ -333,10 +391,57 @@ const { t } = Astro.props;
 
   .work-cap-bar {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.45rem 0.25rem 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.08rem;
+    padding: 0.45rem 0.2rem 0.05rem;
+  }
+
+  .layer-atmos {
+    z-index: 13;
+    display: flex;
+    justify-content: flex-start;
+    margin-top: -0.75rem;
+  }
+
+  .layer-note {
+    margin-top: 0.35rem;
+  }
+
+  .print-atmos {
+    width: min(232px, 72vw);
+    padding: 0.42rem 0.42rem 0.5rem;
+    border-radius: 6px;
+    transform: rotate(-3.2deg);
+  }
+
+  .atmos-mat {
+    aspect-ratio: 16 / 10;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .hero-photo-atmos {
+    object-position: top center;
+    backface-visibility: hidden;
+  }
+
+  .atmos-kicker {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.86rem;
+    line-height: 1.15;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .print-atmos .print-cap {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: left;
   }
 
   .print-portrait {
@@ -788,26 +893,32 @@ const { t } = Astro.props;
       aspect-ratio: 3 / 4;
     }
 
-    .work-cap-bar {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.45rem 0.25rem 0;
-    }
-
     .print-portrait {
-      width: clamp(270px, 24.5vw, 352px);
+      width: clamp(256px, 23.5vw, 352px);
     }
 
     .layer-work {
       bottom: 6%;
       right: var(--gutter);
       display: block;
+      z-index: 14;
     }
 
     .print-work {
-      width: clamp(262px, 22vw, 330px);
+      width: clamp(244px, 21vw, 324px);
+    }
+
+    .layer-atmos {
+      bottom: 8.5%;
+      right: calc(var(--gutter) + clamp(244px, 21vw, 324px) + 18px);
+      margin-top: 0;
+      display: block;
+      z-index: 13;
+    }
+
+    .print-atmos {
+      width: clamp(190px, 15.5vw, 228px);
+      transform: rotate(-3.5deg);
     }
 
     .layer-outdoors {
@@ -822,6 +933,7 @@ const { t } = Astro.props;
 
     .layer-note {
       display: block;
+      margin-top: 0;
       top: 12%;
       right: clamp(2rem, 4vw, 4.2rem);
       z-index: 19;
@@ -835,9 +947,34 @@ const { t } = Astro.props;
 
     .layer-time {
       display: block;
-      bottom: 14%;
-      right: clamp(27%, 30vw, 34%);
+      bottom: 3.4%;
+      right: calc(var(--gutter) + clamp(244px, 21vw, 324px) + 56px);
       z-index: 18;
+    }
+  }
+
+  /* Compact desktop range (1024px–1279px): keep ATMOS crisp beside Bali Scenic with zero overlap on `Nanta.` */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .layer-portrait {
+      top: 5.5%;
+      right: clamp(18%, 21vw, 22%);
+    }
+
+    .layer-atmos {
+      top: 29%;
+      bottom: auto;
+      right: var(--gutter);
+      z-index: 15;
+    }
+
+    .print-atmos {
+      width: clamp(178px, 17vw, 206px);
+      transform: rotate(-3.2deg);
+    }
+
+    .layer-time {
+      bottom: 6%;
+      right: calc(var(--gutter) + clamp(244px, 21vw, 324px) + 26px);
     }
   }
 </style>

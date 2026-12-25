@@ -260,13 +260,16 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("audio[autoplay]")).toHaveCount(0);
   });
 
-  test("opens Case Study galleries inside lightbox and steps through 5 slots", async ({ page }) => {
-    for (const route of ["/work/bali-scenic/", "/work/atmos/"]) {
+  test("opens Case Study galleries inside lightbox and steps through slots", async ({ page }) => {
+    for (const [route, expected] of [
+      ["/work/bali-scenic/", "1 / 5"],
+      ["/work/atmos/", "1 / 7"],
+    ] as const) {
       await page.goto(route, { waitUntil: "networkidle" });
       await page.locator(".gallery-card.slot-0 [data-lightbox-trigger]").click();
-      await expect(page.locator("[data-lb-counter]")).toContainText("1 / 5");
+      await expect(page.locator("[data-lb-counter]")).toContainText(expected);
       await page.keyboard.press("ArrowRight");
-      await expect(page.locator("[data-lb-counter]")).toContainText("2 / 5");
+      await expect(page.locator("[data-lb-counter]")).toContainText(expected.replace("1 /", "2 /"));
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-photo-lightbox]")).toBeHidden();
     }
@@ -283,9 +286,9 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     });
     await page.waitForTimeout(250);
 
-    // All 5 draggable items must be keyboard-focusable with role description
+    // All 6 draggable items must be keyboard-focusable with role description
     const count = await page.locator("[data-free-drag][tabindex='0']").count();
-    expect(count).toBe(5);
+    expect(count).toBe(6);
 
     const note = page.locator(".canvas-note");
     const before = await note.boundingBox();

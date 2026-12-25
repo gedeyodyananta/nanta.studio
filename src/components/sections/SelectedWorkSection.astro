@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { ArrowUpRight, Maximize2, Monitor, Smartphone } from "@lucide/astro";
 import { featuredProjects } from "../../data/projects";
 import { githubReposUrl } from "../../data/site";
@@ -101,14 +102,28 @@ const { t } = Astro.props;
                     aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewDesktop}`}
                   >
                     {desktopMedia ? (
-                      <img
-                        src={desktopMedia.src}
-                        width={desktopMedia.width}
-                        height={desktopMedia.height}
-                        alt={desktopMedia.alt[t.locale]}
-                        loading="lazy"
-                        class="real-preview-img is-desktop-shot"
-                      />
+                      desktopMedia.asset ? (
+                        <Image
+                          src={desktopMedia.asset}
+                          alt={desktopMedia.alt[t.locale]}
+                          widths={[480, 720, 960, 1280]}
+                          sizes="(min-width: 1024px) 620px, (min-width: 768px) 88vw, 92vw"
+                          format="webp"
+                          quality={90}
+                          loading="lazy"
+                          decoding="async"
+                          class="real-preview-img is-desktop-shot"
+                        />
+                      ) : (
+                        <img
+                          src={desktopMedia.src}
+                          width={desktopMedia.width}
+                          height={desktopMedia.height}
+                          alt={desktopMedia.alt[t.locale]}
+                          loading="lazy"
+                          class="real-preview-img is-desktop-shot"
+                        />
+                      )
                     ) : (
                       <div
                         class:list={[
@@ -189,14 +204,28 @@ const { t } = Astro.props;
                                 data-lightbox-placeholder="false"
                                 aria-label={`${t.work.openLightbox}: ${slideTitle}`}
                               >
-                                <img
-                                  src={shot.src}
-                                  width={shot.width}
-                                  height={shot.height}
-                                  alt={shot.alt[t.locale]}
-                                  loading="lazy"
-                                  class="real-preview-img is-mobile-shot"
-                                />
+                                {shot.asset ? (
+                                  <Image
+                                    src={shot.asset}
+                                    alt={shot.alt[t.locale]}
+                                    widths={[180, 320, 480, 640]}
+                                    sizes="(min-width: 1024px) 190px, (min-width: 640px) 26vw, 28vw"
+                                    format="webp"
+                                    quality={90}
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="real-preview-img is-mobile-shot"
+                                  />
+                                ) : (
+                                  <img
+                                    src={shot.src}
+                                    width={shot.width}
+                                    height={shot.height}
+                                    alt={shot.alt[t.locale]}
+                                    loading="lazy"
+                                    class="real-preview-img is-mobile-shot"
+                                  />
+                                )}
                               </button>
                             );
                           })
@@ -526,6 +555,7 @@ const { t } = Astro.props;
     height: auto;
     border-radius: var(--radius-sm);
     object-fit: cover;
+    backface-visibility: hidden;
   }
 
   .real-preview-img.is-desktop-shot {

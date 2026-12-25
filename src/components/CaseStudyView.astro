@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { ArrowLeft, ArrowUpRight, Image as ImageIcon, Lock } from "@lucide/astro";
 import { featuredProjects, type ProjectData } from "../data/projects";
 import { getHomePath } from "../i18n/utils";
@@ -85,14 +86,28 @@ const desktopHero = project.previews.desktop;
   <section class="container-shell case-hero-frame">
     <div class="hero-mat" transition:name={`project-media-${project.id}`}>
       {desktopHero ? (
-        <img
-          src={desktopHero.src}
-          width={desktopHero.width}
-          height={desktopHero.height}
-          alt={desktopHero.alt[t.locale]}
-          class="hero-real-img"
-          fetchpriority="high"
-        />
+        desktopHero.asset ? (
+          <Image
+            src={desktopHero.asset}
+            alt={desktopHero.alt[t.locale]}
+            widths={[640, 960, 1280, 1440]}
+            sizes="(min-width: 1320px) 1200px, 92vw"
+            format="webp"
+            quality={92}
+            fetchpriority="high"
+            decoding="async"
+            class="hero-real-img"
+          />
+        ) : (
+          <img
+            src={desktopHero.src}
+            width={desktopHero.width}
+            height={desktopHero.height}
+            alt={desktopHero.alt[t.locale]}
+            class="hero-real-img"
+            fetchpriority="high"
+          />
+        )
       ) : (
         <div class="case-visual dev-slot">
           <span class="dev-slot-tag">
@@ -149,35 +164,111 @@ const desktopHero = project.previews.desktop;
     <div class="gallery-grid">
       {content.gallerySlots.map((slot, idx) => {
         const photo = project.galleryPhotos[idx] ?? null;
+        const showMobileTriptych = idx === 4 && project.previews.mobile.length >= 3;
+        const imgWidths =
+          idx === 0
+            ? [640, 960, 1280, 1440]
+            : idx === 1 || idx === 4
+              ? [480, 720, 960, 1200]
+              : [360, 560, 800, 1080];
+        const imgSizes =
+          idx === 0
+            ? "(min-width: 1320px) 1200px, 92vw"
+            : idx === 1 || idx === 4
+              ? "(min-width: 900px) 55vw, 92vw"
+              : "(min-width: 900px) 39vw, 92vw";
+
         return (
           <figure class:list={["gallery-card", `slot-${idx}`]} data-scrap-item>
-            <button
-              type="button"
-              class="gallery-mat"
-              data-lightbox-trigger
-              data-lightbox-group={`${project.id}-gallery`}
-              data-lightbox-title={slot.label}
-              data-lightbox-caption={slot.description}
-              data-lightbox-src={photo?.src ?? ""}
-              data-lightbox-alt={photo?.alt[t.locale] ?? slot.description}
-              data-lightbox-placeholder={photo ? "false" : "true"}
-              aria-label={`${t.lightbox.openItem}: ${slot.label}`}
-            >
-              {photo ? (
-                <img
-                  src={photo.src}
-                  width={photo.width}
-                  height={photo.height}
-                  alt={photo.alt[t.locale]}
-                  loading="lazy"
-                  class="gallery-real-img"
-                />
-              ) : (
-                <div class="gallery-frame dev-slot">
-                  <span class="dev-slot-tag">{slot.label}</span>
+            {showMobileTriptych ? (
+              <div class="gallery-mat gallery-mobile-stage">
+                <div class="gallery-mobile-triptych">
+                  {project.previews.mobile.slice(0, 3).map((shot, mIdx) => {
+                    const slideTitle = `${project.title} · ${t.work.previewMobile} ${mIdx + 1}`;
+                    const slideCaption = shot.caption?.[t.locale] ?? slot.description;
+                    return (
+                      <button
+                        type="button"
+                        class:list={["gallery-mobile-card", `pos-${mIdx}`]}
+                        data-lightbox-trigger
+                        data-lightbox-group={`${project.id}-gallery`}
+                        data-lightbox-title={slideTitle}
+                        data-lightbox-caption={slideCaption}
+                        data-lightbox-src={shot.src}
+                        data-lightbox-alt={shot.alt[t.locale]}
+                        data-lightbox-placeholder="false"
+                        aria-label={`${t.lightbox.openItem}: ${slideTitle}`}
+                      >
+                        {shot.asset ? (
+                          <Image
+                            src={shot.asset}
+                            alt={shot.alt[t.locale]}
+                            widths={[180, 320, 480, 640]}
+                            sizes="(min-width: 900px) 16vw, 28vw"
+                            format="webp"
+                            quality={90}
+                            loading="lazy"
+                            decoding="async"
+                            class="gallery-mobile-img"
+                          />
+                        ) : (
+                          <img
+                            src={shot.src}
+                            width={shot.width}
+                            height={shot.height}
+                            alt={shot.alt[t.locale]}
+                            loading="lazy"
+                            class="gallery-mobile-img"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
-            </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                class="gallery-mat"
+                data-lightbox-trigger
+                data-lightbox-group={`${project.id}-gallery`}
+                data-lightbox-title={slot.label}
+                data-lightbox-caption={slot.description}
+                data-lightbox-src={photo?.src ?? ""}
+                data-lightbox-alt={photo?.alt[t.locale] ?? slot.description}
+                data-lightbox-placeholder={photo ? "false" : "true"}
+                aria-label={`${t.lightbox.openItem}: ${slot.label}`}
+              >
+                {photo ? (
+                  photo.asset ? (
+                    <Image
+                      src={photo.asset}
+                      alt={photo.alt[t.locale]}
+                      widths={imgWidths}
+                      sizes={imgSizes}
+                      format="webp"
+                      quality={90}
+                      loading="lazy"
+                      decoding="async"
+                      class="gallery-real-img"
+                    />
+                  ) : (
+                    <img
+                      src={photo.src}
+                      width={photo.width}
+                      height={photo.height}
+                      alt={photo.alt[t.locale]}
+                      loading="lazy"
+                      class="gallery-real-img"
+                    />
+                  )
+                ) : (
+                  <div class="gallery-frame dev-slot">
+                    <span class="dev-slot-tag">{slot.label}</span>
+                  </div>
+                )}
+              </button>
+            )}
             <figcaption class="gallery-cap">{slot.description}</figcaption>
           </figure>
         );
@@ -339,6 +430,7 @@ const desktopHero = project.previews.desktop;
     width: 100%;
     height: auto;
     border-radius: var(--radius-sm);
+    backface-visibility: hidden;
   }
 
   .case-visual {
@@ -494,6 +586,67 @@ const desktopHero = project.previews.desktop;
     object-fit: cover;
     object-position: top center;
     border-radius: 3px;
+    backface-visibility: hidden;
+  }
+
+  .gallery-mobile-stage {
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 2vw, 1.2rem);
+    background-color: var(--surface-elevated);
+    overflow: hidden;
+  }
+
+  .gallery-mobile-triptych {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(0.45rem, 1.4vw, 0.95rem);
+    width: 100%;
+    height: 100%;
+  }
+
+  .gallery-mobile-card {
+    display: block;
+    padding: 0;
+    height: 92%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: var(--surface-elevated);
+    box-shadow: var(--shadow-sticker);
+    transition: transform 280ms var(--ease-spring);
+  }
+
+  .gallery-mobile-card.pos-0 {
+    transform: rotate(-3deg) translateY(5px);
+  }
+
+  .gallery-mobile-card.pos-1 {
+    height: 98%;
+    z-index: 2;
+    transform: translateY(-2px);
+  }
+
+  .gallery-mobile-card.pos-2 {
+    transform: rotate(3deg) translateY(6px);
+  }
+
+  .gallery-mobile-card:hover,
+  .gallery-mobile-card:focus-visible {
+    z-index: 4;
+    transform: rotate(0deg) translateY(-4px) scale(1.03);
+  }
+
+  .gallery-mobile-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    backface-visibility: hidden;
   }
 
   .slot-4 .gallery-real-img {

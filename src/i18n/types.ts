@@ -52,6 +52,9 @@ export interface Dictionary {
     workPrintTitle: string;
     workPrintCaption: string;
     workPrintAria: string;
+    atmosPrintTitle: string;
+    atmosPrintCaption: string;
+    atmosPrintAria: string;
     noteCopy: string;
     noteAria: string;
     clockCity: string;
