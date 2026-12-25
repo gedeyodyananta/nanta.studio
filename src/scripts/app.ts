@@ -788,79 +788,8 @@ function setupPhotoLightbox(): void {
   });
 }
 
-interface SpotifyEmbedController {
-  togglePlay: () => void;
-  play?: () => void;
-  pause?: () => void;
-  destroy?: () => void;
-  addListener: (
-    event: string,
-    cb: (ev: {
-      data?: {
-        isPaused?: boolean;
-        isBuffering?: boolean;
-        position?: number;
-        duration?: number;
-      };
-    }) => void
-  ) => void;
-}
-
-interface SpotifyIFrameAPI {
-  createController: (
-    element: HTMLElement,
-    options: { uri: string; width: string; height: number },
-    cb: (controller: SpotifyEmbedController) => void
-  ) => void;
-}
-
-declare global {
-  interface Window {
-    SpotifyIframeApi?: SpotifyIFrameAPI;
-    onSpotifyIframeApiReady?: (api: SpotifyIFrameAPI) => void;
-  }
-}
-
-let spotifyApiPromise: Promise<SpotifyIFrameAPI> | null = null;
-
-function loadSpotifyIframeApi(): Promise<SpotifyIFrameAPI> {
-  if (window.SpotifyIframeApi) return Promise.resolve(window.SpotifyIframeApi);
-  if (spotifyApiPromise) return spotifyApiPromise;
-
-  spotifyApiPromise = new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      spotifyApiPromise = null;
-      reject(new Error("Spotify API timeout"));
-    }, 5500);
-
-    const prevReady = window.onSpotifyIframeApiReady;
-    window.onSpotifyIframeApiReady = (api) => {
-      window.clearTimeout(timer);
-      window.SpotifyIframeApi = api;
-      if (typeof prevReady === "function") prevReady(api);
-      resolve(api);
-    };
-
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://open.spotify.com/embed/iframe-api/v1"]'
-    );
-    if (!existing) {
-      const script = document.createElement("script");
-      script.src = "https://open.spotify.com/embed/iframe-api/v1";
-      script.async = true;
-      script.onerror = () => {
-        window.clearTimeout(timer);
-        spotifyApiPromise = null;
-        reject(new Error("Spotify API failed to load"));
-      };
-      document.head.appendChild(script);
-    }
-  });
-
-  return spotifyApiPromise;
-}
-
 function setupSpotifyEmbed(): void {
+  const SPOTIFY_ORIGIN = "https://open.spotify.com";
   const cards = document.querySelectorAll<HTMLElement>("[data-spotify-card]");
   cards.forEach((card) => {
     const toggleBtn = card.querySelector<HTMLButtonElement>("[data-spotify-toggle]");
@@ -868,18 +797,16 @@ function setupSpotifyEmbed(): void {
     const statusEl = card.querySelector<HTMLElement>("[data-spotify-status]");
     const lyricEl = card.querySelector<HTMLElement>("[data-lyric-line]");
     const apiTarget = card.querySelector<HTMLElement>("[data-spotify-api-target]");
-    const front = card.querySelector<HTMLElement>("[data-spotify-front]");
-    const mount = card.querySelector<HTMLElement>("[data-spotify-mount]");
-    const slot = card.querySelector<HTMLElement>("[data-spotify-frame-slot]");
-    const closeBtn = card.querySelector<HTMLButtonElement>("[data-spotify-close]");
-    if (!toggleBtn || !front || !mount || !slot || !closeBtn || !apiTarget) return;
+    const fallbackNote = card.querySelector<HTMLElement>("[data-spotify-fallback-note]");
+    if (!toggleBtn || !apiTarget) return;
 
     const spotifyUri = card.dataset.spotifyUri || "";
     const embedUrl = card.dataset.spotifyEmbed || "";
+    const iframeTitle = card.dataset.labelTitle || "Spotify player";
     const labelPlay = card.dataset.labelPlay || "Play";
     const labelPause = card.dataset.labelPause || "Pause";
     const labelLoading = card.dataset.labelLoading || "Loading";
-    const iframeTitle = card.dataset.labelTitle || "Spotify player";
+    const labelUnavailable = card.dataset.labelUnavailable || "Playback unavailable here.";
 
     let lyrics: Array<{ timeMs: number; text: string }> = [];
     if (card.dataset.spotifyLyrics) {
@@ -891,8 +818,12 @@ function setupSpotifyEmbed(): void {
       }
     }
 
-    let controller: SpotifyEmbedController | null = null;
-    let isLoading = false;
+    let iframeEl: HTMLIFrameElement | null = null;
+    let isReady = false;
+    let pendingPlay = false;
+    let isFallback = false;
+    let disposed = false;
+    let readyTimer: number | null = null;
     let activeLyricText = "";
 
     const updateLyricsFromPosition = (positionMs?: number, durationMs?: number, ended = false) => {
@@ -931,91 +862,169 @@ function setupSpotifyEmbed(): void {
       if (statusEl) statusEl.textContent = playing ? labelPause : labelPlay;
     };
 
-    const showFallbackEmbed = () => {
+    const sendCommand = (command: string) => {
+      try {
+        iframeEl?.contentWindow?.postMessage({ command }, SPOTIFY_ORIGIN);
+      } catch {
+        showCompactFallback();
+      }
+    };
+
+    const showCompactFallback = () => {
+      if (disposed || isFallback) return;
+      isFallback = true;
+      pendingPlay = false;
+      if (readyTimer !== null) {
+        window.clearTimeout(readyTimer);
+        readyTimer = null;
+      }
       setPlayingState(false);
       updateLyricsFromPosition(undefined, undefined, true);
-      isLoading = false;
-      toggleBtn.disabled = false;
-      if (embedUrl && !slot.querySelector("iframe")) {
-        const iframe = document.createElement("iframe");
-        iframe.src = embedUrl;
-        iframe.title = iframeTitle;
-        iframe.width = "100%";
-        iframe.height = "152";
-        iframe.allow = "clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-        iframe.loading = "lazy";
-        iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-        slot.appendChild(iframe);
-      }
-      front.hidden = true;
-      mount.hidden = false;
-      closeBtn.focus();
+      card.dataset.fallback = "true";
+      toggleBtn.disabled = true;
+      if (fallbackNote) fallbackNote.hidden = false;
+      if (statusEl) statusEl.textContent = labelUnavailable;
     };
 
-    const onToggle = async () => {
-      if (isLoading) return;
-      if (controller) {
-        controller.togglePlay();
-        return;
-      }
-      if (!spotifyUri) {
-        showFallbackEmbed();
+    const onMessage = (ev: MessageEvent) => {
+      if (disposed || isFallback) return;
+      if (ev.origin !== SPOTIFY_ORIGIN) return;
+      if (iframeEl?.contentWindow && ev.source !== iframeEl.contentWindow) return;
+      const msg = ev.data as {
+        type?: string;
+        payload?: {
+          isPaused?: boolean;
+          position?: number;
+          duration?: number;
+        };
+      };
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "ready") {
+        if (readyTimer !== null) {
+          window.clearTimeout(readyTimer);
+          readyTimer = null;
+        }
+        isReady = true;
+        toggleBtn.disabled = false;
+        if (btnLabel && card.dataset.playing !== "true") {
+          btnLabel.textContent = labelPlay;
+        }
+        if (pendingPlay) {
+          pendingPlay = false;
+          sendCommand("toggle");
+        }
         return;
       }
 
-      isLoading = true;
+      if (msg.type === "playback_update") {
+        const data = msg.payload;
+        const paused = Boolean(data?.isPaused);
+        setPlayingState(!paused);
+        const ended =
+          paused &&
+          typeof data?.duration === "number" &&
+          data.duration > 0 &&
+          typeof data?.position === "number" &&
+          data.position >= data.duration - 250;
+        updateLyricsFromPosition(data?.position, data?.duration, ended);
+        return;
+      }
+
+      if (msg.type === "error") {
+        showCompactFallback();
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+
+    const resolveEmbedUrl = () => {
+      if (embedUrl) return embedUrl;
+      if (spotifyUri.startsWith("spotify:track:")) {
+        const id = spotifyUri.slice("spotify:track:".length);
+        return `https://open.spotify.com/embed/track/${id}?utm_source=generator`;
+      }
+      return "";
+    };
+
+    const ensureIframe = () => {
+      if (disposed || isFallback || iframeEl) return;
+      const src = resolveEmbedUrl();
+      if (!src) {
+        showCompactFallback();
+        return;
+      }
+
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = iframeTitle;
+      iframe.width = "100%";
+      iframe.height = "152";
+      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      iframe.loading = "eager";
+      iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      iframe.style.border = "0";
+      iframe.addEventListener("error", () => showCompactFallback(), { once: true });
+
+      readyTimer = window.setTimeout(() => {
+        if (!isReady) showCompactFallback();
+      }, 10000);
+
+      iframeEl = iframe;
+      apiTarget.replaceChildren(iframe);
+    };
+
+    const onToggle = () => {
+      if (isFallback) return;
+      // Single-click path: iframe already pre-initialized & ready, stays inside user gesture
+      if (iframeEl && isReady) {
+        sendCommand("toggle");
+        return;
+      }
+      pendingPlay = true;
       toggleBtn.disabled = true;
       if (btnLabel) btnLabel.textContent = labelLoading;
-
-      try {
-        const api = await loadSpotifyIframeApi();
-        api.createController(apiTarget, { uri: spotifyUri, width: "100%", height: 152 }, (ctrl) => {
-          controller = ctrl;
-          isLoading = false;
-          toggleBtn.disabled = false;
-          if (btnLabel) btnLabel.textContent = labelPlay;
-
-          // Authoritative playback sync strictly from official Spotify events (no independent timer)
-          ctrl.addListener("playback_update", (ev) => {
-            const data = ev?.data;
-            const paused = Boolean(data?.isPaused);
-            setPlayingState(!paused);
-            const ended =
-              paused &&
-              typeof data?.duration === "number" &&
-              data.duration > 0 &&
-              typeof data?.position === "number" &&
-              data.position >= data.duration - 250;
-            updateLyricsFromPosition(data?.position, data?.duration, ended);
-          });
-
-          ctrl.togglePlay();
-        });
-      } catch {
-        showFallbackEmbed();
-      }
+      if (statusEl) statusEl.textContent = labelLoading;
+      ensureIframe();
     };
 
-    const onClose = () => {
-      slot.replaceChildren();
-      mount.hidden = true;
-      front.hidden = false;
-      toggleBtn.focus();
-    };
+    // Pre-initialize lazily when the Music card nears the viewport so the first click plays immediately.
+    // Using the official Spotify embed iframe + postMessage protocol avoids Spotify's eval()-based loader script
+    // and keeps the site's strict Content Security Policy intact (no 'unsafe-eval').
+    let observer: IntersectionObserver | null = null;
+    if ((embedUrl || spotifyUri) && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer?.disconnect();
+            observer = null;
+            ensureIframe();
+          }
+        },
+        { rootMargin: "320px 0px" }
+      );
+      observer.observe(card);
+    }
 
     toggleBtn.addEventListener("click", onToggle);
-    closeBtn.addEventListener("click", onClose);
     activeCleanupFns.push(() => {
-      toggleBtn.removeEventListener("click", onToggle);
-      closeBtn.removeEventListener("click", onClose);
-      try {
-        controller?.destroy?.();
-      } catch {
-        // Ignore teardown issues on detached frames
+      disposed = true;
+      observer?.disconnect();
+      observer = null;
+      if (readyTimer !== null) {
+        window.clearTimeout(readyTimer);
+        readyTimer = null;
       }
-      controller = null;
-      slot.replaceChildren();
+      window.removeEventListener("message", onMessage);
+      toggleBtn.removeEventListener("click", onToggle);
+      apiTarget.replaceChildren();
+      iframeEl = null;
+      isReady = false;
+      pendingPlay = false;
+      isFallback = false;
       card.dataset.hasStarted = "false";
+      card.dataset.fallback = "false";
+      if (fallbackNote) fallbackNote.hidden = true;
       updateLyricsFromPosition(undefined, undefined, true);
       setPlayingState(false);
     });

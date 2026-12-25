@@ -266,6 +266,7 @@ export const en: Dictionary = {
       playLabel: "Play",
       pauseLabel: "Pause",
       loadingLabel: "Loading",
+      unavailableLabel: "Playback unavailable here.",
       fallbackLabel: "Open player",
       closeEmbed: "Close Spotify player",
       embedLabel: "Spotify player for",

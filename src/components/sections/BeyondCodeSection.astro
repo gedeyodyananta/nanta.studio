@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Pause, Play, X } from "@lucide/astro";
+import { ArrowUpRight, Pause, Play } from "@lucide/astro";
 import { currentlyListening, personalPhotos } from "../../data/media";
 import type { Dictionary } from "../../i18n/types";
 
@@ -29,12 +29,14 @@ const pick = currentlyListening;
             data-spotify-card
             data-playing="false"
             data-has-started="false"
+            data-fallback="false"
             data-spotify-uri={pick.spotifyUri ?? ""}
             data-spotify-embed={pick.embedUrl ?? ""}
             data-spotify-lyrics={pick.lyrics?.length ? JSON.stringify(pick.lyrics) : ""}
             data-label-play={t.beyond.music.playLabel}
             data-label-pause={t.beyond.music.pauseLabel}
             data-label-loading={t.beyond.music.loadingLabel}
+            data-label-unavailable={t.beyond.music.unavailableLabel}
             data-label-title={`${t.beyond.music.embedLabel} ${pick.title} ${pick.artist}`}
           >
             {pick.coverSrc && (
@@ -103,29 +105,16 @@ const pick = currentlyListening;
                 </a>
               </div>
 
+              <p class="spotify-fallback-note" data-spotify-fallback-note hidden>
+                {t.beyond.music.unavailableLabel}
+              </p>
+
               <p class="sr-only" aria-live="polite" data-spotify-status></p>
             </div>
 
-            {pick.embedUrl && (
+            {pick.spotifyUri && (
               <div class="spotify-api-host" data-spotify-api-host aria-hidden="true">
                 <div data-spotify-api-target></div>
-              </div>
-            )}
-
-            {pick.embedUrl && (
-              <div class="spotify-embed-shell" data-spotify-mount hidden>
-                <div class="embed-top-bar">
-                  <span class="embed-meta">Spotify</span>
-                  <button
-                    type="button"
-                    class="embed-close-btn"
-                    data-spotify-close
-                    aria-label={t.beyond.music.closeEmbed}
-                  >
-                    <X size={15} stroke-width={2.2} aria-hidden="true" />
-                  </button>
-                </div>
-                <div class="embed-frame-slot" data-spotify-frame-slot></div>
               </div>
             )}
           </div>
@@ -317,8 +306,39 @@ const pick = currentlyListening;
   }
 
   .vinyl-content[hidden],
-  .spotify-embed-shell[hidden] {
+  .spotify-fallback-note[hidden] {
     display: none;
+  }
+
+  .vinyl-curated[data-fallback="true"] .play-embed-btn {
+    display: none;
+  }
+
+  .vinyl-curated[data-fallback="true"] .music-actions {
+    justify-content: flex-start;
+  }
+
+  .vinyl-curated[data-fallback="true"] .listen-link {
+    padding: 0 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(245, 243, 238, 0.35);
+    background-color: #f5f3ee;
+    color: #181818;
+    font-weight: 600;
+  }
+
+  .vinyl-curated[data-fallback="true"] .listen-link:hover {
+    background-color: #d6e2bd;
+    border-color: #d6e2bd;
+    color: #181818;
+  }
+
+  .spotify-fallback-note {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: rgba(245, 243, 238, 0.82);
   }
 
   .vinyl-tag {
@@ -518,56 +538,6 @@ const pick = currentlyListening;
   .listen-link:hover {
     color: #d6e2bd;
     border-bottom-color: #d6e2bd;
-  }
-
-  .spotify-embed-shell {
-    position: relative;
-    z-index: 4;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.75rem;
-  }
-
-  .embed-top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .embed-meta {
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #f5f3ee;
-  }
-
-  .embed-close-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid rgba(245, 243, 238, 0.32);
-    background-color: rgba(24, 22, 18, 0.72);
-    color: #f5f3ee;
-    cursor: pointer;
-  }
-
-  .embed-frame-slot {
-    flex: 1;
-    display: flex;
-    align-items: center;
-  }
-
-  .embed-frame-slot :global(iframe) {
-    width: 100%;
-    height: 152px;
-    border: none;
-    border-radius: 12px;
   }
 
   .fitness-slot,

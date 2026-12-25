@@ -269,6 +269,7 @@ export const id: Dictionary = {
       playLabel: "Putar",
       pauseLabel: "Jeda",
       loadingLabel: "Memuat",
+      unavailableLabel: "Pemutaran tidak tersedia di sini.",
       fallbackLabel: "Buka pemutar",
       closeEmbed: "Tutup pemutar Spotify",
       embedLabel: "Pemutar Spotify untuk",

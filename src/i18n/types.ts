@@ -176,6 +176,7 @@ export interface Dictionary {
       playLabel: string;
       pauseLabel: string;
       loadingLabel: string;
+      unavailableLabel: string;
       fallbackLabel: string;
       closeEmbed: string;
       embedLabel: string;
