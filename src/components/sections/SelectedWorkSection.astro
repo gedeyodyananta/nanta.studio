@@ -1016,10 +1016,9 @@ const { t } = Astro.props;
   }
 
   .more-github-row {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
-    padding-top: 1.5rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-top: 0.5rem;
     display: flex;
-    justify-content: flex-end;
   }
 
   .more-github-link {
@@ -1027,9 +1026,15 @@ const { t } = Astro.props;
     align-items: center;
     gap: 0.35rem;
     min-height: 44px;
-    color: var(--text-secondary);
-    text-decoration: none;
+    color: var(--accent);
+    font-size: clamp(0.875rem, 1vw, 0.9375rem);
+    font-weight: 500;
     transition: color 170ms var(--ease-out-expo);
+  }
+
+  .more-github-link span {
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
   }
 
   .more-github-link:hover {
