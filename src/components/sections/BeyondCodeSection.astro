@@ -1,7 +1,13 @@
 ---
 import { ArrowUpRight, Pause, Play } from "@lucide/astro";
+import deskImg from "../../assets/setup/desk.webp";
+import laptopImg from "../../assets/setup/laptop.webp";
+import keyboardImg from "../../assets/setup/keyboard.webp";
+import mouseImg from "../../assets/setup/mouse.webp";
+import iphoneImg from "../../assets/setup/iphone.webp";
+import earbudsImg from "../../assets/setup/earbuds.webp";
 import { currentlyListening, personalPhotos } from "../../data/media";
-import { hasAffiliateLinks, setupItems } from "../../data/setup";
+import { hasAffiliateLinks, setupItems, type SetupDeviceId } from "../../data/setup";
 import type { Dictionary } from "../../i18n/types";
 
 interface Props {
@@ -10,6 +16,19 @@ interface Props {
 
 const { t } = Astro.props;
 const pick = currentlyListening;
+
+const deviceAssets: Record<SetupDeviceId, { src: string; z: number }> = {
+  laptop: { src: laptopImg.src, z: 2 },
+  earphones: { src: earbudsImg.src, z: 3 },
+  phone: { src: iphoneImg.src, z: 4 },
+  mouse: { src: mouseImg.src, z: 5 },
+  keyboard: { src: keyboardImg.src, z: 6 },
+};
+const deskLayerOrder: SetupDeviceId[] = ["laptop", "earphones", "phone", "mouse", "keyboard"];
+const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) as Record<
+  SetupDeviceId,
+  (typeof setupItems)[number]
+>;
 ---
 
 <section class="section-band hairline-t beyond-section" id="beyond">
@@ -177,7 +196,7 @@ const pick = currentlyListening;
       </article>
     </div>
 
-    <div class="setup-subsection" aria-labelledby="setup-heading">
+    <div class="setup-subsection" aria-labelledby="setup-heading" data-interactive-desk>
       <div class="setup-head">
         <span class="setup-label type-meta">{t.beyond.setup.label}</span>
         <h3 id="setup-heading" class="type-heading setup-heading">
@@ -185,33 +204,139 @@ const pick = currentlyListening;
         </h3>
       </div>
 
-      <dl class="setup-list">
-        {setupItems.map((item) => (
-          <div class="setup-row">
-            <dt class="setup-category type-meta">{item.category[t.locale]}</dt>
-            <dd class="setup-name">
-              {item.affiliateUrl ? (
-                <a
-                  href={item.affiliateUrl}
-                  target="_blank"
-                  rel="sponsored noopener noreferrer"
-                  class="setup-link"
-                >
-                  <span>{item.name}</span>
-                  <ArrowUpRight size={13} stroke-width={2} aria-hidden="true" />
-                  <span class="sr-only"> ({t.beyond.setup.openLinkAria})</span>
-                </a>
-              ) : (
-                item.name
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div class="setup-grid">
+        <div class="desk-stage" data-desk-stage aria-label={t.beyond.setup.sceneAria}>
+          <div class="desk-tilt-plane" data-desk-tilt>
+            <img
+              src={deskImg.src}
+              width={2496}
+              height={1664}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              class="desk-base-img"
+            />
 
-      {hasAffiliateLinks && (
-        <p class="setup-disclosure type-meta">{t.beyond.setup.affiliateDisclosure}</p>
-      )}
+            {deskLayerOrder.map((id) => (
+              <div
+                class="desk-device-layer"
+                data-desk-layer={id}
+                data-active="false"
+                style={`z-index:${deviceAssets[id].z};`}
+                aria-hidden="true"
+              >
+                <img
+                  src={deviceAssets[id].src}
+                  width={2496}
+                  height={1664}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="desk-device-img"
+                />
+              </div>
+            ))}
+
+            <svg
+              class="desk-hit-svg"
+              viewBox="0 0 2496 1664"
+              preserveAspectRatio="xMidYMid meet"
+              role="group"
+              aria-label={t.beyond.setup.sceneAria}
+            >
+              {deskLayerOrder.map((id) => {
+                const item = setupById[id];
+                return (
+                  <polygon
+                    points={item.hitPolygon}
+                    class="desk-hit-poly"
+                    data-desk-hit={id}
+                    role="button"
+                    tabindex="0"
+                    aria-pressed="false"
+                    aria-label={`${item.category[t.locale]} — ${item.name}`}
+                  />
+                );
+              })}
+            </svg>
+          </div>
+        </div>
+
+        <div class="setup-panel">
+          <div class="setup-detail-slot" aria-live="polite" aria-atomic="true">
+            <div class="setup-detail-idle" data-setup-idle>
+              <p class="setup-hint setup-hint-pointer type-meta">{t.beyond.setup.selectHint}</p>
+              <p class="setup-hint setup-hint-touch type-meta">{t.beyond.setup.selectHintTouch}</p>
+            </div>
+
+            {setupItems.map((item) => (
+              <div class="setup-detail-active" data-setup-detail={item.id} hidden>
+                <div class="setup-detail-top">
+                  <span class="setup-detail-cat type-meta">{item.category[t.locale]}</span>
+                  <button
+                    type="button"
+                    class="setup-reset-btn type-meta"
+                    data-setup-reset
+                    aria-label={t.beyond.setup.clearSelection}
+                  >
+                    {t.beyond.setup.clearSelection}
+                  </button>
+                </div>
+                <p class="setup-detail-name font-display">
+                  {item.affiliateUrl ? (
+                    <a
+                      href={item.affiliateUrl}
+                      target="_blank"
+                      rel="sponsored noopener noreferrer"
+                      class="setup-link"
+                    >
+                      <span>{item.name}</span>
+                      <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                      <span class="sr-only"> ({t.beyond.setup.openLinkAria})</span>
+                    </a>
+                  ) : (
+                    item.name
+                  )}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <ul class="setup-list" data-setup-list>
+            {setupItems.map((item) => (
+              <li class="setup-row" data-setup-row={item.id} data-active="false">
+                <button
+                  type="button"
+                  class="setup-row-btn"
+                  data-setup-trigger={item.id}
+                  aria-pressed="false"
+                >
+                  <span class="setup-category type-meta">{item.category[t.locale]}</span>
+                  <span class="setup-name">{item.name}</span>
+                </button>
+                {item.affiliateUrl && (
+                  <a
+                    href={item.affiliateUrl}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    class="setup-row-aff type-meta"
+                    aria-label={`${item.name} (${t.beyond.setup.openLinkAria})`}
+                  >
+                    <ArrowUpRight size={13} stroke-width={2} aria-hidden="true" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {hasAffiliateLinks && (
+            <p class="setup-disclosure type-meta">{t.beyond.setup.affiliateDisclosure}</p>
+          )}
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -629,15 +754,14 @@ const pick = currentlyListening;
   }
 
   .setup-subsection {
-    margin-top: clamp(3rem, 5.5vw, 4.75rem);
-    max-width: 980px;
+    margin-top: clamp(3.25rem, 6vw, 5.25rem);
   }
 
   .setup-head {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    margin-bottom: 1.15rem;
+    margin-bottom: clamp(1rem, 2.2vw, 1.5rem);
   }
 
   .setup-label {
@@ -653,37 +777,258 @@ const pick = currentlyListening;
     line-height: 1.15;
   }
 
-  .setup-list {
-    margin: 0;
+  .setup-grid {
     display: grid;
     grid-template-columns: 1fr;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: center;
+  }
+
+  .desk-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2496 / 1664;
+    perspective: 1100px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .desk-tilt-plane {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .desk-base-img,
+  .desk-device-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .desk-base-img {
+    z-index: 1;
+  }
+
+  .desk-device-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    will-change: transform, filter;
+    filter: drop-shadow(0 0 0 rgba(16, 18, 14, 0));
+    transition: filter 240ms var(--ease-out-expo);
+  }
+
+  .desk-device-layer[data-active="true"] {
+    filter: drop-shadow(0 18px 14px rgba(16, 18, 14, 0.24));
+  }
+
+  :global([data-theme="dark"]) .desk-device-layer[data-active="true"] {
+    filter: drop-shadow(0 20px 16px rgba(0, 0, 0, 0.52));
+  }
+
+  .desk-hit-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 20;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .desk-hit-poly {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 10;
+    pointer-events: all;
+    cursor: pointer;
+    outline: none;
+    transition: stroke 160ms var(--ease-out-expo);
+  }
+
+  .desk-hit-poly:focus-visible {
+    stroke: var(--accent);
+    stroke-dasharray: 26 16;
+  }
+
+  .setup-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .setup-detail-slot {
+    position: relative;
+    min-height: 5.2rem;
+    padding-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .setup-detail-idle[hidden],
+  .setup-detail-active[hidden] {
+    display: none;
+  }
+
+  .setup-hint {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .setup-hint-touch {
+    display: none;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .setup-hint-pointer {
+      display: none;
+    }
+
+    .setup-hint-touch {
+      display: block;
+    }
+  }
+
+  .setup-detail-active {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .setup-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .setup-detail-cat {
+    color: var(--accent);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .setup-reset-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 160ms var(--ease-out-expo);
+  }
+
+  .setup-reset-btn:hover,
+  .setup-reset-btn:focus-visible {
+    color: var(--text-primary);
+  }
+
+  .setup-detail-name {
+    margin: 0;
+    font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--text-primary);
+    overflow-wrap: break-word;
+  }
+
+  .setup-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     border-top: 1px solid var(--border);
   }
 
   .setup-row {
     display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+    align-items: center;
+    gap: 0.5rem;
     min-width: 0;
-    padding-block: 0.82rem;
     border-bottom: 1px solid var(--border);
+  }
+
+  .setup-row-btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+    padding: 0.72rem 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    transition: color 160ms var(--ease-out-expo);
+  }
+
+  .setup-row-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 
   .setup-category {
     color: var(--text-tertiary);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     flex-shrink: 0;
+    transition: color 160ms var(--ease-out-expo);
   }
 
   .setup-name {
     margin: 0;
     min-width: 0;
     font-family: var(--font-body);
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.32;
     color: var(--text-primary);
     overflow-wrap: break-word;
+    transition: color 160ms var(--ease-out-expo);
+  }
+
+  .setup-row[data-active="true"] .setup-category,
+  .setup-row-btn:hover .setup-category {
+    color: var(--accent);
+  }
+
+  .setup-row[data-active="true"] .setup-name {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .setup-row-aff {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    color: var(--text-tertiary);
+    text-decoration: none;
+    transition: color 160ms var(--ease-out-expo);
+  }
+
+  .setup-row-aff:hover,
+  .setup-row-aff:focus-visible {
+    color: var(--accent);
   }
 
   .setup-link {
@@ -712,7 +1057,7 @@ const pick = currentlyListening;
   }
 
   @media (min-width: 520px) {
-    .setup-row {
+    .setup-row-btn {
       flex-direction: row;
       align-items: baseline;
       justify-content: space-between;
@@ -724,19 +1069,11 @@ const pick = currentlyListening;
     }
   }
 
-  @media (min-width: 768px) {
-    .setup-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(2rem, 4vw, 3.5rem);
-      border-top: none;
-    }
-
-    .setup-row:nth-child(-n + 2) {
-      border-top: 1px solid var(--border);
-    }
-
-    .setup-row:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
+  @media (min-width: 960px) {
+    .setup-grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.78fr);
+      gap: clamp(1.75rem, 3.6vw, 3.25rem);
+      align-items: center;
     }
   }
 

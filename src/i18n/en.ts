@@ -230,8 +230,7 @@ export const en: Dictionary = {
   },
   toolkit: {
     heading: "My toolkit.",
-    intro:
-      "Languages, tools, and helpers I use right now, plus a dashed section for what I'm still learning.",
+    intro: "The technologies and tools I build with, and what I'm currently exploring.",
     filterLabel: "Filter toolkit by category",
     tabs: {
       all: "All",
@@ -307,6 +306,11 @@ export const en: Dictionary = {
     setup: {
       label: "DAILY ESSENTIALS",
       heading: "My setup.",
+      sceneAria: "Interactive desk illustration with five selectable devices.",
+      selectHint: "Hover or click a device on the desk.",
+      selectHintTouch: "Tap a device on the desk.",
+      selectedLabel: "Selected device",
+      clearSelection: "Reset",
       affiliateDisclosure: "Some links are affiliate links and may earn a small commission.",
       openLinkAria: "opens in a new tab",
     },

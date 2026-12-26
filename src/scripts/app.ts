@@ -2258,6 +2258,252 @@ function setupGithubActivity(): void {
   });
 }
 
+function setupInteractiveDesk(): void {
+  const roots = document.querySelectorAll<HTMLElement>("[data-interactive-desk]");
+  roots.forEach((root) => {
+    const stage = root.querySelector<HTMLElement>("[data-desk-stage]");
+    const tiltPlane = root.querySelector<HTMLElement>("[data-desk-tilt]");
+    const idleEl = root.querySelector<HTMLElement>("[data-setup-idle]");
+    const layers = Array.from(root.querySelectorAll<HTMLElement>("[data-desk-layer]"));
+    const hits = Array.from(root.querySelectorAll<SVGElement>("[data-desk-hit]"));
+    const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-setup-trigger]"));
+    const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-setup-row]"));
+    const details = Array.from(root.querySelectorAll<HTMLElement>("[data-setup-detail]"));
+    const resetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-setup-reset]"));
+    if (!stage || !tiltPlane || !layers.length) return;
+
+    const isFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduced = prefersReducedMotion();
+    const baseZ: Record<string, number> = {
+      laptop: 2,
+      earphones: 3,
+      phone: 4,
+      mouse: 5,
+      keyboard: 6,
+    };
+
+    const layerMap = new Map<string, HTMLElement>();
+    layers.forEach((el) => {
+      if (el.dataset.deskLayer) layerMap.set(el.dataset.deskLayer, el);
+    });
+
+    let selectedId: string | null = null;
+    let hoveredId: string | null = null;
+
+    const syncState = () => {
+      const activeId = selectedId ?? hoveredId;
+
+      layers.forEach((layer) => {
+        const id = layer.dataset.deskLayer || "";
+        const isActive = id === activeId;
+        layer.dataset.active = String(isActive);
+        layer.style.zIndex = String(isActive ? 12 : (baseZ[id] ?? 2));
+
+        const targetY = isActive ? (id === selectedId ? -16 : -12) : 0;
+        if (reduced) {
+          gsap.set(layer, { y: isActive ? -6 : 0 });
+        } else {
+          gsap.to(layer, {
+            y: targetY,
+            duration: isActive ? 0.32 : 0.28,
+            ease: isActive ? "power3.out" : "power2.out",
+            overwrite: "auto",
+          });
+        }
+      });
+
+      hits.forEach((hit) => {
+        const isSelected = hit.dataset.deskHit === selectedId;
+        hit.setAttribute("aria-pressed", String(isSelected));
+      });
+
+      triggers.forEach((btn) => {
+        const isSelected = btn.dataset.setupTrigger === selectedId;
+        btn.setAttribute("aria-pressed", String(isSelected));
+      });
+
+      rows.forEach((row) => {
+        const id = row.dataset.setupRow || "";
+        row.dataset.active = String(id === activeId);
+      });
+
+      if (idleEl) idleEl.hidden = Boolean(activeId);
+      details.forEach((detail) => {
+        detail.hidden = detail.dataset.setupDetail !== activeId;
+      });
+    };
+
+    const selectDevice = (id: string | null, toggle = false) => {
+      if (toggle && id && selectedId === id) {
+        selectedId = null;
+      } else {
+        selectedId = id;
+      }
+      syncState();
+    };
+
+    // Subtle cursor-following perspective tilt (±4° max) — desktop fine pointer only
+    let rotXTo: gsap.QuickToFunc | null = null;
+    let rotYTo: gsap.QuickToFunc | null = null;
+
+    const onStageMove = (ev: PointerEvent) => {
+      if (!isFine || reduced || !rotXTo || !rotYTo) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (ev.clientX - rect.left) / rect.width - 0.5; // -0.5..0.5
+      const ny = (ev.clientY - rect.top) / rect.height - 0.5;
+      rotYTo(nx * 8); // max ±4deg
+      rotXTo(-ny * 8); // max ±4deg
+    };
+
+    const resetTilt = () => {
+      if (rotXTo && rotYTo) {
+        rotXTo(0);
+        rotYTo(0);
+      }
+    };
+
+    if (isFine && !reduced) {
+      rotXTo = gsap.quickTo(tiltPlane, "rotationX", { duration: 0.45, ease: "power3.out" });
+      rotYTo = gsap.quickTo(tiltPlane, "rotationY", { duration: 0.45, ease: "power3.out" });
+      stage.addEventListener("pointermove", onStageMove, { passive: true });
+      stage.addEventListener("pointerleave", resetTilt, { passive: true });
+    }
+
+    // Hit polygon interactions (mouse hover, click/tap, keyboard Enter/Space)
+    hits.forEach((hit) => {
+      const id = hit.dataset.deskHit || "";
+      if (!id) return;
+
+      const onEnter = () => {
+        if (!isFine) return;
+        hoveredId = id;
+        syncState();
+      };
+      const onLeave = () => {
+        if (!isFine) return;
+        if (hoveredId === id) {
+          hoveredId = null;
+          syncState();
+        }
+      };
+      const onClick = (ev: Event) => {
+        ev.stopPropagation();
+        selectDevice(id, true);
+      };
+      const onKey = (ev: KeyboardEvent) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          selectDevice(id, true);
+        }
+      };
+      const onFocus = () => {
+        hoveredId = id;
+        syncState();
+      };
+      const onBlur = () => {
+        if (hoveredId === id) {
+          hoveredId = null;
+          syncState();
+        }
+      };
+
+      hit.addEventListener("pointerenter", onEnter, { passive: true });
+      hit.addEventListener("pointerleave", onLeave, { passive: true });
+      hit.addEventListener("click", onClick);
+      hit.addEventListener("keydown", onKey);
+      hit.addEventListener("focus", onFocus);
+      hit.addEventListener("blur", onBlur);
+
+      activeCleanupFns.push(() => {
+        hit.removeEventListener("pointerenter", onEnter);
+        hit.removeEventListener("pointerleave", onLeave);
+        hit.removeEventListener("click", onClick);
+        hit.removeEventListener("keydown", onKey);
+        hit.removeEventListener("focus", onFocus);
+        hit.removeEventListener("blur", onBlur);
+      });
+    });
+
+    // Side list button interactions stay perfectly synced with the 2.5D desk
+    triggers.forEach((btn) => {
+      const id = btn.dataset.setupTrigger || "";
+      if (!id) return;
+
+      const onEnter = () => {
+        if (!isFine) return;
+        hoveredId = id;
+        syncState();
+      };
+      const onLeave = () => {
+        if (!isFine) return;
+        if (hoveredId === id) {
+          hoveredId = null;
+          syncState();
+        }
+      };
+      const onClick = (ev: Event) => {
+        ev.stopPropagation();
+        selectDevice(id, true);
+      };
+
+      btn.addEventListener("pointerenter", onEnter, { passive: true });
+      btn.addEventListener("pointerleave", onLeave, { passive: true });
+      btn.addEventListener("click", onClick);
+
+      activeCleanupFns.push(() => {
+        btn.removeEventListener("pointerenter", onEnter);
+        btn.removeEventListener("pointerleave", onLeave);
+        btn.removeEventListener("click", onClick);
+      });
+    });
+
+    resetBtns.forEach((btn) => {
+      const onReset = (ev: Event) => {
+        ev.stopPropagation();
+        selectedId = null;
+        hoveredId = null;
+        syncState();
+      };
+      btn.addEventListener("click", onReset);
+      activeCleanupFns.push(() => btn.removeEventListener("click", onReset));
+    });
+
+    const onOutsideClick = (ev: MouseEvent) => {
+      if (!selectedId) return;
+      const target = ev.target as Node | null;
+      if (target && !root.contains(target)) {
+        selectedId = null;
+        syncState();
+      }
+    };
+
+    const onEscape = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape" && selectedId) {
+        selectedId = null;
+        syncState();
+      }
+    };
+
+    document.addEventListener("click", onOutsideClick);
+    document.addEventListener("keydown", onEscape);
+
+    activeCleanupFns.push(() => {
+      stage.removeEventListener("pointermove", onStageMove);
+      stage.removeEventListener("pointerleave", resetTilt);
+      document.removeEventListener("click", onOutsideClick);
+      document.removeEventListener("keydown", onEscape);
+      gsap.killTweensOf(tiltPlane);
+      gsap.set(tiltPlane, { clearProps: "transform" });
+      layers.forEach((layer) => {
+        gsap.killTweensOf(layer);
+        gsap.set(layer, { clearProps: "transform" });
+        layer.dataset.active = "false";
+      });
+    });
+  });
+}
+
 function init(): void {
   cleanup(true);
   const stored = getStoredTheme();
@@ -2276,6 +2522,7 @@ function init(): void {
   setupChapterTabs();
   setupToolkitFilter();
   setupGithubActivity();
+  setupInteractiveDesk();
   setupPhotoLightbox();
   setupSpotifyEmbed();
   setupBrandEasterEgg();

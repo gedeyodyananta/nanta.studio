@@ -349,7 +349,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     );
     expect(lastSpan).toContain("span 2");
 
-    // Desktop #beyond height stays compact with the added My Setup subsection
+    // Desktop #beyond height stays compact with the Interactive Desk 2.5D subsection
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(() => !document.querySelector("[data-welcome-reveal]"));
@@ -357,9 +357,9 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     const beyondH = await page.evaluate(
       () => document.getElementById("beyond")!.getBoundingClientRect().height
     );
-    expect(beyondH).toBeLessThan(1450);
+    expect(beyondH).toBeLessThan(1750);
 
-    // My Setup renders exactly 5 text-only items with no links/disclosure when affiliate URLs are unset
+    // My Setup renders exactly 5 interactive items with no affiliate links/disclosure when URLs are unset
     const setupRows = page.locator("#beyond .setup-row");
     await expect(setupRows).toHaveCount(5);
     await expect(page.locator("#beyond .setup-subsection a")).toHaveCount(0);

@@ -232,7 +232,7 @@ export const id: Dictionary = {
   toolkit: {
     heading: "Toolkit.",
     intro:
-      "Bahasa, alat, dan workflow yang kupakai sekarang, ditambah bagian garis putus-putus untuk yang masih kupelajari.",
+      "Teknologi dan alat yang kugunakan untuk berkarya, serta hal baru yang sedang kupelajari.",
     filterLabel: "Saring toolkit berdasarkan kategori",
     tabs: {
       all: "Semua",
@@ -310,6 +310,11 @@ export const id: Dictionary = {
     setup: {
       label: "PERANGKAT HARIAN",
       heading: "Perangkatku.",
+      sceneAria: "Ilustrasi meja interaktif dengan lima perangkat yang dapat dipilih.",
+      selectHint: "Arahkan kursor atau klik perangkat di meja.",
+      selectHintTouch: "Ketuk perangkat di meja.",
+      selectedLabel: "Perangkat dipilih",
+      clearSelection: "Reset",
       affiliateDisclosure:
         "Sebagian tautan adalah tautan afiliasi yang mungkin memberi komisi kecil.",
       openLinkAria: "dibuka di tab baru",

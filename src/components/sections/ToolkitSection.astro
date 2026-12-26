@@ -112,9 +112,6 @@ const iconMap: Record<LucideIconName, typeof Database> = {
               );
             })}
           </ul>
-          {group.category === "exploring" && (
-            <p class="exploring-note">{t.toolkit.exploringNote}</p>
-          )}
         </div>
       ))}
     </div>
@@ -321,13 +318,6 @@ const iconMap: Record<LucideIconName, typeof Database> = {
   :global(:root[data-theme="dark"]) .tool-sticker:hover .sticker-logo,
   :global(:root[data-theme="dark"]) .tool-sticker:focus-visible .sticker-logo {
     color: var(--brand-dark);
-  }
-
-  .exploring-note {
-    margin: 0.2rem 0 0;
-    font-family: var(--font-body);
-    font-size: 0.84rem;
-    color: var(--text-secondary);
   }
 
   @media (min-width: 768px) {

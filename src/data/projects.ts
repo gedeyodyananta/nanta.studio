@@ -312,9 +312,9 @@ export const featuredProjects: ProjectData[] = [
         tagline: "Weather & Haze Explorer",
         badge: "1-Day CHAT Sprint · Ekraf",
         summary:
-          "Client-side weather and air-quality dashboard combining forecasts, US AQI, wildfire-haze (karhutla) indicators, and pollutant breakdowns from public Open-Meteo APIs.",
+          "Client-side weather and air-quality dashboard built during a one-day CHAT sprint and inspired by forest and land fires (karhutla) in Kalimantan. Combines forecasts, US AQI, haze indicators, and pollutant breakdowns from public Open-Meteo APIs.",
         callout:
-          "Functional prototype built during a one-day CHAT sprint (Ministry of Creative Economy / Ekraf), not an official government product.",
+          "Functional prototype built during a one-day CHAT sprint (Ministry of Creative Economy / Ekraf), not an official government product or direct wildfire-detection tool.",
         meta: [
           { label: "Origin", value: "CHAT 1-Day Sprint (Ekraf)" },
           { label: "Architecture", value: "Client-side, no backend" },
@@ -326,14 +326,14 @@ export const featuredProjects: ProjectData[] = [
           {
             id: "overview",
             label: "Overview",
-            heading: "Weather and air safety in one scannable interface.",
-            body: "Answers two practical questions at once: what conditions look like next, and whether the air is safe outdoors during haze or karhutla episodes. Built with zero backend, database, API key, or production dependencies.",
+            heading: "Weather and air quality in one scannable interface.",
+            body: "Inspired by recurring forest and land fires (karhutla) in Kalimantan, ATMOS helps users monitor upcoming weather, haze indicators, and air quality from public API data. It does not perform direct wildfire detection or guarantee outdoor safety. Built with zero backend, database, API key, or production dependencies.",
           },
           {
             id: "haze",
             label: "Haze & AQI",
-            heading: "Karhutla presets and best air window.",
-            body: "Tracks US AQI, PM2.5, PM10, CO, NO2, and O3 against WHO reference limits, adds quick-add chips for Palangkaraya, Pontianak, Pekanbaru, and Jambi, and highlights the lowest 3-hour average AQI window.",
+            heading: "Karhutla-region presets and lower-AQI window.",
+            body: "Tracks US AQI, PM2.5, PM10, CO, NO2, and O3 against WHO reference limits, includes quick-add chips for Palangkaraya, Pontianak, Pekanbaru, and Jambi, and highlights the lowest 3-hour average AQI window from forecast data.",
           },
           {
             id: "visuals",
@@ -352,12 +352,12 @@ export const featuredProjects: ProjectData[] = [
           {
             kicker: "Context",
             heading: "From brief to working app in a single day.",
-            body: "Built during a one-day vibe coding sprint at CHAT (Creative Hub for App Talent), organised by the Ministry of Creative Economy (Ekraf) of the Republic of Indonesia. AI-assisted iteration accelerated exploration while grounding the result in live API data and repeatable unit tests.",
+            body: "Built during a one-day sprint at CHAT (Creative Hub for App Talent), organised by the Ministry of Creative Economy (Ekraf) of the Republic of Indonesia, and inspired by forest and land fires (karhutla) in Kalimantan. AI-assisted iteration accelerated exploration while grounding the result in live API data and repeatable unit tests.",
           },
           {
             kicker: "Weather & Haze",
-            heading: "Built around Indonesian karhutla realities.",
-            body: "Combines current WMO conditions, 24-hour and 7-day forecasts, US AQI, pollutant breakdowns (PM2.5, PM10, CO, NO2, O3), quick-add chips for Palangkaraya, Pontianak, Pekanbaru, and Jambi, an air-quality leaderboard across saved locations, and a 3-hour best air window.",
+            heading: "Built around Indonesian karhutla and haze monitoring.",
+            body: "Combines current WMO conditions, 24-hour and 7-day forecasts, US AQI, pollutant breakdowns (PM2.5, PM10, CO, NO2, O3), quick-add chips for Palangkaraya, Pontianak, Pekanbaru, and Jambi, an air-quality leaderboard across saved locations, and a 3-hour lower-AQI forecast window.",
           },
           {
             kicker: "Resilience",
@@ -367,7 +367,7 @@ export const featuredProjects: ProjectData[] = [
           {
             kicker: "Scope",
             heading: "Focused and intentionally lightweight.",
-            body: "Informational only (not medical advice). Uses US AQI rather than European AQI, and intentionally skips heavy map tiles, satellite hotspots, and offline PWA caching so the app stays fast and easy to maintain.",
+            body: "Informational only, not medical advice, direct wildfire detection, or a guarantee of outdoor safety. Uses US AQI rather than European AQI, and intentionally skips heavy map tiles, satellite hotspot detection, and offline PWA caching so the app stays fast and easy to maintain.",
           },
         ],
         highlightsHeading: "Key features",
@@ -421,9 +421,9 @@ export const featuredProjects: ProjectData[] = [
         tagline: "Eksplorasi Cuaca & Kabut Asap",
         badge: "Sprint 1 Hari CHAT · Ekraf",
         summary:
-          "Dashboard cuaca dan kualitas udara sisi klien yang menggabungkan prakiraan, US AQI, indikator kabut asap (karhutla), serta rincian polutan dari Open-Meteo API.",
+          "Dashboard cuaca dan kualitas udara sisi klien yang dibangun dalam sprint satu hari CHAT dan terinspirasi dari kebakaran hutan dan lahan (karhutla) di Kalimantan. Menggabungkan prakiraan cuaca, US AQI, indikator kabut asap, serta rincian polutan dari Open-Meteo API.",
         callout:
-          "Prototipe fungsional yang dibangun dalam sprint satu hari CHAT (Kementerian Ekonomi Kreatif / Ekraf), bukan produk resmi pemerintah.",
+          "Prototipe fungsional yang dibangun dalam sprint satu hari CHAT (Kementerian Ekonomi Kreatif / Ekraf), bukan produk resmi pemerintah atau alat deteksi titik api langsung.",
         meta: [
           { label: "Asal", value: "Sprint 1 Hari CHAT (Ekraf)" },
           { label: "Arsitektur", value: "Sisi klien, tanpa backend" },
@@ -435,14 +435,14 @@ export const featuredProjects: ProjectData[] = [
           {
             id: "overview",
             label: "Gambaran",
-            heading: "Cuaca dan keamanan udara dalam satu layar.",
-            body: "Menjawab dua pertanyaan praktis sekaligus: bagaimana cuaca berikutnya dan apakah udara cukup aman untuk aktivitas luar ruang saat kabut asap atau karhutla. Tanpa backend, database, API key, atau dependensi produksi.",
+            heading: "Cuaca dan kualitas udara dalam satu layar.",
+            body: "Terinspirasi dari peristiwa kebakaran hutan dan lahan (karhutla) di Kalimantan, ATMOS membantu pengguna memantau prakiraan cuaca, indikator kabut asap, dan kualitas udara dari data API publik. Aplikasi ini tidak melakukan deteksi kebakaran langsung maupun menjamin keamanan aktivitas luar ruang. Dibangun tanpa backend, database, API key, atau dependensi produksi.",
           },
           {
             id: "haze",
             label: "Asap & AQI",
-            heading: "Preset karhutla dan jendela udara terbaik.",
-            body: "Memantau US AQI, PM2.5, PM10, CO, NO2, dan O3, dilengkapi chip cepat untuk Palangkaraya, Pontianak, Pekanbaru, dan Jambi, serta penanda rata-rata AQI terendah selama 3 jam berturut-turut.",
+            heading: "Preset wilayah karhutla dan jendela AQI terendah.",
+            body: "Memantau US AQI, PM2.5, PM10, CO, NO2, dan O3, dilengkapi chip cepat untuk Palangkaraya, Pontianak, Pekanbaru, dan Jambi, serta penanda rata-rata AQI terendah selama 3 jam berturut-turut berdasarkan data prakiraan.",
           },
           {
             id: "visuals",
@@ -461,12 +461,12 @@ export const featuredProjects: ProjectData[] = [
           {
             kicker: "Konteks",
             heading: "Dari brief menjadi aplikasi jalan dalam satu hari.",
-            body: "Dibangun pada sprint vibe coding satu hari di CHAT (Creative Hub for App Talent), program Kementerian Ekonomi Kreatif (Ekraf) RI. Iterasi berbantuan AI mempercepat eksplorasi sembari menjaga hasil tetap berpijak pada data API nyata dan pengujian berulang.",
+            body: "Dibangun pada sprint satu hari di CHAT (Creative Hub for App Talent), program Kementerian Ekonomi Kreatif (Ekraf) RI, dan terinspirasi dari kebakaran hutan dan lahan (karhutla) di Kalimantan. Iterasi berbantuan AI mempercepat eksplorasi sembari menjaga hasil tetap berpijak pada data API nyata dan pengujian berulang.",
           },
           {
             kicker: "Cuaca & Asap",
-            heading: "Disesuaikan dengan konteks karhutla Indonesia.",
-            body: "Menggabungkan kondisi WMO terkini, prakiraan 24 jam dan 7 hari, US AQI, rincian polutan (PM2.5, PM10, CO, NO2, O3), chip cepat Palangkaraya, Pontianak, Pekanbaru, dan Jambi, peringkat kualitas udara antar lokasi tersimpan, dan jendela udara terbaik 3 jam.",
+            heading: "Disesuaikan untuk pemantauan karhutla dan kabut asap.",
+            body: "Menggabungkan kondisi WMO terkini, prakiraan 24 jam dan 7 hari, US AQI, rincian polutan (PM2.5, PM10, CO, NO2, O3), chip cepat Palangkaraya, Pontianak, Pekanbaru, dan Jambi, peringkat kualitas udara antar lokasi tersimpan, dan jendela prakiraan AQI terendah 3 jam.",
           },
           {
             kicker: "Ketahanan",
@@ -476,7 +476,7 @@ export const featuredProjects: ProjectData[] = [
           {
             kicker: "Cakupan",
             heading: "Ringan dan tetap fokus pada inti fitur.",
-            body: "Bersifat informatif (bukan saran medis). Menggunakan skala US AQI, dan sengaja tidak memuat peta berat, satelit hotspot, maupun PWA offline agar tetap ringan dan mudah dirawat.",
+            body: "Bersifat informatif, bukan saran medis, bukan deteksi kebakaran hutan langsung, dan tidak menjamin keamanan aktivitas luar ruang. Menggunakan skala US AQI, serta sengaja tidak memuat peta berat, satelit hotspot, maupun PWA offline agar tetap ringan dan mudah dirawat.",
           },
         ],
         highlightsHeading: "Fitur utama",

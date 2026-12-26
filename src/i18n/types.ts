@@ -217,6 +217,11 @@ export interface Dictionary {
     setup: {
       label: string;
       heading: string;
+      sceneAria: string;
+      selectHint: string;
+      selectHintTouch: string;
+      selectedLabel: string;
+      clearSelection: string;
       affiliateDisclosure: string;
       openLinkAria: string;
     };
