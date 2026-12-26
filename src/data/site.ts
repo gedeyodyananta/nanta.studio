@@ -39,7 +39,7 @@ export const contactLinks: ContactLink[] = [
     label: "Spotify",
     href: spotifyProfileUrl,
     verified: true,
-    displayValue: "Profile",
+    displayValue: "Nanta",
   },
   {
     id: "soundcloud",
