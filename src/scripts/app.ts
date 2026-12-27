@@ -1620,30 +1620,30 @@ function setupWorkSheet(hero: HTMLElement) {
   const deck = hero.parentElement;
   if (!sheet || !header || !deck) return;
 
-  const desktop = window.matchMedia(
-    "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-  );
-  let layered: gsap.Context | undefined;
-  const sync = () => {
-    const fits = desktop.matches && hero.offsetHeight + header.offsetHeight <= window.innerHeight;
-    if (fits === Boolean(layered)) return;
-    hero.toggleAttribute("data-layered", fits);
-    if (!fits) {
-      layered?.revert();
-      layered = undefined;
-      return;
-    }
+  // A tall Hero must scroll past the header before its bottom can stick.
+  // CSS tracks browser chrome changes via dvh without intercepting touch.
+  const sizeHero = () => {
+    hero.style.setProperty("--hero-height", `${hero.offsetHeight}px`);
+  };
+  const observer = new ResizeObserver(sizeHero);
+  observer.observe(hero);
+  sizeHero();
 
-    // The leading edge travels with the document. Only the depth behind it
-    // and the two reading beats inside the sheet follow the scrub.
-    layered = gsap.context(() => {
+  const media = gsap.matchMedia();
+  media.add(
+    "(prefers-reduced-motion: no-preference)",
+    () => {
+      hero.setAttribute("data-layered", "");
+      // The leading edge travels with the document. Only the depth behind it
+      // and the two reading beats inside the sheet follow the scrub.
+
       const turn = gsap.timeline({
         defaults: { ease: "sine.inOut" },
         scrollTrigger: {
           trigger: sheet,
           start: "top bottom",
           end: "top top",
-          scrub: motion.paper.scrub,
+          scrub: true,
         },
       });
       turn
@@ -1655,31 +1655,36 @@ function setupWorkSheet(hero: HTMLElement) {
         .to(".layer-note", { yPercent: -18, duration: 0.68 }, 0.04)
         .from("[data-work-reveal='head']", { y: 18, duration: 0.47, ease: "sine.out" }, 0.16)
         .from("[data-work-reveal='stage']", { y: 32, duration: 0.66, ease: "sine.out" }, 0.34);
-    }, deck);
-  };
 
-  // Sticky content can be inside the viewport but covered by the next sheet.
-  const revealFocus = (event: FocusEvent) => {
-    const target = event.target;
-    if (!layered || !(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
-    if (target.getBoundingClientRect().bottom > sheet.getBoundingClientRect().top) {
-      deck.scrollIntoView({ block: "start", behavior: "instant" });
-    }
-  };
-  const observer = new ResizeObserver(sync);
-  observer.observe(hero);
-  observer.observe(header);
-  desktop.addEventListener("change", sync);
-  window.addEventListener("resize", sync);
-  hero.addEventListener("focusin", revealFocus);
-  sync();
+      // Tab focus can land on the pinned layer while the Work sheet covers it.
+      const revealFocus = (event: FocusEvent) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+        const box = target.getBoundingClientRect();
+        const start = header.getBoundingClientRect().bottom + 10;
+        const end = Math.min(innerHeight, sheet.getBoundingClientRect().top) - 10;
+        if (box.top >= start && box.bottom <= end) return;
+
+        const offset = box.top - hero.getBoundingClientRect().top;
+        const origin = scrollY + deck.getBoundingClientRect().top;
+        const beforeOverlap = origin - parseFloat(getComputedStyle(hero).top);
+        window.scrollTo({
+          top: Math.max(0, Math.min(beforeOverlap, origin + offset - start)),
+          behavior: "instant",
+        });
+      };
+      hero.addEventListener("focusin", revealFocus);
+      return () => {
+        hero.removeEventListener("focusin", revealFocus);
+        hero.removeAttribute("data-layered");
+      };
+    },
+    deck
+  );
   activeCleanupFns.push(() => {
     observer.disconnect();
-    desktop.removeEventListener("change", sync);
-    window.removeEventListener("resize", sync);
-    hero.removeEventListener("focusin", revealFocus);
-    layered?.revert();
-    hero.removeAttribute("data-layered");
+    media.revert();
+    hero.style.removeProperty("--hero-height");
   });
 }
 

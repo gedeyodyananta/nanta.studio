@@ -310,7 +310,7 @@ const atmosShot = atmosPreviews.desktop;
 
   .hero-hybrid[data-layered] {
     position: sticky;
-    top: var(--header-height);
+    top: min(var(--header-height), calc(100dvh - var(--hero-height)));
   }
 
   .hybrid-canvas {
