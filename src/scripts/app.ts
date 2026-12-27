@@ -1816,7 +1816,7 @@ function setupMotion(deferHeroEntrance = false): void {
   }
 
   // Keep dragging operable via pointer AND keyboard even when motion is reduced
-  if (boundsEl && draggables.length) {
+  if (heroStage && boundsEl && draggables.length) {
     const dragHint = document.querySelector<HTMLElement>("[data-drag-hint]");
     const announcer = document.querySelector<HTMLElement>("[data-drag-announcer]");
     const movedMsg = boundsEl.dataset.dragMovedMsg || "Moved item";
@@ -1834,49 +1834,88 @@ function setupMotion(deferHeroEntrance = false): void {
     const identity = boundsEl.querySelector<HTMLElement>(".identity-foreground")!;
     const touch = window.matchMedia("(any-pointer: coarse)");
 
-    // Measure in canvas coordinates. Keep the left print above the name and
-    // the right stack beside it, including during inertia and keyboard moves.
-    const travelBounds = (el: HTMLElement) => {
+    // Express the canvas and protected text in the same translation coordinates
+    // GSAP uses. Measure once per gesture, never on every pointer event.
+    const movementArea = (el: HTMLElement) => {
       const canvas = boundsEl.getBoundingClientRect();
-      const text = identity.getBoundingClientRect();
+      const stage = heroStage.getBoundingClientRect();
       const item = el.getBoundingClientRect();
       const scale = canvas.width / boundsEl.offsetWidth;
       const x = Number(gsap.getProperty(el, "x"));
       const y = Number(gsap.getProperty(el, "y"));
-      const gap = 18;
-      let left = canvas.left + gap;
-      let top = canvas.top + gap;
-      let bottom = canvas.bottom - gap;
-      if (getComputedStyle(identity).position !== "absolute") {
-        top = text.bottom + gap;
-      } else if (el.classList.contains("print-outdoors")) {
-        bottom = text.top - gap;
-      } else {
-        left = text.right + gap;
+      const horizontal = (delta: number) => x + delta / scale;
+      const vertical = (delta: number) => y + delta / scale;
+      const lift = el.classList.contains("desk-print") ? 14 : 0;
+      const pad = 5 + Math.abs(Number(el.parentElement?.dataset.depth ?? 0)) * 0.5;
+      const bounds = {
+        minX: horizontal(stage.left - item.left) + pad,
+        maxX: horizontal(stage.right - item.right) - pad,
+        minY: vertical(canvas.top - item.top) + pad + lift,
+        maxY: vertical(canvas.bottom - item.bottom) - pad,
+      };
+
+      // Subtract the translations that would put any part of the rotated
+      // print over the copy. The remaining strips include the corners.
+      let areas = [bounds];
+      for (const target of identity.querySelectorAll<HTMLElement>(
+        ".name-lockup, .identity-bio, .work-link, .tidy-btn"
+      )) {
+        if (!target.offsetWidth) continue;
+        const rect = target.getBoundingClientRect();
+        const gap = pad + 6;
+        const left = horizontal(rect.left - item.right) - gap;
+        const right = horizontal(rect.right - item.left) + gap;
+        const above = vertical(rect.top - item.bottom) - gap;
+        const below = vertical(rect.bottom - item.top) + gap + lift;
+        areas = areas.flatMap((area) => {
+          if (area.maxX <= left || area.minX >= right || area.maxY <= above || area.minY >= below)
+            return [area];
+          return [
+            { ...area, maxX: left },
+            { ...area, minX: right },
+            { ...area, maxY: above },
+            { ...area, minY: below },
+          ].filter((r) => r.minX <= r.maxX && r.minY <= r.maxY);
+        });
       }
 
-      return {
-        minX: Math.min(0, x + (left - item.left) / scale),
-        maxX: Math.max(0, x + (canvas.right - gap - item.right) / scale),
-        minY: Math.min(0, y + (top - item.top) / scale),
-        maxY: Math.max(0, y + (bottom - item.bottom) / scale),
+      const constrain = (point: gsap.Point2D) => {
+        let best = { x: 0, y: 0 };
+        let distance = Infinity;
+        for (const area of areas) {
+          const px = gsap.utils.clamp(area.minX, area.maxX, point.x);
+          const py = gsap.utils.clamp(area.minY, area.maxY, point.y);
+          const d = (px - point.x) ** 2 + (py - point.y) ** 2;
+          if (d < distance) {
+            distance = d;
+            best = { x: px, y: py };
+            if (d === 0) break;
+          }
+        }
+        return best;
       };
+      return { bounds, constrain };
     };
 
     // Only the grip captures a two-axis touch gesture. The rest of each
     // print stays available for native vertical scrolling and pinch zoom.
     activeDraggables = draggables.map((el) => {
       const grip = el.querySelector<HTMLElement>("[data-drag-grip]")!;
+      let area: ReturnType<typeof movementArea>;
       const [drag] = Draggable.create(el, {
         trigger: touch.matches ? grip : el,
         type: "x,y",
         inertia: !prefersReducedMotion(),
         edgeResistance: 1,
+        liveSnap: { points: (point: gsap.Point2D) => area?.constrain(point) ?? point },
         onPressInit() {
-          this.vars.bounds = travelBounds(el);
+          area = movementArea(el);
+          this.vars.bounds = area.bounds;
           this.vars.inertia = !prefersReducedMotion();
         },
         onDragStart() {
+          dismissHint();
+          area = movementArea(el);
           if (!prefersReducedMotion()) {
             gsap.to(el, { scale: 1.025, duration: 0.16, ease: "power2.out" });
           }
@@ -1885,7 +1924,6 @@ function setupMotion(deferHeroEntrance = false): void {
           if (!prefersReducedMotion()) {
             gsap.to(el, { scale: 1, duration: 0.24, ease: "back.out(1.6)" });
           }
-          dismissHint();
         },
       });
       if (touch.matches) {
@@ -1903,7 +1941,11 @@ function setupMotion(deferHeroEntrance = false): void {
     const layout = new ResizeObserver(() => {
       for (const drag of activeDraggables) {
         const el = drag.target as HTMLElement;
-        if (el.offsetWidth && (drag.x || drag.y)) drag.applyBounds(travelBounds(el));
+        if (!el.offsetWidth || !(drag.x || drag.y) || drag.isPressed) continue;
+        const area = movementArea(el);
+        gsap.killTweensOf(el, "x,y");
+        gsap.set(el, area.constrain(drag));
+        drag.applyBounds(area.bounds);
       }
     });
     layout.observe(boundsEl);
@@ -1944,14 +1986,17 @@ function setupMotion(deferHeroEntrance = false): void {
         const wrapper = el.closest<HTMLElement>("[data-stack-layer]") ?? el;
         wrapper.style.zIndex = String(topZ);
 
-        const limits = travelBounds(el);
-        gsap.killTweensOf(el, "x,y");
-        gsap.set(el, {
-          x: gsap.utils.clamp(limits.minX, limits.maxX, Number(gsap.getProperty(el, "x")) + dx),
-          y: gsap.utils.clamp(limits.minY, limits.maxY, Number(gsap.getProperty(el, "y")) + dy),
-        });
-        Draggable.get(el)?.update();
         dismissHint();
+        gsap.killTweensOf(el, "x,y");
+        const area = movementArea(el);
+        gsap.set(
+          el,
+          area.constrain({
+            x: Number(gsap.getProperty(el, "x")) + dx,
+            y: Number(gsap.getProperty(el, "y")) + dy,
+          })
+        );
+        Draggable.get(el)?.update();
         announce(movedMsg);
       };
 
@@ -1969,7 +2014,10 @@ function setupMotion(deferHeroEntrance = false): void {
           stagger: prefersReducedMotion() ? 0 : 0.04,
           ease: motion.paper.ease,
           onComplete: () => {
-            activeDraggables.forEach((d) => d.update());
+            activeDraggables.forEach((d) => {
+              d.update();
+              d.target.parentElement?.style.removeProperty("z-index");
+            });
           },
         });
         resetBtn.hidden = true;

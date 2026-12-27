@@ -686,6 +686,11 @@ const atmosShot = atmosPreviews.desktop;
     display: none;
   }
 
+  .canvas-note,
+  .canvas-time {
+    transition-property: none;
+  }
+
   .canvas-note {
     width: fit-content;
     padding: 0.55rem 0.95rem;
@@ -728,11 +733,19 @@ const atmosShot = atmosPreviews.desktop;
   /* Primary identity anchor */
   .identity-foreground {
     position: relative;
-    z-index: 26;
+    /* Keep ink above a print even while Tidy Desk returns it across the page. */
+    z-index: 10000;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     gap: 1.05rem;
     order: -1;
+  }
+
+  .name-lockup,
+  .identity-bio,
+  .identity-actions > * {
+    pointer-events: auto;
   }
 
   .hero-name {
