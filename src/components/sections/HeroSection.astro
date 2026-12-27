@@ -27,7 +27,7 @@ const atmosShot = atmosPreviews.desktop;
       {t.hero.dragHint}
     </span>
 
-    <!-- Outdoors tactile print (desktop free-canvas constellation) -->
+    <!-- Outdoors tactile print -->
     <div class="print-layer layer-outdoors" data-depth="9" data-stack-layer>
       <figure
         class="desk-print print-outdoors"
@@ -328,6 +328,11 @@ const atmosShot = atmosPreviews.desktop;
   .print-layer {
     position: relative;
     z-index: 10;
+    pointer-events: none;
+  }
+
+  [data-free-drag] {
+    pointer-events: auto;
   }
 
   .desk-print {
@@ -599,10 +604,6 @@ const atmosShot = atmosPreviews.desktop;
     color: var(--text-secondary);
   }
 
-  .layer-outdoors {
-    display: none;
-  }
-
   .print-outdoors {
     width: 210px;
     padding: 0.5rem 0.5rem 0.65rem;
@@ -611,15 +612,10 @@ const atmosShot = atmosPreviews.desktop;
   }
 
   .mat-outdoors {
-    aspect-ratio: 4 / 3;
     border-radius: 3px;
     background-color: var(--surface);
     border: 1px dashed var(--border-strong);
     padding: 0.7rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
   }
 
   .contour-mark {
@@ -923,6 +919,40 @@ const atmosShot = atmosPreviews.desktop;
   .marquee-band[data-paused="false"] .mq-icon-play,
   .marquee-band[data-paused="true"] .mq-icon-pause {
     display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .hybrid-canvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: space-between;
+    }
+
+    .identity-foreground {
+      grid-row: 1;
+    }
+
+    .layer-outdoors,
+    .layer-portrait {
+      grid-area: 2 / 1;
+    }
+
+    .layer-outdoors {
+      align-self: center;
+    }
+
+    .print-outdoors {
+      width: min(43vw, 224px);
+      transform: rotate(-5deg);
+    }
+
+    .layer-portrait {
+      justify-content: flex-end;
+    }
+
+    .print-portrait {
+      width: min(50vw, 295px);
+    }
   }
 
   @media (min-width: 1024px) {

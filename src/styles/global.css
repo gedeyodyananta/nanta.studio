@@ -152,6 +152,13 @@ button:disabled,
   border-top: 1px solid var(--border);
 }
 
+/* Composite each rotated crop as a single antialiased edge. */
+.mat-outdoors,
+.nature-slot {
+  mask-image: linear-gradient(white, white);
+  backface-visibility: hidden;
+}
+
 /* Tactile button primitives */
 .btn-primary {
   display: inline-flex;

@@ -1511,11 +1511,13 @@ function setupWelcomeReveal(onComplete: () => void): boolean {
 
   document.documentElement.dataset.welcome = "active";
 
+  let heroChars: Element[] = [];
   let finished = false;
   const finish = () => {
     if (finished) return;
     finished = true;
     clearWelcomeOverlay();
+    if (heroChars.length) gsap.set(heroChars, { clearProps: "opacity,transform" });
     gsap.set("[data-hero-enter], .hero-name .name-dot", { clearProps: "transform,opacity" });
     onComplete();
   };
@@ -1529,7 +1531,6 @@ function setupWelcomeReveal(onComplete: () => void): boolean {
     // Prime hero entrance inside the same timeline so navbar & hero uncover naturally
     const splitTargets = document.querySelectorAll<HTMLElement>("[data-hero-split]");
     const heroDot = document.querySelector<HTMLElement>(".hero-name .name-dot");
-    let heroChars: Element[] = [];
     if (splitTargets.length) {
       const split = SplitText.create(splitTargets, {
         type: "chars,lines",
