@@ -32,7 +32,7 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
 ---
 
 <section class="section-band hairline-t beyond-section" id="beyond">
-  <div class="container-shell">
+  <div class="container-shell journal">
     <div class="beyond-head">
       <div class="beyond-head-row">
         <h2 class="type-display beyond-heading">{t.beyond.heading}</h2>
@@ -41,7 +41,7 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
     </div>
 
     <div class="scrapbook-wall">
-      <article class="scrap-card scrap-music" data-scrap-item data-stack-item tabindex="0">
+      <article id="music" class="scrap-card scrap-music" data-scrap-item data-stack-item>
         <span class="scrap-tape is-left" aria-hidden="true"></span>
         {pick ? (
           <div
@@ -153,7 +153,7 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
         </div>
       </article>
 
-      <article class="scrap-card scrap-fitness" data-scrap-item data-stack-item tabindex="0">
+      <article class="scrap-card scrap-fitness" data-scrap-item data-stack-item>
         <span class="scrap-tape is-center" aria-hidden="true"></span>
         <div class="fitness-slot has-photo">
           <img
@@ -176,7 +176,6 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
         data-scrap-item
         data-stack-item
         data-parallax-y="-22"
-        tabindex="0"
       >
         <span class="scrap-tape is-right" aria-hidden="true"></span>
         <div class="nature-slot has-photo">
@@ -195,8 +194,10 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
         </div>
       </article>
     </div>
+  </div>
 
-    <div class="setup-subsection" aria-labelledby="setup-heading" data-interactive-desk>
+  <div class="container-shell">
+    <div id="setup" class="setup-subsection" aria-labelledby="setup-heading" data-interactive-desk>
       <div class="setup-head">
         <span class="setup-label type-meta">{t.beyond.setup.label}</span>
         <h3 id="setup-heading" class="type-heading setup-heading">
@@ -205,7 +206,7 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
       </div>
 
       <div class="setup-grid">
-        <div class="desk-stage" data-desk-stage aria-label={t.beyond.setup.sceneAria}>
+        <div class="desk-stage" data-desk-stage role="group" aria-label={t.beyond.setup.sceneAria}>
           <div class="desk-tilt-plane" data-desk-tilt>
             <img
               src={deskImg.src}
@@ -301,6 +302,9 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
                     item.name
                   )}
                 </p>
+                <a class="setup-shortcut" href={item.shortcut.href}>
+                  {item.shortcut.label[t.locale]} <span aria-hidden="true">↗</span>
+                </a>
               </div>
             ))}
           </div>
@@ -342,6 +346,10 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
 </section>
 
 <style>
+  .beyond-section {
+    overflow: clip;
+  }
+
   .beyond-head {
     display: flex;
     flex-direction: column;
@@ -385,12 +393,12 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
     border-radius: 7px;
     box-shadow: var(--shadow-frame);
     transition:
-      transform 420ms var(--ease-spring),
+      transform var(--paper-settle),
       box-shadow 260ms var(--ease-out-expo);
   }
 
   .scrap-card:hover,
-  .scrap-card:focus-visible {
+  .scrap-card:focus-within {
     transform: rotate(0deg) translateY(-8px);
     z-index: 6;
   }
@@ -608,7 +616,7 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
 
   /* Subtle hover tilt only before playback has started so pause freezes exact rotation angle */
   .scrap-music:hover .vinyl-curated[data-has-started="false"] .vinyl-disc,
-  .scrap-music:focus-visible .vinyl-curated[data-has-started="false"] .vinyl-disc {
+  .scrap-music:focus-within .vinyl-curated[data-has-started="false"] .vinyl-disc {
     animation-play-state: running;
   }
 
@@ -870,11 +878,22 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
 
   .setup-detail-slot {
     position: relative;
-    min-height: 5.2rem;
+    min-height: 9rem;
     padding-bottom: 1rem;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+  }
+
+  .setup-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
   }
 
   .setup-detail-idle[hidden],
@@ -1056,6 +1075,30 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
     line-height: 1.45;
   }
 
+  @media (max-width: 767px) {
+    .scrapbook-wall {
+      gap: 2.75rem;
+    }
+    .scrap-card {
+      width: 92%;
+      margin-inline: 1% auto;
+      rotate: -1.6deg;
+    }
+    .scrap-fitness {
+      width: 86%;
+      margin-inline: auto 1%;
+      rotate: 1.5deg;
+    }
+    .scrap-nature {
+      width: 89%;
+      rotate: -1deg;
+    }
+    .setup-detail-slot {
+      justify-content: center;
+      min-height: 9.5rem;
+    }
+  }
+
   @media (min-width: 520px) {
     .setup-row-btn {
       flex-direction: row;
@@ -1085,13 +1128,13 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
     .scrapbook-wall {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: clamp(1.15rem, 2.2vw, 1.85rem);
-      align-items: stretch;
+      align-items: start;
     }
 
     .scrap-card {
       max-width: none;
       margin-inline: 0;
-      height: 100%;
+      height: auto;
     }
 
     .scrap-music {
@@ -1101,20 +1144,20 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
 
     .scrap-fitness {
       grid-column: 5 / span 4;
+      margin-top: 3.25rem;
       transform: rotate(1.4deg) translateY(-0.65rem);
     }
 
     .scrap-nature {
       grid-column: 9 / span 4;
+      margin-top: -1.75rem;
       transform: rotate(-1.4deg) translateY(1.75rem);
     }
 
     .scrap-music:hover,
-    .scrap-music:focus-visible,
+    .scrap-music:focus-within,
     .scrap-fitness:hover,
-    .scrap-fitness:focus-visible,
-    .scrap-nature:hover,
-    .scrap-nature:focus-visible {
+    .scrap-nature:hover {
       transform: rotate(0deg) translateY(-6px);
     }
 

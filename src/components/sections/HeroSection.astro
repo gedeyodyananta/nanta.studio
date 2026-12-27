@@ -40,6 +40,7 @@ const atmosShot = atmosPreviews.desktop;
         aria-describedby="hero-drag-help"
         aria-label={t.hero.outdoorsAria}
       >
+        <span data-drag-grip aria-hidden="true"></span>
         <span class="print-tape is-left" aria-hidden="true"></span>
         <div class="mat-outdoors has-photo">
           <img
@@ -67,6 +68,7 @@ const atmosShot = atmosPreviews.desktop;
         aria-describedby="hero-drag-help"
         aria-label={t.hero.portraitAria}
       >
+        <span data-drag-grip aria-hidden="true"></span>
         <span class="print-tape is-center" aria-hidden="true"></span>
         <div class="arch-mat has-photo">
           <img
@@ -94,6 +96,7 @@ const atmosShot = atmosPreviews.desktop;
         aria-describedby="hero-drag-help"
         aria-label={t.hero.workPrintAria}
       >
+        <span data-drag-grip aria-hidden="true"></span>
         <div class="work-mat">
           <span class="work-kicker">{t.hero.workPrintTitle}</span>
           <div class="work-wire" aria-hidden="true">
@@ -120,6 +123,7 @@ const atmosShot = atmosPreviews.desktop;
           aria-describedby="hero-drag-help"
           aria-label={t.hero.atmosPrintAria}
         >
+          <span data-drag-grip aria-hidden="true"></span>
           <span class="print-tape is-atmos" aria-hidden="true"></span>
           <div class="atmos-mat">
             {atmosShot.asset ? (
@@ -168,6 +172,7 @@ const atmosShot = atmosPreviews.desktop;
         aria-describedby="hero-drag-help"
         aria-label={t.hero.noteAria}
       >
+        <span data-drag-grip aria-hidden="true"></span>
         {t.hero.noteCopy}
       </div>
     </div>
@@ -184,6 +189,7 @@ const atmosShot = atmosPreviews.desktop;
         aria-describedby="hero-drag-help"
         aria-label={t.hero.clockAria}
       >
+        <span data-drag-grip aria-hidden="true"></span>
         <span class="ct-city">{t.hero.clockCity}</span>
         <strong class="ct-clock" data-bali-clock="short">
           --:--
@@ -225,7 +231,7 @@ const atmosShot = atmosPreviews.desktop;
   <div
     class="marquee-band"
     data-marquee
-    data-paused="false"
+    data-paused="true"
     data-label-pause={t.hero.marqueePause}
     data-label-play={t.hero.marqueePlay}
     data-aria-pause={t.hero.marqueePauseAria}
@@ -260,8 +266,9 @@ const atmosShot = atmosPreviews.desktop;
       type="button"
       class="marquee-toggle"
       data-marquee-toggle
+      hidden
       aria-pressed="false"
-      aria-label={t.hero.marqueePauseAria}
+      aria-label={`${t.hero.marqueePauseAria} / ${t.hero.marqueePlay}`}
       title={t.hero.marqueePauseAria}
     >
       <span class="mq-icon-pause" aria-hidden="true">
@@ -273,16 +280,37 @@ const atmosShot = atmosPreviews.desktop;
       <span data-marquee-label>{t.hero.marqueePause}</span>
     </button>
   </div>
+  <div class="hero-recess-scrim" data-hero-scrim aria-hidden="true"></div>
 </section>
 
 <style>
   .hero-hybrid {
     position: relative;
+    z-index: 1;
     min-height: calc(100svh - var(--header-height));
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    background-color: var(--bg);
     overflow: clip;
+  }
+
+  .hero-recess-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background-color: rgb(16 18 13 / 13%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global([data-theme="dark"]) .hero-recess-scrim {
+    background-color: rgb(5 7 4 / 29%);
+  }
+
+  .hero-hybrid[data-layered] {
+    position: sticky;
+    top: var(--header-height);
   }
 
   .hybrid-canvas {
@@ -306,7 +334,6 @@ const atmosShot = atmosPreviews.desktop;
     margin: 0;
     position: relative;
     cursor: grab;
-    touch-action: none;
     user-select: none;
     background-color: var(--surface-elevated);
     border: 1px solid var(--border);
@@ -316,6 +343,62 @@ const atmosShot = atmosPreviews.desktop;
 
   .desk-print:active {
     cursor: grabbing;
+  }
+
+  [data-drag-grip] {
+    display: none;
+  }
+
+  @media (any-pointer: coarse) {
+    [data-free-drag] {
+      touch-action: pan-y pinch-zoom;
+    }
+
+    [data-drag-grip] {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      z-index: 5;
+      width: 52px;
+      height: 44px;
+      top: -22px;
+      left: calc(50% - 26px);
+      touch-action: none;
+    }
+
+    [data-drag-grip]::after {
+      content: "";
+      width: 22px;
+      height: 8px;
+      border-block: 2px dotted currentColor;
+    }
+
+    .print-atmos [data-drag-grip] {
+      left: calc(16% - 2px);
+      top: -25px;
+    }
+
+    .print-outdoors [data-drag-grip] {
+      left: calc(22% + 4px);
+    }
+
+    .print-work [data-drag-grip],
+    .canvas-note [data-drag-grip],
+    .canvas-time [data-drag-grip] {
+      left: auto;
+      right: 0;
+      top: calc(50% - 22px);
+    }
+
+    .print-work [data-drag-grip] {
+      top: 0;
+    }
+
+    .canvas-note[data-free-drag],
+    .canvas-time[data-free-drag] {
+      position: relative;
+      padding-inline-end: 3.25rem;
+    }
   }
 
   .desk-print:focus-visible {
@@ -619,7 +702,6 @@ const atmosShot = atmosPreviews.desktop;
     box-shadow: var(--shadow-sticker);
     transform: rotate(-4.5deg);
     cursor: grab;
-    touch-action: none;
     user-select: none;
   }
 
@@ -637,7 +719,6 @@ const atmosShot = atmosPreviews.desktop;
     box-shadow: var(--shadow-sticker);
     transform: rotate(-3deg);
     cursor: grab;
-    touch-action: none;
     user-select: none;
   }
 
@@ -712,7 +793,7 @@ const atmosShot = atmosPreviews.desktop;
     text-decoration: none;
     border-bottom: 2px solid var(--accent);
     padding-bottom: 0.14rem;
-    transition: color 170ms var(--ease-out-expo);
+    transition: color var(--interface-feedback);
   }
 
   .work-link:hover {
@@ -738,6 +819,16 @@ const atmosShot = atmosPreviews.desktop;
 
   .tidy-btn[hidden] {
     display: none;
+  }
+
+  @media (max-width: 360px) {
+    .identity-actions {
+      gap: 0.5rem;
+    }
+
+    .tidy-btn :global(svg) {
+      display: none;
+    }
   }
 
   /* Seamless infinite marquee with accessible pause toggle */
@@ -796,10 +887,12 @@ const atmosShot = atmosPreviews.desktop;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
-      animation: none;
-    }
+  .marquee-toggle[hidden] {
+    display: none;
+  }
+
+  .marquee-toggle:focus-visible {
+    outline-offset: -4px;
   }
 
   .marquee-toggle {
@@ -818,8 +911,8 @@ const atmosShot = atmosPreviews.desktop;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     transition:
-      background-color 160ms var(--ease-out-expo),
-      color 160ms var(--ease-out-expo);
+      background-color var(--interface-feedback),
+      color var(--interface-feedback);
   }
 
   .marquee-toggle:hover {
@@ -840,7 +933,7 @@ const atmosShot = atmosPreviews.desktop;
     .hybrid-canvas {
       display: block;
       padding-block: 0;
-      min-height: 610px;
+      min-height: 596px;
     }
 
     .identity-foreground {
@@ -849,6 +942,10 @@ const atmosShot = atmosPreviews.desktop;
       bottom: clamp(2.4rem, 5.5vh, 3.8rem);
       order: 0;
       max-width: 40rem;
+    }
+
+    .hero-name {
+      font-size: clamp(9rem, min(18.5vw, 23svh), 13rem);
     }
 
     .print-layer {
@@ -923,12 +1020,12 @@ const atmosShot = atmosPreviews.desktop;
 
     .layer-outdoors {
       display: block;
-      top: 13%;
+      top: clamp(2.2rem, calc(24svh - 130px), 13%);
       left: clamp(20%, 24vw, 29%);
     }
 
     .print-outdoors {
-      width: clamp(194px, 16vw, 228px);
+      width: clamp(150px, min(16vw, 36svh - 96px), 228px);
     }
 
     .layer-note {

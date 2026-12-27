@@ -18,7 +18,7 @@ const { t } = Astro.props;
 >
   <div class="lb-shell">
     <header class="lb-bar">
-      <span class="lb-counter type-meta" data-lb-counter></span>
+      <span class="lb-counter type-meta" aria-live="polite" data-lb-counter></span>
       <button type="button" class="lb-close" data-lb-close aria-label={t.lightbox.close}>
         <X size={20} stroke-width={2} aria-hidden="true" />
       </button>
@@ -155,6 +155,16 @@ const { t } = Astro.props;
     border-radius: var(--radius-sm);
     align-items: flex-start;
     justify-content: space-between;
+  }
+
+  .lb-placeholder[data-flow] {
+    aspect-ratio: auto;
+    gap: 1.25rem;
+    padding: clamp(1rem, 5vw, 3rem);
+    border-style: solid;
+  }
+  .lb-placeholder[data-flow] .lb-ph-note {
+    display: none;
   }
 
   .lb-ph-title {

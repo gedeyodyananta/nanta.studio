@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { ArrowUpRight, Maximize2, Monitor, Smartphone } from "@lucide/astro";
+import SubakContour from "../ui/SubakContour.astro";
 import { featuredProjects } from "../../data/projects";
 import { githubReposUrl } from "../../data/site";
 import type { Dictionary } from "../../i18n/types";
@@ -12,15 +13,16 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<section class="section-band work-section" id="work">
-  <div class="container-shell">
-    <div class="work-opener">
+<section class="section-band work-section" id="work" data-work-sheet>
+  <SubakContour variant="work" />
+  <div class="container-shell work-shell">
+    <div class="work-opener" data-work-reveal="head">
       <div class="opener-left">
         <h2 class="type-display section-title">{t.work.heading}</h2>
       </div>
     </div>
 
-    <div class="projects-stack">
+    <div class="projects-stack" data-work-reveal="stage">
       {featuredProjects.map((project, pIdx) => {
         const content = project.content[t.locale];
         const isReversed = pIdx % 2 === 1;
@@ -36,6 +38,7 @@ const { t } = Astro.props;
               `is-${project.id}`,
               { "is-reversed": isReversed, "has-divider": pIdx > 0 },
             ]}
+            id={project.id}
             data-project={project.id}
           >
             {/* Visual preview column with independent Desktop / Mobile switcher */}
@@ -153,15 +156,11 @@ const { t } = Astro.props;
                             </div>
                           </div>
                         ) : (
-                          <div class="wireframe-art" aria-hidden="true">
-                            <div class="wf-bar" />
-                            <div class="wf-hero" />
-                            <div class="wf-row">
-                              <div class="wf-block" />
-                              <div class="wf-block" />
-                              <div class="wf-block" />
-                            </div>
-                          </div>
+                          <p class="booking-path">
+                            {t.locale === "id"
+                              ? "Cari destinasi → Cek tiket → Pesan"
+                              : "Find a destination → Check tickets → Book"}
+                          </p>
                         )}
 
                         <div class="frame-bottom">
@@ -286,7 +285,9 @@ const { t } = Astro.props;
                 <div
                   class="chapter-tablist"
                   role="tablist"
-                  aria-label={`${project.title} chapters`}
+                  aria-label={
+                    t.locale === "id" ? `Bab ${project.title}` : `${project.title} chapters`
+                  }
                 >
                   {content.chapters.map((chapter, index) => (
                     <button
@@ -382,6 +383,16 @@ const { t } = Astro.props;
 <style>
   .work-section {
     position: relative;
+    z-index: 3;
+    padding-top: max(6rem, var(--section-space));
+    /* The SVG supplies the first strip of paper, including its irregular edge. */
+    background: linear-gradient(transparent 48px, var(--bg) 48px);
+    overflow-x: clip;
+  }
+
+  .work-shell {
+    position: relative;
+    z-index: 1;
   }
 
   .work-opener {
@@ -409,7 +420,7 @@ const { t } = Astro.props;
   .projects-stack {
     display: flex;
     flex-direction: column;
-    gap: clamp(4rem, 8.5vw, 7rem);
+    gap: clamp(2.75rem, 7vw, 6rem);
   }
 
   .showcase-grid {
@@ -420,8 +431,8 @@ const { t } = Astro.props;
   }
 
   .showcase-grid.has-divider {
-    padding-top: clamp(3.5rem, 7vw, 5.5rem);
-    border-top: 1px solid var(--border);
+    position: relative;
+    padding-top: clamp(2.5rem, 6vw, 5rem);
   }
 
   .showcase-visuals {
@@ -461,8 +472,8 @@ const { t } = Astro.props;
     color: var(--text-secondary);
     font-weight: 500;
     transition:
-      background-color 170ms var(--ease-out-expo),
-      color 170ms var(--ease-out-expo);
+      background-color var(--interface-feedback),
+      color var(--interface-feedback);
   }
 
   .preview-tab:hover {
@@ -599,44 +610,16 @@ const { t } = Astro.props;
     color: var(--text-secondary);
   }
 
-  .wireframe-art {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    margin-block: auto;
-    padding-block: 0.45rem;
-    opacity: 0.65;
+  .is-bali-scenic .frame-desktop {
+    aspect-ratio: auto;
+    min-height: 0;
   }
 
-  .wf-bar {
-    height: 10px;
-    width: 34%;
-    border-radius: 4px;
-    background-color: var(--border-strong);
-  }
-
-  .wf-hero {
-    height: clamp(54px, 11vw, 122px);
-    border-radius: 8px;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--accent) 20%, transparent),
-      color-mix(in srgb, var(--sand) 24%, transparent)
-    );
-    border: 1px solid var(--border);
-  }
-
-  .wf-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.55rem;
-  }
-
-  .wf-block {
-    height: clamp(28px, 4.5vw, 52px);
-    border-radius: 6px;
-    background-color: var(--surface-elevated);
-    border: 1px solid var(--border);
+  .booking-path {
+    margin-block: 1.25rem;
+    font: 600 clamp(1.35rem, 3vw, 2.65rem)/1.1 var(--font-display);
+    letter-spacing: -0.035em;
+    color: var(--accent);
   }
 
   /* Distinct ATMOS visual placeholder motif (telemetry bars instead of tourism wireframe) */
@@ -931,6 +914,11 @@ const { t } = Astro.props;
 
   .chapter-tab[aria-selected="true"]::after {
     transform: scaleX(1);
+  }
+
+  .chapter-panels,
+  .showcase-mat {
+    touch-action: pan-y pinch-zoom;
   }
 
   .chapter-panels {

@@ -198,7 +198,7 @@ export const id: Dictionary = {
     index: "02 / TENTANG",
     heading: "Sedikit tentangku.",
     body1:
-      "Aku Gede Yodyananta, mahasiswa Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Bali. Mengerjakan proyek tim seperti Bali Scenic bikin aku lebih peduli soal kenyamanan pengguna, bukan cuma apakah fiturnya jalan.",
+      "Aku kuliah Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Bali. Saat mengerjakan Bali Scenic bersama tim, aku mulai lebih memperhatikan kenyamanan orang yang memakai situs buatanku.",
     body2:
       "Sekarang aku senang mengerjakan antarmuka web, alur backend, dan aplikasi kecil yang berguna, sambil belajar Python dan machine learning dengan tujuan menjadi AI Engineer.",
     portraitSlotLabel: "Potret",
@@ -282,8 +282,8 @@ export const id: Dictionary = {
       "Pratinjau prototipe: bingkai di bawah adalah placeholder pengembangan sampai aset pribadi yang disetujui tersedia.",
     music: {
       title: "Musik",
-      caption: "Playlist dan catatan dengar",
-      listeningLabel: "Sedang diputar",
+      caption: "Pilihan dari Spotify",
+      listeningLabel: "Pilihan musikku",
       listenCta: "Dengarkan di",
       playLabel: "Putar",
       pauseLabel: "Jeda",
@@ -311,8 +311,8 @@ export const id: Dictionary = {
       label: "PERANGKAT HARIAN",
       heading: "Perangkatku.",
       sceneAria: "Ilustrasi meja interaktif dengan lima perangkat yang dapat dipilih.",
-      selectHint: "Arahkan kursor atau klik perangkat di meja.",
-      selectHintTouch: "Ketuk perangkat di meja.",
+      selectHint: "Pilih perangkat untuk menjelajahi bagian terkait.",
+      selectHintTouch: "Ketuk perangkat atau usap meja ke samping.",
       selectedLabel: "Perangkat dipilih",
       clearSelection: "Reset",
       affiliateDisclosure:

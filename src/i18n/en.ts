@@ -197,7 +197,7 @@ export const en: Dictionary = {
     index: "02 / ABOUT",
     heading: "A little about me.",
     body1:
-      "I'm Gede Yodyananta, a Software Engineering Technology student at Politeknik Negeri Bali. Working on team projects like Bali Scenic made me care about how a site feels to use, not just whether it runs.",
+      "I study Software Engineering Technology at Politeknik Negeri Bali. Working with my team on Bali Scenic got me thinking about what it feels like to use the sites I build.",
     body2:
       "Right now I enjoy working across frontend interfaces, backend flows, and small web tools, while learning Python and machine learning with the goal of becoming an AI Engineer.",
     portraitSlotLabel: "Portrait",
@@ -278,8 +278,8 @@ export const en: Dictionary = {
     prototypeBanner: "",
     music: {
       title: "Music",
-      caption: "Playlists & listening notes",
-      listeningLabel: "Currently listening",
+      caption: "A pick from Spotify",
+      listeningLabel: "On my turntable",
       listenCta: "Listen on",
       playLabel: "Play",
       pauseLabel: "Pause",
@@ -307,8 +307,8 @@ export const en: Dictionary = {
       label: "DAILY ESSENTIALS",
       heading: "My setup.",
       sceneAria: "Interactive desk illustration with five selectable devices.",
-      selectHint: "Hover or click a device on the desk.",
-      selectHintTouch: "Tap a device on the desk.",
+      selectHint: "Pick a device to explore a related part of the site.",
+      selectHintTouch: "Tap a device or swipe across the desk.",
       selectedLabel: "Selected device",
       clearSelection: "Reset",
       affiliateDisclosure: "Some links are affiliate links and may earn a small commission.",

@@ -3,6 +3,16 @@
 Version 2.7 | Personal portfolio | **Original Certificates Restored & Ready for Initial GitHub Release**
 
 ## Cross-Agent Checkpoint (Read This First)
+**Hybrid Studio final section transitions (2026-12-27).** Supersedes the landscape, portal masks and folding entrances. In src/scripts/app.ts, setupSectionTransitions couples outgoing and incoming content on shared, reversible GSAP timelines. About briefly overlaps the Work margin. Toolkit takes over from the portrait and narrative, and the scrapbook opens from below the GitHub rule. BeyondCodeSection.astro separates the journal from the desk. The stage and tilt plane have no scroll transforms. Pointer tilt, touch selection, keyboard controls, the approved Subak edge and footer contour remain. Spotify preloading still waits one Interface interval to avoid brief filter reflows.
+
+Chromium screenshots in artifacts/screenshots/refinement/final-390.png and final-1440.png. Forward and reverse transforms matched across six boundaries at both sizes. Reduced motion removed the sampled transforms. The emulated 390 px Desk stayed 354 × 236 px at two scroll positions and accepted swipe and tap selection. Astro check, formatting and the 11-page production build passed. Chromium and WebKit passed axe after the project links were moved together. Both passed the Toolkit test after Spotify preload was limited to a third of the card being visible for one Interface interval. Local Astro does not serve the GitHub activity function. Physical iOS and audio playback remain unverified. No commit, push or deployment.
+
+**Creative refinement, phases 3–5 (2026-12-27).** Paper carries the photo and case transitions through to the contact contour. Living adapts Hero and desk depth to touch and scrolling. Interface connects project chapters, Toolkit, desk shortcuts and the lightbox. Horizontal swipes retain native vertical scrolling and buttons. Language links preserve the visible section. Bali Scenic uses a text flow until screenshots are approved. Unconfirmed personal details remain deferred.
+
+The single production build generated 11 pages. Of 14 focused Chromium/WebKit checks, 12 passed on the build including axe. Both language-link checks passed on the dev server after correcting relative hrefs in source. Rebuild before release. Mobile testing used emulation. Real iOS, Spotify playback and the hosted GitHub function remain unverified. No commit, push or deployment authorized.
+
+**Creative refinement, phases 1–2 (2026-12-26).** Local preview for review before phase 3. Touch drag uses the dotted grips so swipes across photos scroll normally. The Organic Subak Edge overlaps the Hero only on fine-pointer desktop layouts where the whole Hero fits below the header. Paper guides the sheet, printed frames and case studies. Living covers eyes, pointer response and desk depth. Interface covers tabs, filters and control feedback. Shared timings live in `src/scripts/app.ts` and `src/styles/tokens.css`. Keep the local `SubakContour.astro` with the work and contact sections. No commit or release authorized for these changes.
+
 Another agent (e.g., Astra Medium in Codex) resuming this project should start from this verified state:
 
 - **Completed:**

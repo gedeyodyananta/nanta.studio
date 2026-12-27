@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowLeft, ArrowUpRight, Image as ImageIcon, Lock } from "@lucide/astro";
+import { ArrowLeft, ArrowUpRight, Lock } from "@lucide/astro";
 import { featuredProjects, type ProjectData } from "../data/projects";
 import { getHomePath } from "../i18n/utils";
 import type { Dictionary } from "../i18n/types";
@@ -83,10 +83,10 @@ const desktopHero = project.previews.desktop;
     </div>
   </header>
 
-  <section class="container-shell case-hero-frame">
-    <div class="hero-mat" transition:name={`project-media-${project.id}`}>
-      {desktopHero ? (
-        desktopHero.asset ? (
+  {desktopHero && (
+    <section class="container-shell case-hero-frame">
+      <div class="hero-mat" transition:name={`project-media-${project.id}`}>
+        {desktopHero.asset ? (
           <Image
             src={desktopHero.asset}
             alt={desktopHero.alt[t.locale]}
@@ -107,18 +107,10 @@ const desktopHero = project.previews.desktop;
             class="hero-real-img"
             fetchpriority="high"
           />
-        )
-      ) : (
-        <div class="case-visual dev-slot">
-          <span class="dev-slot-tag">
-            <ImageIcon size={12} stroke-width={2} aria-hidden="true" />
-            <span>{content.devDesktopLabel}</span>
-          </span>
-          <p class="case-visual-caption">{content.devDesktopCaption}</p>
-        </div>
-      )}
-    </div>
-  </section>
+        )}
+      </div>
+    </section>
+  )}
 
   <section class="section-band container-shell case-narrative">
     {content.narrativeRows.map((row) => (
@@ -161,7 +153,12 @@ const desktopHero = project.previews.desktop;
       <p class="type-body gallery-note">{content.galleryNote}</p>
     </div>
 
-    <div class="gallery-grid">
+    <div
+      class:list={[
+        "gallery-grid",
+        { "flow-index": !project.galleryPhotos.some(Boolean) && !project.previews.mobile.length },
+      ]}
+    >
       {content.gallerySlots.map((slot, idx) => {
         const photo = project.galleryPhotos[idx] ?? null;
         const showMobileTriptych = idx === 4 && project.previews.mobile.length >= 3;
@@ -233,6 +230,7 @@ const desktopHero = project.previews.desktop;
                 data-lightbox-trigger
                 data-lightbox-group={`${project.id}-gallery`}
                 data-lightbox-title={slot.label}
+                data-flow-title={!photo ? content.galleryHeading : undefined}
                 data-lightbox-caption={slot.description}
                 data-lightbox-src={photo?.src ?? ""}
                 data-lightbox-alt={photo?.alt[t.locale] ?? slot.description}
@@ -433,16 +431,8 @@ const desktopHero = project.previews.desktop;
     backface-visibility: hidden;
   }
 
-  .case-visual {
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-sm);
-  }
-
-  .case-visual-caption {
-    margin: 0;
-    font-family: var(--font-body);
-    font-size: 0.84rem;
-    color: var(--text-secondary);
+  .case-hero + .case-narrative {
+    padding-top: 0;
   }
 
   .case-narrative {
@@ -576,7 +566,7 @@ const desktopHero = project.previews.desktop;
     border: 1px solid var(--border);
     border-radius: 7px;
     box-shadow: var(--shadow-frame);
-    transition: transform 350ms var(--ease-spring);
+    transition: transform var(--paper-settle);
   }
 
   .gallery-real-img {
@@ -661,6 +651,54 @@ const desktopHero = project.previews.desktop;
 
   .gallery-card:hover .gallery-mat {
     transform: rotate(0deg) translateY(-4px);
+  }
+
+  .gallery-grid.flow-index {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .flow-index .gallery-card {
+    border-top: 1px solid var(--border);
+    padding-block: 0.85rem;
+    display: grid;
+    gap: 0.25rem;
+    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    width: 100%;
+    margin: 0;
+  }
+
+  .flow-index .gallery-card .gallery-mat {
+    transform: none;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    text-align: left;
+  }
+
+  .flow-index .gallery-frame {
+    display: block;
+    background: none;
+    border: 0;
+    padding: 0;
+    aspect-ratio: auto;
+  }
+
+  .flow-index .dev-slot-tag {
+    display: inline;
+    font: 600 1.2rem/1.25 var(--font-display);
+    text-transform: none;
+    color: var(--accent);
+    background: none;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
   }
 
   .gallery-frame {

@@ -38,11 +38,34 @@ const formattedUpdated = new Intl.DateTimeFormat(t.locale === "id" ? "id-ID" : "
       <span>{t.contact.backToTop}</span>
     </a>
   </div>
+  <div class="endek-selvedge" aria-hidden="true"></div>
 </footer>
 
 <style>
   .site-footer {
+    position: relative;
     padding-block: 1.75rem max(1.75rem, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  /* Understated Balinese Endek-inspired geometric woven border along the bottom edge */
+  .endek-selvedge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10px;
+    pointer-events: none;
+    color: var(--accent);
+    opacity: 0.28;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Cpath d='M0 5 L4.5 1 L9 5 L4.5 9 Z M18 5 L22.5 1 L27 5 L22.5 9 Z' fill='none' stroke='%23596543' stroke-width='0.9'/%3E%3Cpath d='M12.5 5 H14.5 M30.5 5 H32.5' stroke='%23b5a48c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='5' r='1' fill='%23596543'/%3E%3Ccircle cx='22.5' cy='5' r='1' fill='%23b5a48c'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: left bottom;
+  }
+
+  :global([data-theme="dark"]) .endek-selvedge {
+    opacity: 0.24;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Cpath d='M0 5 L4.5 1 L9 5 L4.5 9 Z M18 5 L22.5 1 L27 5 L22.5 9 Z' fill='none' stroke='%23a7b78a' stroke-width='0.9'/%3E%3Cpath d='M12.5 5 H14.5 M30.5 5 H32.5' stroke='%23b5a48c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='5' r='1' fill='%23a7b78a'/%3E%3Ccircle cx='22.5' cy='5' r='1' fill='%23b5a48c'/%3E%3C/svg%3E");
   }
 
   .footer-inner {
