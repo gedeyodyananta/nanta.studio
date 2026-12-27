@@ -141,6 +141,50 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await rmCtx.close();
   });
 
+  test("lets the mobile Hero scroll fully before Work overlaps it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/id/", { waitUntil: "networkidle" });
+    const hero = page.locator("[data-hero-stage]");
+    await expect(hero).toHaveCSS("position", "sticky");
+    const nature = hero.locator(".hero-photo-nature");
+    await expect(nature).toBeVisible();
+    await expect
+      .poll(() => nature.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+
+    const sheet = page.locator("[data-work-sheet]");
+    const start = await sheet.evaluate(
+      (el) => el.getBoundingClientRect().top + scrollY - innerHeight
+    );
+    expect(start).toBeGreaterThan(0);
+    for (const distance of [0, 340, 140]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start + distance);
+      const bottom = await hero.evaluate((el) => el.getBoundingClientRect().bottom);
+      const edge = await sheet.evaluate((el) => el.getBoundingClientRect().top);
+      expect(Math.abs(bottom - 844)).toBeLessThan(2);
+      expect(Math.abs(bottom - edge - distance)).toBeLessThan(2);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(hero).toHaveCSS("position", "relative");
+  });
+
+  test("moves the Hero work print across the desk without covering the identity", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const print = page.locator(".print-work");
+    await print.focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press("Shift+ArrowUp");
+    for (let i = 0; i < 18; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const name = (await page.locator(".name-lockup").boundingBox())!;
+    expect((await print.boundingBox())!.x).toBeLessThan(name.x + name.width / 2);
+    for (let i = 0; i < 12; i++) await page.keyboard.press("Shift+ArrowDown");
+    const stopped = (await print.boundingBox())!;
+    expect(stopped.y + stopped.height).toBeLessThan(name.y);
+  });
+
   test("drags hero print, lifts z-index, and resets via Tidy desk", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
