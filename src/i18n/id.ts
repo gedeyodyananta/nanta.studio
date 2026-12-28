@@ -5,9 +5,9 @@ export const id: Dictionary = {
   htmlLang: "id",
   ogLocale: "id_ID",
   meta: {
-    homeTitle: "Gede Yodyananta | Portofolio Personal",
+    homeTitle: "Gede Yodyananta | Tech Enthusiast & Builder",
     homeDescription:
-      "Mahasiswa rekayasa perangkat lunak dari Bali yang mengeksplorasi teknologi, desain visual, dan kehidupan di luar coding.",
+      "Tech Enthusiast & Builder dari Bali yang berkuliah di bidang rekayasa perangkat lunak, membangun proyek web, dan mengeksplorasi hal di luar coding.",
     projectTitle: "Studi Kasus Bali Scenic | Gede Yodyananta",
     projectDescription:
       "Proyek Project-Based Learning (PBL) kolaboratif di Politeknik Negeri Bali untuk pemesanan destinasi wisata alam Bali secara online.",
@@ -32,7 +32,7 @@ export const id: Dictionary = {
   hero: {
     nameWord: "Nanta",
     intro:
-      "Mahasiswa rekayasa perangkat lunak di Politeknik Negeri Bali yang mengeksplorasi produk web, desain visual, dan kehidupan di luar layar.",
+      "Tech Enthusiast & Builder dari Bali yang mengeksplorasi produk web, desain visual, dan kehidupan di luar layar.",
     primaryCta: "Lihat proyek saya",
     dragHint: "geser foto & catatan",
     draggableRoleDesc: "elemen geser",
@@ -57,7 +57,7 @@ export const id: Dictionary = {
     marqueeItems: [
       "Gede Yodyananta",
       "Bali, Indonesia",
-      "Mahasiswa Rekayasa Perangkat Lunak",
+      "Tech Enthusiast & Builder",
       "Politeknik Negeri Bali",
       "Kode & Desain Visual",
       "Fitness, Musik, Alam",
@@ -198,9 +198,9 @@ export const id: Dictionary = {
     index: "02 / TENTANG",
     heading: "Sedikit tentangku.",
     body1:
-      "Aku kuliah Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Bali. Saat mengerjakan Bali Scenic bersama tim, aku mulai lebih memperhatikan kenyamanan orang yang memakai situs buatanku.",
+      "Aku kuliah Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Bali dan bergabung dengan Divisi Web Development UKM Computer Club. Saat mengerjakan Bali Scenic bersama tim, aku mulai memikirkan pengalaman orang yang memesan tiket. Bagaimana mereka tahu pembayarannya berhasil?",
     body2:
-      "Sekarang aku senang mengerjakan antarmuka web, alur backend, dan aplikasi kecil yang berguna, sambil belajar Python dan machine learning dengan tujuan menjadi AI Engineer.",
+      "Dalam program CHAT, aku membuat ATMOS dalam sehari untuk melihat cuaca dan kualitas udara. Di sela proyek web, aku juga sedang belajar Python dan mendalami dasar-dasar machine learning dan AI.",
     portraitSlotLabel: "Potret",
     portraitSlotCaption: "Foto segera hadir",
     journeyHeading: "Perjalanan & pengalaman",

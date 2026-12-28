@@ -498,8 +498,15 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(journey.locator(".journey-period", { hasText: "—" })).toHaveCount(0);
     await expect(journey.locator(".journey-cert-btn")).toHaveCount(2);
     await expect(journey).not.toContainText("Working toward AI Engineering");
-    // AI Engineering aspiration moved naturally into About narrative
-    await expect(page.locator("#about .about-copy")).toContainText("AI Engineer");
+    const about = page.locator("#about .about-copy");
+    await expect(about).toContainText("UKM Computer Club");
+    await expect(about).toContainText("Bali Scenic");
+    await expect(about).toContainText("CHAT");
+    await expect(about).toContainText("ATMOS");
+    await expect(about).toContainText("exploring machine learning and AI");
+    await expect(about).not.toContainText("AI Engineer");
+    await expect(page.locator("#home")).toContainText("Nature tourism platform");
+    await expect(page.locator("#work")).toContainText("PBL");
 
     // Single Resume action (EN: "View Resume", no Download button or "Résumé")
     const resumeLink = page.locator('#about a[href="/cv/CV_Nanta_EN.pdf"]');
