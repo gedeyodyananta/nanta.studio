@@ -69,7 +69,6 @@ const desktopHero = project.previews.desktop;
         </div>
 
         <aside class="meta-slip">
-          <span class="slip-tape" aria-hidden="true"></span>
           <dl class="case-meta-list">
             {content.meta.map((item) => (
               <div class="case-meta-item">
@@ -125,7 +124,6 @@ const desktopHero = project.previews.desktop;
     ))}
 
     <div class="highlights-callout" data-scroll-fade>
-      <span class="callout-tape" aria-hidden="true"></span>
       <h2 class="type-heading">{content.highlightsHeading}</h2>
       <ul class="highlights-list">
         {content.highlights.map((item) => (
@@ -383,18 +381,6 @@ const desktopHero = project.previews.desktop;
     transform: rotate(1.6deg);
   }
 
-  .slip-tape {
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-3deg);
-    width: 66px;
-    height: 18px;
-    background-color: var(--sand-soft);
-    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
-    border-radius: 2px;
-  }
-
   .case-meta-list {
     margin: 0;
     display: grid;
@@ -488,18 +474,6 @@ const desktopHero = project.previews.desktop;
     box-shadow: var(--shadow-sticker);
     transform: rotate(-0.6deg);
     max-width: 52rem;
-  }
-
-  .callout-tape {
-    position: absolute;
-    top: -10px;
-    left: 2rem;
-    width: 66px;
-    height: 18px;
-    background-color: var(--sand-soft);
-    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
-    transform: rotate(-4deg);
-    border-radius: 2px;
   }
 
   .highlights-callout h2 {

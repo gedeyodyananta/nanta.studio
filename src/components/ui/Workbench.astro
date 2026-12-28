@@ -40,14 +40,12 @@ const { rows, exploring } = workbench(t.locale);
         .flatMap((row) => row.items)
         .map((item) => (
           <div class="workbench-note" data-note={item.id} hidden>
-            <span class="note-tape" aria-hidden="true"></span>
-
             <div class="note-head">
               <span
                 class="note-mark"
                 aria-hidden="true"
                 style={`--brand-light:${item.brandLight};--brand-dark:${item.brandDark}`}
-                set:html={item.svg?.replaceAll("sqlite-", "sqlite-note-")}
+                set:html={item.svg?.replace(/(id="|url\(#)(sqlite-|antigravity-)/g, "$1note-$2")}
               />
               <h4 class="note-title">{item.name}</h4>
             </div>
@@ -300,7 +298,7 @@ const { rows, exploring } = workbench(t.locale);
 
   .logo-specimen[aria-pressed="true"] .specimen-name {
     text-decoration: underline;
-    text-decoration-color: var(--brand-color);
+    text-decoration-color: var(--accent);
     text-underline-offset: 0.28em;
     text-decoration-thickness: 2px;
   }
@@ -318,18 +316,6 @@ const { rows, exploring } = workbench(t.locale);
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-  }
-
-  .note-tape {
-    position: absolute;
-    top: -10px;
-    right: 1.5rem;
-    width: 54px;
-    height: 15px;
-    background-color: var(--sand-soft);
-    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
-    transform: rotate(3deg);
-    border-radius: 2px;
   }
 
   .note-head {
@@ -525,20 +511,46 @@ const { rows, exploring } = workbench(t.locale);
       gap: 2.2rem;
     }
   }
-  :is([data-tool="gsap"], [data-tool="sqlite"]) .specimen-mark,
-  :is([data-note="gsap"], [data-note="sqlite"]) .note-mark {
-    width: clamp(58px, 5vw, 72px);
+  [data-tool="gsap"] .specimen-mark,
+  [data-note="gsap"] .note-mark {
+    width: clamp(52px, 5vw, 68px);
   }
-  [data-tool="mysql"] .specimen-mark,
-  [data-note="mysql"] .note-mark {
-    transform: scale(1.05);
+
+  :is([data-tool="figma"], [data-tool="sqlite"], [data-tool="antigravity"])
+    .specimen-mark
+    :global(svg) {
+    filter: brightness(0) invert(0.09);
   }
-  [data-tool="sqlite"] .specimen-mark {
-    color: var(--brand-color);
+
+  :global([data-theme="dark"])
+    :is([data-tool="figma"], [data-tool="sqlite"], [data-tool="antigravity"])
+    .specimen-mark
+    :global(svg) {
+    filter: brightness(0) invert(0.94);
   }
-  :global([data-theme="dark"]) [data-tool="sqlite"] .specimen-mark {
-    color: var(--brand-dark);
+
+  :is([data-tool="figma"], [data-tool="sqlite"], [data-tool="antigravity"]) :global(svg) {
+    transition: filter 180ms var(--ease-out-expo);
   }
+
+  :global([data-theme])
+    :is([data-tool="figma"], [data-tool="sqlite"], [data-tool="antigravity"]):is(
+      :hover,
+      :focus-visible,
+      :active,
+      [aria-pressed="true"]
+    )
+    .specimen-mark
+    :global(svg) {
+    filter: none;
+  }
+
+  @media (min-width: 1360px) {
+    [data-category="tools"] .logo-field {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+
   .workbench-grid[hidden] + .exploring-band {
     margin-top: 0;
   }
@@ -553,7 +565,7 @@ const { rows, exploring } = workbench(t.locale);
       gap: 0.45rem;
     }
     .note-mark {
-      width: 32px;
+      width: 36px;
       height: 32px;
     }
     .note-title {
@@ -568,8 +580,7 @@ const { rows, exploring } = workbench(t.locale);
       gap: 1rem;
     }
     .specimen-mark {
-      width: 37px;
-      height: 37px;
+      height: 38px;
     }
   }
   @media (max-width: 479px) {

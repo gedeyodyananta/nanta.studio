@@ -70,7 +70,7 @@ Attached via `atmosPreviews` and `atmosGalleryPhotos` in `src/data/media.ts`.
 
 ### Workbench marks
 
-Local `*-brand.svg` files retain upstream paths with theme-aware colors. The [GSAP wordmark](https://gsap.com/demo-assets/gsap-logo-green.svg) uses a responsive viewBox. The [MySQL dolphin and database](https://github.com/mysql/mysql-shell-plugins/blob/main/gui/frontend/src/assets/images/admin/mysql-logo.svg) comes from the MySQL Shell project. The [SQLite mark](https://sqlite.org/images/sqlite370_banner.svg) uses a transparent background and scoped gradient IDs. The marks identify their respective products.
+Local `*-brand.svg` files retain upstream paths with theme-aware colors. The [GSAP wordmark](https://gsap.com/demo-assets/gsap-logo-green.svg) uses a responsive viewBox. The [MySQL dolphin and database](https://github.com/mysql/mysql-shell-plugins/blob/main/gui/frontend/src/assets/images/admin/mysql-logo.svg) comes from the MySQL Shell project. The [SQLite feather](https://sqlite.org/images/sqlite370_banner.svg) keeps the upstream path and uses the original blue palette. The [Figma brand kit](https://www.figma.com/using-the-figma-brand/) supplies the icon geometry with the classic five-color palette. The [Google Antigravity press kit](https://antigravity.google/press/) supplies the full-color symbol. Inline SVG IDs are scoped for the index and details panel. The marks identify their respective products.
 
 ---
 
