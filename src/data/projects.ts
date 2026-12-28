@@ -61,7 +61,7 @@ export interface ProjectData {
 
 /**
  * Only two featured projects (per owner direction):
- * 1. Bali Scenic — verified from gedeyodyananta/gedeyodyananta profile README (private repo).
+ * 1. Bali Scenic — public university team project.
  * 2. ATMOS — verified from gedeyodyananta/atmos-weather README.md & package.json.
  * LinkVault and portofolio-ukmcc2026 are intentionally excluded.
  */
@@ -74,8 +74,8 @@ export const featuredProjects: ProjectData[] = [
       en: "/work/bali-scenic/",
       id: "/id/proyek/bali-scenic/",
     },
-    visibility: "private",
-    repoUrl: null,
+    visibility: "public",
+    repoUrl: "https://github.com/gedeyodyananta/baliscenic-pbl-3a2",
     demoUrl: null,
     stack: ["PHP 8.2", "Laravel 12", "MySQL", "Tailwind CSS v4", "Vite", "Midtrans Sandbox"],
     previews: baliScenicPreviews,
@@ -85,7 +85,7 @@ export const featuredProjects: ProjectData[] = [
         tagline: "Tourism Booking Platform",
         badge: "Project-Based Learning (PBL)",
         summary:
-          "Full-stack web application for booking Bali tourist destinations, built as a collaborative Project-Based Learning (PBL) project at Politeknik Negeri Bali.",
+          "Our university team built a way to check availability and book tickets for natural attractions across Bali.",
         callout:
           "Payments use Midtrans Sandbox reconciliation (test mode only, no live production transactions).",
         meta: [
@@ -99,8 +99,8 @@ export const featuredProjects: ProjectData[] = [
           {
             id: "overview",
             label: "Overview",
-            heading: "Destination discovery and online booking in one flow.",
-            body: "Bali Scenic pairs a cover-photo destination catalog and availability management with a booking flow backed by Midtrans payment gateway reconciliation and payment attempts logging.",
+            heading: "What happens after checkout?",
+            body: "Each payment attempt leaves a record. The server checks the booking against Midtrans Sandbox so the team can trace how its payment status changed.",
           },
           {
             id: "features",
@@ -124,8 +124,8 @@ export const featuredProjects: ProjectData[] = [
         narrativeRows: [
           {
             kicker: "Overview",
-            heading: "Tourism booking built as a collaborative PBL product.",
-            body: "Developed as a Project-Based Learning (PBL) team project at Politeknik Negeri Bali, where I served as team leader and contributed to development. Bali Scenic helps visitors browse natural destinations with availability tracking and cover photography, then complete ticket bookings online through a centralized platform.",
+            heading: "One booking, two perspectives.",
+            body: "I led the team and contributed to development for this university project at Politeknik Negeri Bali. Visitors need to know which tickets are available. The team managing bookings needs to see what happened after each payment attempt.",
           },
           {
             kicker: "Payments",
@@ -153,49 +153,56 @@ export const featuredProjects: ProjectData[] = [
           "40+ PHPUnit feature tests",
         ],
         stackHeading: "Tech stack",
-        galleryHeading: "Preview gallery",
-        galleryNote: "Updated screenshots are coming soon.",
+        galleryHeading: "Booking flow",
+        galleryNote:
+          "Curated screens from the visitor landing page through Midtrans Sandbox booking, e-ticket confirmation, mobile views, and admin analytics.",
         gallerySlots: [
           {
             label: "Homepage",
-            description: "Main landing page and destination entry point.",
+            description: "Landing page featuring Kelingking Beach and the destination entry point.",
           },
           {
-            label: "Destination discovery",
-            description: "Search and browse destinations across Bali.",
+            label: "Destination detail",
+            description:
+              "Air Terjun Sekumpul page showing ticket price, availability, and booking panel.",
           },
           {
-            label: "Destination catalog",
-            description: "Cards with availability status and cover photos.",
+            label: "Booking & Midtrans Sandbox",
+            description:
+              "Order waiting for confirmation via Midtrans Snap in test mode (no live charges).",
           },
           {
-            label: "Booking and Midtrans Sandbox",
-            description: "Checkout flow in test mode with payment log.",
+            label: "Confirmed e-ticket",
+            description: "Official entry pass issued after verified Sandbox payment.",
           },
           {
-            label: "Admin dashboard",
-            description: "Overview for bookings, ticket revenue, and reviews.",
+            label: "Mobile views",
+            description: "Homepage, Sekumpul detail, and confirmed entry ticket on phone screens.",
+          },
+          {
+            label: "Admin analytics dashboard",
+            description: "Summary of bookings, ticket revenue chart, and recent customer orders.",
           },
         ],
         devDesktopLabel: "Desktop preview",
-        devDesktopCaption: "Screenshot coming soon",
+        devDesktopCaption: "Bali Scenic homepage featuring Kelingking Beach",
         devMobileLabel: "Mobile preview",
-        devMobileCaption: "Mobile view coming soon",
+        devMobileCaption: "Responsive Bali Scenic mobile screens",
         readCaseStudy: "Read case study",
-        privateRepoNote: "Source repository is private.",
+        repoLabel: "GitHub repo",
         backToWork: "Back to work",
         nextCta: "Start a conversation",
       },
       id: {
         tagline: "Platform Pemesanan Wisata",
-        badge: "Proyek Project-Based Learning (PBL)",
+        badge: "Proyek tim (PBL)",
         summary:
-          "Aplikasi web full-stack untuk pemesanan destinasi wisata Bali, dibangun sebagai Proyek Project-Based Learning (PBL) kolaboratif di Politeknik Negeri Bali.",
+          "Bersama tim di kampus, aku mengembangkan aplikasi untuk mengecek ketersediaan dan memesan tiket wisata alam di Bali.",
         callout:
           "Pembayaran menggunakan rekonsiliasi Midtrans Sandbox (mode uji coba, bukan transaksi produksi).",
         meta: [
           { label: "Peran", value: "Ketua Tim & Kontributor Pengembangan" },
-          { label: "Jenis", value: "Proyek Project-Based Learning (PBL)" },
+          { label: "Jenis", value: "Proyek tim (PBL)" },
           { label: "Institusi", value: "Politeknik Negeri Bali" },
           { label: "Repositori", value: "Privat" },
           { label: "Pembayaran", value: "Midtrans Sandbox" },
@@ -204,8 +211,8 @@ export const featuredProjects: ProjectData[] = [
           {
             id: "overview",
             label: "Gambaran",
-            heading: "Eksplorasi destinasi dan pemesanan dalam satu alur.",
-            body: "Bali Scenic memadukan katalog destinasi dengan foto sampul dan manajemen ketersediaan bersama alur pemesanan terintegrasi Midtrans dengan rekonsiliasi sisi server serta log percobaan pembayaran.",
+            heading: "Apa yang terjadi setelah pemesanan?",
+            body: "Sistem mencatat setiap percobaan pembayaran. Server mencocokkan status pesanan dengan data Midtrans Sandbox agar tim bisa menelusuri perubahan statusnya.",
           },
           {
             id: "features",
@@ -229,8 +236,8 @@ export const featuredProjects: ProjectData[] = [
         narrativeRows: [
           {
             kicker: "Gambaran",
-            heading: "Pemesanan wisata sebagai proyek PBL kolaboratif.",
-            body: "Dikembangkan sebagai Proyek Project-Based Learning (PBL) kolaboratif di Politeknik Negeri Bali, dengan peranku sebagai ketua tim sekaligus kontributor pengembangan. Bali Scenic membantu pengunjung menjelajahi destinasi alam lengkap dengan ketersediaan dan foto sampul, lalu memesan tiket secara online dalam satu platform.",
+            heading: "Satu pesanan dari dua sisi.",
+            body: "Di proyek kampus ini, aku memimpin tim dan ikut mengembangkan aplikasi. Pengunjung perlu tahu tiket mana yang tersedia. Pengelola perlu menelusuri apa yang terjadi setelah setiap percobaan pembayaran.",
           },
           {
             kicker: "Pembayaran",
@@ -258,36 +265,44 @@ export const featuredProjects: ProjectData[] = [
           "40+ PHPUnit feature tests",
         ],
         stackHeading: "Teknologi",
-        galleryHeading: "Galeri pratinjau",
-        galleryNote: "Tangkapan layar terbaru segera ditambahkan.",
+        galleryHeading: "Alur pemesanan",
+        galleryNote:
+          "Pilihan layar dari halaman utama, detail destinasi, pembayaran Midtrans Sandbox, e-ticket, tampilan mobile, hingga dashboard admin.",
         gallerySlots: [
           {
             label: "Beranda",
-            description: "Halaman utama dan pintu masuk destinasi.",
+            description: "Halaman utama dengan foto Kelingking Beach dan akses ke katalog wisata.",
           },
           {
-            label: "Eksplorasi destinasi",
-            description: "Pencarian dan daftar destinasi alam di Bali.",
+            label: "Detail destinasi",
+            description:
+              "Halaman Air Terjun Sekumpul dengan harga tiket, status ketersediaan, dan panel pesan.",
           },
           {
-            label: "Katalog destinasi",
-            description: "Kartu dengan status ketersediaan dan foto sampul.",
+            label: "Pemesanan & Midtrans Sandbox",
+            description:
+              "Pesanan menunggu konfirmasi lewat Midtrans Snap mode uji coba (tanpa transaksi asli).",
           },
           {
-            label: "Pemesanan dan Midtrans Sandbox",
-            description: "Alur checkout mode uji coba dengan log pembayaran.",
+            label: "E-ticket terkonfirmasi",
+            description: "Tiket masuk resmi setelah pembayaran Sandbox terverifikasi.",
           },
           {
-            label: "Dashboard admin",
-            description: "Ringkasan pemesanan, pendapatan tiket, dan ulasan.",
+            label: "Tampilan mobile",
+            description: "Beranda, detail Sekumpul, dan e-ticket terkonfirmasi di layar ponsel.",
+          },
+          {
+            label: "Dashboard analitik admin",
+            description:
+              "Ringkasan jumlah pemesanan, grafik pendapatan tiket, dan pesanan terbaru.",
           },
         ],
         devDesktopLabel: "Pratinjau desktop",
-        devDesktopCaption: "Tangkapan layar segera hadir",
+        devDesktopCaption: "Beranda Bali Scenic dengan foto Kelingking Beach",
         devMobileLabel: "Pratinjau mobile",
-        devMobileCaption: "Tampilan mobile segera hadir",
+        devMobileCaption: "Tampilan responsif Bali Scenic di layar ponsel",
         readCaseStudy: "Baca studi kasus",
-        privateRepoNote: "Repositori sumber bersifat privat.",
+        repoLabel: "Repo GitHub",
         backToWork: "Kembali ke proyek",
         nextCta: "Mulai percakapan",
       },
@@ -312,9 +327,9 @@ export const featuredProjects: ProjectData[] = [
         tagline: "Weather & Haze Explorer",
         badge: "1-Day CHAT Sprint · Ekraf",
         summary:
-          "Client-side weather and air-quality dashboard built during a one-day CHAT sprint and inspired by forest and land fires (karhutla) in Kalimantan. Combines forecasts, US AQI, haze indicators, and pollutant breakdowns from public Open-Meteo APIs.",
+          "Forest fires in Kalimantan inspired ATMOS. It puts local weather and air quality side by side so you can compare cities and check when the air may clear.",
         callout:
-          "Functional prototype built during a one-day CHAT sprint (Ministry of Creative Economy / Ekraf), not an official government product or direct wildfire-detection tool.",
+          "An independent sprint prototype. ATMOS reports air quality and cannot locate fires.",
         meta: [
           { label: "Origin", value: "CHAT 1-Day Sprint (Ekraf)" },
           { label: "Architecture", value: "Client-side, no backend" },
@@ -326,8 +341,8 @@ export const featuredProjects: ProjectData[] = [
           {
             id: "overview",
             label: "Overview",
-            heading: "Weather and air quality in one scannable interface.",
-            body: "Inspired by recurring forest and land fires (karhutla) in Kalimantan, ATMOS helps users monitor upcoming weather, haze indicators, and air quality from public API data. It does not perform direct wildfire detection or guarantee outdoor safety. Built with zero backend, database, API key, or production dependencies.",
+            heading: "What if the air quality feed goes down?",
+            body: "Weather and air quality load independently. If one request fails, the other panel still works. A dash marks missing readings so they can’t be mistaken for zero.",
           },
           {
             id: "haze",
@@ -357,11 +372,11 @@ export const featuredProjects: ProjectData[] = [
           {
             kicker: "Weather & Haze",
             heading: "Built around Indonesian karhutla and haze monitoring.",
-            body: "Combines current WMO conditions, 24-hour and 7-day forecasts, US AQI, pollutant breakdowns (PM2.5, PM10, CO, NO2, O3), quick-add chips for Palangkaraya, Pontianak, Pekanbaru, and Jambi, an air-quality leaderboard across saved locations, and a 3-hour lower-AQI forecast window.",
+            body: "Presets for Palangkaraya, Pontianak, Pekanbaru and Jambi make regional comparisons faster. Alongside the current US AQI, a three-hour forecast window shows when readings may be lower.",
           },
           {
             kicker: "Resilience",
-            heading: "Local-first with isolated API failures.",
+            heading: "Keeping the forecast available when one request fails.",
             body: "Forecast and air-quality requests run independently with 10-second timeouts, in-memory caching, and stale-request cancellation. Missing values show as a dash instead of zero, and up to 20 saved locations stay in localStorage.",
           },
           {
@@ -421,9 +436,9 @@ export const featuredProjects: ProjectData[] = [
         tagline: "Eksplorasi Cuaca & Kabut Asap",
         badge: "Sprint 1 Hari CHAT · Ekraf",
         summary:
-          "Dashboard cuaca dan kualitas udara sisi klien yang dibangun dalam sprint satu hari CHAT dan terinspirasi dari kebakaran hutan dan lahan (karhutla) di Kalimantan. Menggabungkan prakiraan cuaca, US AQI, indikator kabut asap, serta rincian polutan dari Open-Meteo API.",
+          "Berangkat dari masalah kabut asap akibat karhutla di Kalimantan, ATMOS menyandingkan cuaca dan kualitas udara agar kamu bisa membandingkan kondisi antarkota.",
         callout:
-          "Prototipe fungsional yang dibangun dalam sprint satu hari CHAT (Kementerian Ekonomi Kreatif / Ekraf), bukan produk resmi pemerintah atau alat deteksi titik api langsung.",
+          "Prototipe independen dari kegiatan CHAT. ATMOS menampilkan kualitas udara dan tidak mendeteksi titik api.",
         meta: [
           { label: "Asal", value: "Sprint 1 Hari CHAT (Ekraf)" },
           { label: "Arsitektur", value: "Sisi klien, tanpa backend" },
@@ -435,8 +450,8 @@ export const featuredProjects: ProjectData[] = [
           {
             id: "overview",
             label: "Gambaran",
-            heading: "Cuaca dan kualitas udara dalam satu layar.",
-            body: "Terinspirasi dari peristiwa kebakaran hutan dan lahan (karhutla) di Kalimantan, ATMOS membantu pengguna memantau prakiraan cuaca, indikator kabut asap, dan kualitas udara dari data API publik. Aplikasi ini tidak melakukan deteksi kebakaran langsung maupun menjamin keamanan aktivitas luar ruang. Dibangun tanpa backend, database, API key, atau dependensi produksi.",
+            heading: "Bagaimana kalau data kualitas udara terputus?",
+            body: "Cuaca dan kualitas udara dimuat secara terpisah. Kalau satu permintaan gagal, panel lainnya tetap berfungsi. Tanda pisah membedakan data yang kosong dari nilai nol.",
           },
           {
             id: "haze",
@@ -460,17 +475,17 @@ export const featuredProjects: ProjectData[] = [
         narrativeRows: [
           {
             kicker: "Konteks",
-            heading: "Dari brief menjadi aplikasi jalan dalam satu hari.",
+            heading: "Satu hari untuk membuat prototipe.",
             body: "Dibangun pada sprint satu hari di CHAT (Creative Hub for App Talent), program Kementerian Ekonomi Kreatif (Ekraf) RI, dan terinspirasi dari kebakaran hutan dan lahan (karhutla) di Kalimantan. Iterasi berbantuan AI mempercepat eksplorasi sembari menjaga hasil tetap berpijak pada data API nyata dan pengujian berulang.",
           },
           {
             kicker: "Cuaca & Asap",
             heading: "Disesuaikan untuk pemantauan karhutla dan kabut asap.",
-            body: "Menggabungkan kondisi WMO terkini, prakiraan 24 jam dan 7 hari, US AQI, rincian polutan (PM2.5, PM10, CO, NO2, O3), chip cepat Palangkaraya, Pontianak, Pekanbaru, dan Jambi, peringkat kualitas udara antar lokasi tersimpan, dan jendela prakiraan AQI terendah 3 jam.",
+            body: "Pilihan cepat untuk Palangkaraya, Pontianak, Pekanbaru, dan Jambi memudahkan perbandingan antarkota. Di samping US AQI saat ini, prakiraan tiga jam menunjukkan kapan angkanya diperkirakan lebih rendah.",
           },
           {
             kicker: "Ketahanan",
-            heading: "Lokal-utama dengan isolasi kegagalan API.",
+            heading: "Saat salah satu sumber data terputus.",
             body: "Permintaan prakiraan dan kualitas udara berjalan terpisah dengan timeout 10 detik, cache memori, dan pembatalan permintaan lama. Nilai yang kosong ditampilkan sebagai tanda strip agar tidak dikira nol, dan hingga 20 lokasi tersimpan di localStorage.",
           },
           {

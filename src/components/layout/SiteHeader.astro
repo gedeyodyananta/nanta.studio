@@ -19,6 +19,15 @@ const navItems = [
   { href: `${homeHref}#toolkit`, label: t.nav.toolkit, active: false },
   { href: `${homeHref}#contact`, label: t.nav.contact, active: false },
 ];
+const drawerItems = [
+  ...navItems.slice(0, -1),
+  {
+    href: `${homeHref}#beyond`,
+    label: t.locale === "id" ? "Di luar coding" : "Beyond code",
+    active: false,
+  },
+  navItems[navItems.length - 1],
+];
 const drawerSocials = contactLinks.filter(
   (l) => l.href && (l.id === "github" || l.id === "instagram" || l.id === "linkedin")
 );
@@ -166,6 +175,32 @@ const targetId = getAlternatePath(currentPath, "id");
         n<span class="brand-dot">.</span>
       </span>
     </a>
+    <div class="drawer-lang" role="group" aria-label={t.nav.languageLabel}>
+      <a
+        href={targetEn}
+        data-lang-link="en"
+        class:list={["drawer-lang-btn", { "is-active": t.locale === "en" }]}
+        aria-current={t.locale === "en" ? "page" : undefined}
+        lang="en"
+        hreflang="en"
+      >
+        EN
+      </a>
+      <span class="drawer-lang-sep" aria-hidden="true">
+        /
+      </span>
+      <a
+        href={targetId}
+        data-lang-link="id"
+        class:list={["drawer-lang-btn", { "is-active": t.locale === "id" }]}
+        aria-current={t.locale === "id" ? "page" : undefined}
+        lang="id"
+        hreflang="id"
+      >
+        ID
+      </a>
+    </div>
+
     <button type="button" class="drawer-close-btn" data-menu-close aria-label={t.nav.menuClose}>
       <X size={22} stroke-width={1.7} aria-hidden="true" />
     </button>
@@ -182,7 +217,7 @@ const targetId = getAlternatePath(currentPath, "id");
       <span>{t.nav.home}</span>
       <ArrowUpRight class="drawer-arrow" size={20} stroke-width={1.6} aria-hidden="true" />
     </a>
-    {navItems.map((item) => (
+    {drawerItems.map((item) => (
       <a
         href={item.href}
         class:list={["drawer-link font-display", { "is-active": item.active }]}
@@ -198,32 +233,6 @@ const targetId = getAlternatePath(currentPath, "id");
 
   <div class="container-shell drawer-footer" data-drawer-chrome>
     <div class="drawer-meta-row">
-      <div class="drawer-lang" role="group" aria-label={t.nav.languageLabel}>
-        <a
-          href={targetEn}
-          data-lang-link="en"
-          class:list={["drawer-lang-btn", { "is-active": t.locale === "en" }]}
-          aria-current={t.locale === "en" ? "page" : undefined}
-          lang="en"
-          hreflang="en"
-        >
-          EN
-        </a>
-        <span class="drawer-lang-sep" aria-hidden="true">
-          /
-        </span>
-        <a
-          href={targetId}
-          data-lang-link="id"
-          class:list={["drawer-lang-btn", { "is-active": t.locale === "id" }]}
-          aria-current={t.locale === "id" ? "page" : undefined}
-          lang="id"
-          hreflang="id"
-        >
-          ID
-        </a>
-      </div>
-
       <span class="drawer-location">Bali, Indonesia</span>
     </div>
 
@@ -530,9 +539,9 @@ const targetId = getAlternatePath(currentPath, "id");
     justify-content: space-between;
     gap: 1rem;
     min-height: 52px;
-    padding-block: clamp(0.65rem, 2vh, 1.05rem);
+    padding-block: clamp(0.48rem, 1.35svh, 0.9rem);
     border-bottom: 1px solid var(--border);
-    font-size: clamp(2.15rem, 10.5vw, 3.4rem);
+    font-size: clamp(1.85rem, min(10vw, 5svh), 3.4rem);
     font-weight: 700;
     line-height: 1.04;
     letter-spacing: -0.04em;
@@ -685,6 +694,40 @@ const targetId = getAlternatePath(currentPath, "id");
   }
 
   @media (max-width: 767px) {
+    .lang-switch {
+      display: none;
+    }
+    .header-actions {
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+    }
+    .header-actions .icon-btn {
+      background: transparent;
+      border: none;
+      width: 46px;
+    }
+    .header-actions .icon-btn:active {
+      transform: scale(0.94);
+      background-color: var(--bg);
+    }
+    .theme-toggle {
+      position: relative;
+    }
+    .theme-toggle::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      height: 18px;
+      border-right: 1px solid var(--border-strong);
+      opacity: 0.55;
+    }
+    .drawer-lang {
+      margin-left: auto;
+      margin-right: 1rem;
+    }
+
     .brand-toast {
       max-width: calc(100vw - 2.25rem);
       white-space: normal;
@@ -698,14 +741,6 @@ const targetId = getAlternatePath(currentPath, "id");
   @media (max-width: 359px) {
     .brand-lockup {
       gap: 0.28rem;
-    }
-
-    .header-actions {
-      gap: 0.25rem;
-    }
-
-    .lang-btn {
-      padding-inline: 0.5rem;
     }
   }
 

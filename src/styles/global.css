@@ -27,7 +27,9 @@ html {
   }
 
   ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-group(project-media-bali-scenic),
+  ::view-transition-group(project-media-atmos) {
     animation: none !important;
   }
 }
@@ -45,7 +47,7 @@ html {
   ::view-transition-group(project-media-bali-scenic),
   ::view-transition-group(project-media-atmos) {
     animation-duration: 520ms;
-    animation-timing-function: var(--ease-out-expo);
+    animation-timing-function: var(--paper-ease);
   }
 }
 
@@ -148,6 +150,13 @@ button:disabled,
 
 .hairline-t {
   border-top: 1px solid var(--border);
+}
+
+/* Composite each rotated crop as a single antialiased edge. */
+.mat-outdoors,
+.nature-slot {
+  mask-image: linear-gradient(white, white);
+  backface-visibility: hidden;
 }
 
 /* Tactile button primitives */
@@ -275,6 +284,11 @@ button:disabled,
       .editorial-link,
       .resume-link,
       .journey-cert-btn,
+      .setup-row-btn,
+      .setup-shortcut,
+      .footer-link,
+      .social-link,
+      .more-github-link,
       .tidy-btn,
       .editorial-email-btn,
       .mobile-menu-btn,
@@ -284,12 +298,10 @@ button:disabled,
       .drawer-lang-btn,
       .play-embed-btn,
       .embed-close-btn,
-      .marquee-toggle,
       .preview-tab,
       .chapter-tab,
       .toolkit-tab,
       .lb-close,
-      .lb-nav,
       .drawer-link
     ) {
     touch-action: manipulation;
@@ -311,6 +323,11 @@ button:disabled,
       .editorial-link,
       .resume-link,
       .journey-cert-btn,
+      .setup-row-btn,
+      .setup-shortcut,
+      .footer-link,
+      .social-link,
+      .more-github-link,
       .tidy-btn,
       .editorial-email-btn,
       .mobile-menu-btn,
@@ -320,12 +337,10 @@ button:disabled,
       .drawer-lang-btn,
       .play-embed-btn,
       .embed-close-btn,
-      .marquee-toggle,
       .preview-tab,
       .chapter-tab,
       .toolkit-tab,
       .lb-close,
-      .lb-nav,
       .drawer-link
     ) {
     scale: 1;
@@ -345,6 +360,11 @@ button:disabled,
       .editorial-link,
       .resume-link,
       .journey-cert-btn,
+      .setup-row-btn,
+      .setup-shortcut,
+      .footer-link,
+      .social-link,
+      .more-github-link,
       .tidy-btn,
       .editorial-email-btn,
       .mobile-menu-btn,
@@ -354,12 +374,10 @@ button:disabled,
       .drawer-lang-btn,
       .play-embed-btn,
       .embed-close-btn,
-      .marquee-toggle,
       .preview-tab,
       .chapter-tab,
       .toolkit-tab,
       .lb-close,
-      .lb-nav,
       .drawer-link
     ):active {
     scale: 0.96;
@@ -372,9 +390,54 @@ button:disabled,
   }
 }
 
+[data-desk-stage],
+.lb-figure {
+  touch-action: pan-y pinch-zoom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .note-item[open] .note-answer {
+    animation: unfold-note 260ms var(--paper-ease);
+  }
+
+  @keyframes unfold-note {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .footer-link svg {
+    transition: translate var(--interface-feedback);
+  }
+  .footer-link:is(:active, :focus-visible, :hover) svg {
+    translate: 0 -3px;
+  }
+}
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .scrap-card,
+  .studio-polaroid,
+  .gallery-mat,
+  .tool-sticker {
+    transition-property: scale, rotate, transform, box-shadow, border-color;
+    transition-duration: 260ms;
+    transition-timing-function: var(--paper-ease);
+  }
+  .scrap-card:active,
+  .studio-polaroid:active,
+  .gallery-mat:active,
+  .tool-sticker:active {
+    scale: 0.98;
+    rotate: 0deg;
+  }
+}
+
 /* Ensure GSAP reveals stay visible when JS is unavailable or reduced motion is active */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:where(:not(.marquee-track)),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

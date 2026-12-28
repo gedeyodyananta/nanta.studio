@@ -5,9 +5,9 @@ export const id: Dictionary = {
   htmlLang: "id",
   ogLocale: "id_ID",
   meta: {
-    homeTitle: "Gede Yodyananta | Portofolio Personal",
+    homeTitle: "Gede Yodyananta | Tech Enthusiast & Builder",
     homeDescription:
-      "Mahasiswa rekayasa perangkat lunak dari Bali yang mengeksplorasi teknologi, desain visual, dan kehidupan di luar coding.",
+      "Tech Enthusiast & Builder dari Bali yang berkuliah di bidang rekayasa perangkat lunak, membangun proyek web, dan mengeksplorasi hal di luar coding.",
     projectTitle: "Studi Kasus Bali Scenic | Gede Yodyananta",
     projectDescription:
       "Proyek Project-Based Learning (PBL) kolaboratif di Politeknik Negeri Bali untuk pemesanan destinasi wisata alam Bali secara online.",
@@ -32,7 +32,7 @@ export const id: Dictionary = {
   hero: {
     nameWord: "Nanta",
     intro:
-      "Mahasiswa rekayasa perangkat lunak di Politeknik Negeri Bali yang mengeksplorasi produk web, desain visual, dan kehidupan di luar layar.",
+      "Tech Enthusiast & Builder dari Bali yang mengeksplorasi produk web, desain visual, dan kehidupan di luar layar.",
     primaryCta: "Lihat proyek saya",
     dragHint: "geser foto & catatan",
     draggableRoleDesc: "elemen geser",
@@ -45,8 +45,8 @@ export const id: Dictionary = {
     outdoorsLabel: "Alam · slot foto",
     outdoorsAria: "Placeholder foto alam, dapat digeser",
     workPrintTitle: "Bali Scenic",
-    workPrintCaption: "Pratinjau proyek PBL",
-    workPrintAria: "Placeholder pratinjau proyek Bali Scenic, dapat digeser",
+    workPrintCaption: "Platform wisata alam",
+    workPrintAria: "Pratinjau proyek Bali Scenic, dapat digeser",
     atmosPrintTitle: "ATMOS",
     atmosPrintCaption: "Cuaca & kabut asap",
     atmosPrintAria: "Pratinjau proyek cuaca dan kabut asap ATMOS, dapat digeser",
@@ -57,7 +57,7 @@ export const id: Dictionary = {
     marqueeItems: [
       "Gede Yodyananta",
       "Bali, Indonesia",
-      "Mahasiswa Rekayasa Perangkat Lunak",
+      "Tech Enthusiast & Builder",
       "Politeknik Negeri Bali",
       "Kode & Desain Visual",
       "Fitness, Musik, Alam",
@@ -198,9 +198,9 @@ export const id: Dictionary = {
     index: "02 / TENTANG",
     heading: "Sedikit tentangku.",
     body1:
-      "Aku Gede Yodyananta, mahasiswa Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Bali. Mengerjakan proyek tim seperti Bali Scenic bikin aku lebih peduli soal kenyamanan pengguna, bukan cuma apakah fiturnya jalan.",
+      "Aku kuliah Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Bali dan bergabung dengan Divisi Web Development UKM Computer Club. Saat mengerjakan Bali Scenic bersama tim, aku mulai memikirkan pengalaman orang yang memesan tiket. Bagaimana mereka tahu pembayarannya berhasil?",
     body2:
-      "Sekarang aku senang mengerjakan antarmuka web, alur backend, dan aplikasi kecil yang berguna, sambil belajar Python dan machine learning dengan tujuan menjadi AI Engineer.",
+      "Dalam program CHAT, aku membuat ATMOS dalam sehari untuk melihat cuaca dan kualitas udara. Di sela proyek web, aku juga sedang belajar Python dan mendalami dasar-dasar machine learning dan AI.",
     portraitSlotLabel: "Potret",
     portraitSlotCaption: "Foto segera hadir",
     journeyHeading: "Perjalanan & pengalaman",
@@ -230,14 +230,13 @@ export const id: Dictionary = {
     ],
   },
   toolkit: {
-    heading: "Toolkit.",
-    intro:
-      "Teknologi dan alat yang kugunakan untuk berkarya, serta hal baru yang sedang kupelajari.",
+    heading: "Alat yang kupakai.",
+    intro: "Pilih alat untuk mengenal fungsinya.",
     filterLabel: "Saring toolkit berdasarkan kategori",
     tabs: {
       all: "Semua",
-      build: "Build",
-      tools: "Tools",
+      build: "Kode",
+      tools: "Alat",
       ai: "AI",
       exploring: "Eksplorasi",
     },
@@ -282,8 +281,8 @@ export const id: Dictionary = {
       "Pratinjau prototipe: bingkai di bawah adalah placeholder pengembangan sampai aset pribadi yang disetujui tersedia.",
     music: {
       title: "Musik",
-      caption: "Playlist dan catatan dengar",
-      listeningLabel: "Sedang diputar",
+      caption: "Pilihan dari Spotify",
+      listeningLabel: "Pilihan musikku",
       listenCta: "Dengarkan di",
       playLabel: "Putar",
       pauseLabel: "Jeda",
@@ -311,8 +310,8 @@ export const id: Dictionary = {
       label: "PERANGKAT HARIAN",
       heading: "Perangkatku.",
       sceneAria: "Ilustrasi meja interaktif dengan lima perangkat yang dapat dipilih.",
-      selectHint: "Arahkan kursor atau klik perangkat di meja.",
-      selectHintTouch: "Ketuk perangkat di meja.",
+      selectHint: "Pilih perangkat untuk menjelajahi bagian terkait.",
+      selectHintTouch: "Ketuk perangkat atau usap meja ke samping.",
       selectedLabel: "Perangkat dipilih",
       clearSelection: "Reset",
       affiliateDisclosure:
@@ -343,6 +342,7 @@ export const id: Dictionary = {
     close: "Tutup penampil",
     prev: "Gambar sebelumnya",
     next: "Gambar berikutnya",
+    swipeHint: "Geser untuk melihat lainnya",
     placeholderTag: "SEGERA HADIR",
     placeholderNote: "Gambar untuk bagian ini akan segera ditampilkan.",
     openItem: "Buka pratinjau",

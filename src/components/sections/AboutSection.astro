@@ -153,6 +153,8 @@ const resumeUrl = resumePdfs[t.locale];
 <style>
   .about-section {
     position: relative;
+    z-index: 4;
+    background-color: var(--bg);
   }
 
   .about-grid {
@@ -269,7 +271,7 @@ const resumeUrl = resumePdfs[t.locale];
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.25rem 1.25rem;
-    padding-block: 0.85rem;
+    padding-block: clamp(0.65rem, 1.4vw, 0.85rem);
     border-bottom: 1px solid var(--border);
   }
 
@@ -486,7 +488,7 @@ const resumeUrl = resumePdfs[t.locale];
     border-radius: 6px;
     box-shadow: var(--shadow-frame);
     transform: rotate(2.1deg);
-    transition: transform 380ms var(--ease-spring);
+    transition: transform var(--paper-settle);
   }
 
   .studio-polaroid:hover,

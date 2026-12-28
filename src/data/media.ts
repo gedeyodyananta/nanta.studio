@@ -4,6 +4,15 @@ import fitnessImg from "../assets/personal/fitness.webp";
 import natureImg from "../assets/personal/nature.webp";
 import raindanceCoverImg from "../assets/personal/raindance-cover.webp";
 
+import baliScenicHome from "../assets/projects/bali-scenic/01-home-hero.webp";
+import baliScenicSekumpul from "../assets/projects/bali-scenic/02-sekumpul-destination.webp";
+import baliScenicBooking from "../assets/projects/bali-scenic/03-booking-awaiting-payment.webp";
+import baliScenicTicket from "../assets/projects/bali-scenic/04-confirmed-e-ticket.webp";
+import baliScenicAdmin from "../assets/projects/bali-scenic/05-admin-analytics.webp";
+import baliScenicMobileHome from "../assets/projects/bali-scenic/06-mobile-home.webp";
+import baliScenicMobileSekumpul from "../assets/projects/bali-scenic/07-mobile-sekumpul.webp";
+import baliScenicMobileTicket from "../assets/projects/bali-scenic/08-mobile-eticket.webp";
+
 import atmosHero from "../assets/projects/atmos/01-weather-hero.png";
 import atmosWeather from "../assets/projects/atmos/02-haze-aqi.png";
 import atmosForecast from "../assets/projects/atmos/03-wind-sun.png";
@@ -15,6 +24,8 @@ import atmosMobileForecast from "../assets/projects/atmos/07-mobile-forecast.png
 import { spotifyProfileUrl } from "./site";
 
 export interface CuratedPhoto {
+  /** Vertical focal point shared by the project print and its enlarged view. */
+  focusY?: number;
   src: string;
   width: number;
   height: number;
@@ -94,14 +105,71 @@ export const currentlyListening: ListeningPick | null = {
 };
 
 /**
- * Bali Scenic screenshot slots restored as temporary placeholders until owner supplies updated captures.
+ * Curated Bali Scenic screenshots from the dedicated Nanta Studio Portfolio export.
+ * Demo customer/admin records only; payments run in Midtrans Sandbox test mode.
  */
 export const baliScenicPreviews: {
   desktop: CuratedPhoto | null;
   mobile: CuratedPhoto[];
 } = {
-  desktop: null,
-  mobile: [],
+  desktop: {
+    src: baliScenicHome.src,
+    focusY: 0,
+    width: baliScenicHome.width,
+    height: baliScenicHome.height,
+    asset: baliScenicHome,
+    alt: {
+      en: "Bali Scenic desktop homepage featuring Kelingking Beach hero photography and Explore Destinations call to action.",
+      id: "Beranda desktop Bali Scenic menampilkan foto Kelingking Beach dan tombol jelajahi destinasi.",
+    },
+  },
+  mobile: [
+    {
+      src: baliScenicMobileHome.src,
+      focusY: 100,
+      width: baliScenicMobileHome.width,
+      height: baliScenicMobileHome.height,
+      asset: baliScenicMobileHome,
+      alt: {
+        en: "Bali Scenic mobile homepage with Kelingking Beach hero and Explore Destinations button.",
+        id: "Beranda mobile Bali Scenic dengan foto Kelingking Beach dan tombol jelajahi destinasi.",
+      },
+      caption: {
+        en: "Mobile homepage & hero",
+        id: "Beranda & hero mobile",
+      },
+    },
+    {
+      src: baliScenicMobileSekumpul.src,
+      focusY: 99,
+      width: baliScenicMobileSekumpul.width,
+      height: baliScenicMobileSekumpul.height,
+      asset: baliScenicMobileSekumpul,
+      alt: {
+        en: "Bali Scenic mobile destination page for Air Terjun Sekumpul showing ticket price and availability.",
+        id: "Halaman destinasi mobile Air Terjun Sekumpul menampilkan harga tiket dan ketersediaan.",
+      },
+      caption: {
+        en: "Destination detail & pricing",
+        id: "Detail destinasi & harga",
+      },
+    },
+    {
+      src: baliScenicMobileTicket.src,
+      focusY: 0,
+      width: baliScenicMobileTicket.width,
+      height: baliScenicMobileTicket.height,
+      asset: baliScenicMobileTicket,
+      alt: {
+        en: "Bali Scenic mobile confirmed entry ticket showing booking code BS-6333C741 and verified payment status.",
+        id: "E-ticket mobile Bali Scenic dengan kode pemesanan BS-6333C741 dan status pembayaran terverifikasi.",
+      },
+      caption: {
+        en: "Confirmed mobile e-ticket",
+        id: "E-ticket mobile terkonfirmasi",
+      },
+    },
+  ],
 };
 
 export const atmosPreviews: {
@@ -165,9 +233,77 @@ export const atmosPreviews: {
 };
 
 /**
- * Case study 5-slot galleries. Bali Scenic stays temporarily empty; ATMOS remains live.
+ * Case study galleries: Bali Scenic uses 6 curated slots (slot 4 renders the 3-screen mobile triptych);
+ * ATMOS uses 5 slots.
  */
-export const baliScenicGalleryPhotos: Array<CuratedPhoto | null> = [null, null, null, null, null];
+export const baliScenicGalleryPhotos: Array<CuratedPhoto | null> = [
+  {
+    src: baliScenicHome.src,
+    focusY: 0,
+    width: baliScenicHome.width,
+    height: baliScenicHome.height,
+    asset: baliScenicHome,
+    alt: {
+      en: "Bali Scenic homepage featuring Kelingking Beach hero photography and bilingual navigation.",
+      id: "Beranda Bali Scenic menampilkan foto utama Kelingking Beach dan navigasi dwibahasa.",
+    },
+  },
+  {
+    src: baliScenicSekumpul.src,
+    focusY: 100,
+    width: baliScenicSekumpul.width,
+    height: baliScenicSekumpul.height,
+    asset: baliScenicSekumpul,
+    alt: {
+      en: "Air Terjun Sekumpul destination page with ticket pricing, availability status, and booking trigger.",
+      id: "Halaman detail Air Terjun Sekumpul dengan harga tiket, status ketersediaan, dan tombol pemesanan.",
+    },
+  },
+  {
+    src: baliScenicBooking.src,
+    focusY: 78,
+    width: baliScenicBooking.width,
+    height: baliScenicBooking.height,
+    asset: baliScenicBooking,
+    alt: {
+      en: "Booking status screen awaiting payment confirmation via Midtrans Snap in Sandbox mode.",
+      id: "Halaman status pemesanan menunggu konfirmasi pembayaran melalui Midtrans Snap mode Sandbox.",
+    },
+  },
+  {
+    src: baliScenicTicket.src,
+    focusY: 70,
+    width: baliScenicTicket.width,
+    height: baliScenicTicket.height,
+    asset: baliScenicTicket,
+    alt: {
+      en: "Confirmed Bali Scenic entry ticket with booking code BS-6333C741 and verified Sandbox payment.",
+      id: "E-ticket Bali Scenic terkonfirmasi dengan kode pemesanan BS-6333C741 dan pembayaran Sandbox terverifikasi.",
+    },
+  },
+  {
+    src: baliScenicMobileHome.src,
+    focusY: 100,
+    width: baliScenicMobileHome.width,
+    height: baliScenicMobileHome.height,
+    asset: baliScenicMobileHome,
+    alt: {
+      en: "Bali Scenic mobile homepage layout.",
+      id: "Tampilan beranda mobile Bali Scenic.",
+    },
+  },
+  {
+    src: baliScenicAdmin.src,
+    focusY: 0,
+    width: baliScenicAdmin.width,
+    height: baliScenicAdmin.height,
+    asset: baliScenicAdmin,
+    alt: {
+      en: "Bali Scenic admin analytics dashboard showing bookings summary, revenue chart, and recent orders.",
+      id: "Dashboard analitik admin Bali Scenic menampilkan ringkasan pemesanan, grafik pendapatan, dan pesanan terbaru.",
+    },
+  },
+];
 
 export const atmosGalleryPhotos: Array<CuratedPhoto | null> = [
   {

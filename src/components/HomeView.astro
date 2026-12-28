@@ -15,8 +15,10 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<HeroSection t={t} />
-<SelectedWorkSection t={t} />
+<div class="hero-work-deck">
+  <HeroSection t={t} />
+  <SelectedWorkSection t={t} />
+</div>
 <AboutSection t={t} />
 <ToolkitSection t={t} />
 <GithubActivitySection t={t} />

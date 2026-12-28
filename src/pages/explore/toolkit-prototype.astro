@@ -1,0 +1,177 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/manrope";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../../styles/global.css";
+import { ArrowLeft, Moon, Sun } from "@lucide/astro";
+
+import Workbench from "../../components/ui/Workbench.astro";
+import { en } from "../../i18n/en";
+const themeInitScript = `(()=>{try{const s=localStorage.getItem("nanta-theme");const d=window.matchMedia("(prefers-color-scheme: dark)").matches;const th=s==="light"||s==="dark"?s:(d?"dark":"light");document.documentElement.dataset.theme=th;}catch{document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}})();`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Toolkit Prototype | Interactive Workbench × Editorial Index</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline set:html={themeInitScript} />
+  </head>
+  <body class="proto-body">
+    <header class="proto-top">
+      <div class="container-shell proto-top-inner">
+        <a href="/#toolkit" class="proto-back type-meta">
+          <ArrowLeft size={14} stroke-width={2} aria-hidden="true" />
+          <span>Back to current Toolkit</span>
+        </a>
+        <div class="proto-top-right">
+          <span class="proto-badge type-meta">Isolated visual prototype</span>
+          <button
+            type="button"
+            class="proto-theme-btn"
+            data-proto-theme
+            aria-label="Toggle light or dark theme"
+          >
+            <span class="pt-sun" aria-hidden="true">
+              <Sun size={15} stroke-width={2} />
+            </span>
+            <span class="pt-moon" aria-hidden="true">
+              <Moon size={15} stroke-width={2} />
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container-shell proto-main">
+      <section class="proto-hero">
+        <p class="proto-kicker type-meta">PROTOTYPE · INTERACTIVE WORKBENCH × EDITORIAL INDEX</p>
+        <h1 class="proto-title font-display">Things I build with.</h1>
+        <p class="proto-lead type-lead">{en.toolkit.intro}</p>
+      </section>
+
+      <Workbench t={en} />
+    </main>
+    <script>
+      const themeBtn = document.querySelector<HTMLButtonElement>("[data-proto-theme]");
+      themeBtn?.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("nanta-theme", next);
+        } catch {
+          // ignore
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .proto-body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--bg);
+    color: var(--text-primary);
+  }
+
+  .proto-top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--border);
+    background-color: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .proto-top-inner {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .proto-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .proto-back:hover {
+    color: var(--accent);
+  }
+
+  .proto-top-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .proto-badge {
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .proto-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+  }
+
+  :global([data-theme="light"]) .pt-sun,
+  :global([data-theme="dark"]) .pt-moon {
+    display: none;
+  }
+
+  .proto-main {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .proto-hero {
+    max-width: 46rem;
+    margin-bottom: clamp(2.75rem, 6vw, 4.5rem);
+  }
+
+  .proto-kicker {
+    margin: 0 0 0.7rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+  }
+
+  .proto-title {
+    margin: 0 0 0.9rem;
+    font-size: clamp(2.6rem, 6.5vw, 4.9rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .proto-lead {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 639px) {
+    .proto-badge {
+      display: none;
+    }
+  }
+</style>

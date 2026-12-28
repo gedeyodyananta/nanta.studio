@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 const WIDTHS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
@@ -22,6 +23,20 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     expect(sitemap).toContain("/id/proyek/bali-scenic/");
     expect(sitemap).toContain("/work/atmos/");
     expect(sitemap).toContain("/id/proyek/atmos/");
+  });
+
+  test("permits the built inline scripts under the Pages policy", () => {
+    const headers = fs.readFileSync("public/_headers", "utf8");
+    const policy = headers.match(/script-src ([^;]+)/)?.[1];
+    expect(policy).not.toContain("unsafe-inline");
+    for (const route of ROUTES) {
+      const html = fs.readFileSync(path.join("dist", route, "index.html"), "utf8");
+      for (const [, body] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
+        if (!body.trim()) continue;
+        const hash = createHash("sha256").update(body).digest("base64");
+        expect(policy, route).toContain(`'sha256-${hash}'`);
+      }
+    }
   });
 
   test("renders EN & ID routes with zero console errors, proper lang & hreflang", async ({
@@ -108,11 +123,13 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     expect(reset === "none" || reset === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
   });
 
-  test("animates marquee, pauses reliably via button, and starts paused under reduced motion", async ({
+  test("animates marquee, pauses on draggable interaction without toggle button, and starts paused under reduced motion", async ({
     page,
     browser,
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-marquee-toggle]")).toHaveCount(0);
+
     const getTx = () =>
       page.evaluate(() => {
         const el = document.querySelector(".marquee-track");
@@ -123,9 +140,10 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     const tx2 = await getTx();
     expect(tx1).not.toBe(tx2);
 
-    await page.click("[data-marquee-toggle]");
+    const print = page.locator(".print-work");
+    const box = (await print.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator("[data-marquee]")).toHaveAttribute("data-paused", "true");
-    await expect(page.locator("[data-marquee-toggle]")).toHaveAttribute("aria-pressed", "true");
     await page.evaluate(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     );
@@ -134,11 +152,58 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     const p2 = await getTx();
     expect(p1).toBe(p2);
 
+    await page.mouse.move(10, 10);
+    await expect(page.locator("[data-marquee]")).toHaveAttribute("data-paused", "false");
+
     const rmCtx = await browser.newContext({ reducedMotion: "reduce" });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto("/", { waitUntil: "networkidle" });
     await expect(rmPage.locator("[data-marquee]")).toHaveAttribute("data-paused", "true");
     await rmCtx.close();
+  });
+
+  test("lets the mobile Hero scroll fully before Work overlaps it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/id/", { waitUntil: "networkidle" });
+    const hero = page.locator("[data-hero-stage]");
+    await expect(hero).toHaveCSS("position", "sticky");
+    const nature = hero.locator(".hero-photo-nature");
+    await expect(nature).toBeVisible();
+    await expect
+      .poll(() => nature.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+
+    const sheet = page.locator("[data-work-sheet]");
+    const start = await sheet.evaluate(
+      (el) => el.getBoundingClientRect().top + scrollY - innerHeight
+    );
+    expect(start).toBeGreaterThan(0);
+    for (const distance of [0, 340, 140]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start + distance);
+      const bottom = await hero.evaluate((el) => el.getBoundingClientRect().bottom);
+      const edge = await sheet.evaluate((el) => el.getBoundingClientRect().top);
+      expect(Math.abs(bottom - 844)).toBeLessThan(2);
+      expect(Math.abs(bottom - edge - distance)).toBeLessThan(2);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(hero).toHaveCSS("position", "relative");
+  });
+
+  test("moves the Hero work print across the desk without covering the identity", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const print = page.locator(".print-work");
+    await print.focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press("Shift+ArrowUp");
+    for (let i = 0; i < 18; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const name = (await page.locator(".name-lockup").boundingBox())!;
+    expect((await print.boundingBox())!.x).toBeLessThan(name.x + name.width / 2);
+    for (let i = 0; i < 12; i++) await page.keyboard.press("Shift+ArrowDown");
+    const stopped = (await print.boundingBox())!;
+    expect(stopped.y + stopped.height).toBeLessThan(name.y);
   });
 
   test("drags hero print, lifts z-index, and resets via Tidy desk", async ({ page }) => {
@@ -231,14 +296,36 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(desktopTab).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#bali-scenic-panel-desktop")).toBeVisible();
 
-    // Open accessible lightbox, cycle with ArrowRight, close with Escape, focus returns
+    // Open accessible lightbox: subtle desktop arrows exist (reveal on hover/focus), drag & keyboard work
     const trigger = page.locator("#bali-scenic-panel-desktop [data-lightbox-trigger]");
     await trigger.click();
     const dialog = page.locator("[data-photo-lightbox]");
     await expect(dialog).toBeVisible();
+    await expect(dialog.locator("[data-lb-prev]")).toBeAttached();
+    await expect(dialog.locator("[data-lb-next]")).toBeAttached();
+    await expect(dialog.locator("[data-lb-hint]")).toBeVisible();
     await expect(page.locator("[data-lb-counter]")).toContainText("1 / 4");
-    await page.keyboard.press("ArrowRight");
+
+    // Hover reveals arrows on desktop
+    const stageBox = (await dialog.locator(".lb-stage").boundingBox())!;
+    await page.mouse.move(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2);
+    await expect(dialog.locator("[data-lb-next]")).toHaveCSS("opacity", /0\.9|1/);
+
+    // Mouse drag left -> next slide
+    const figBox = (await dialog.locator("[data-lb-figure]").boundingBox())!;
+    const midY = figBox.y + figBox.height / 2;
+    await page.mouse.move(figBox.x + figBox.width * 0.65, midY);
+    await page.mouse.down();
+    await page.mouse.move(figBox.x + figBox.width * 0.25, midY, { steps: 6 });
+    await page.mouse.up();
     await expect(page.locator("[data-lb-counter]")).toContainText("2 / 4");
+
+    // Clicking next arrow also works on desktop
+    await dialog.locator("[data-lb-next]").click();
+    await expect(page.locator("[data-lb-counter]")).toContainText("3 / 4");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("[data-lb-counter]")).toContainText("4 / 4");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -252,17 +339,71 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     // About image trail is completely removed
     await expect(page.locator("#about[data-image-trail-root]")).toHaveCount(0);
     await expect(page.locator("#about .trail-layer")).toHaveCount(0);
-    // Bali Scenic uses temporary placeholders; ATMOS keeps live screenshots
-    await expect(page.locator("#bali-scenic-panel-desktop .dev-slot")).toBeVisible();
+    // Both Bali Scenic and ATMOS render real responsive screenshots
+    await expect(page.locator("#bali-scenic-panel-desktop img.real-preview-img")).toBeVisible();
     await page.locator("#atmos-preview-desktop").click();
     await expect(page.locator("#atmos-panel-desktop img.real-preview-img")).toBeVisible();
     // No autoplay audio elements anywhere
     await expect(page.locator("audio[autoplay]")).toHaveCount(0);
   });
 
+  test("matches project crops and places touch notes below the selected row", async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    try {
+      await page.goto("/id/", { waitUntil: "networkidle" });
+      const frames = [];
+      for (const project of ["bali-scenic", "atmos"]) {
+        const desktop = page.locator("#" + project + "-panel-desktop");
+        const dims = await desktop.evaluate((e) => [e.clientWidth, e.clientHeight]);
+        await page.locator("#" + project + "-preview-mobile").tap();
+        const panel = page.locator("#" + project + "-panel-mobile");
+        expect(await panel.evaluate((e) => [e.clientWidth, e.clientHeight])).toEqual(dims);
+        const shots = panel.locator("img");
+        await expect(shots).toHaveCount(3);
+        frames.push(
+          await shots.evaluateAll((images) => images.map((i) => [i.clientWidth, i.clientHeight]))
+        );
+        await panel.locator("button").nth(1).tap();
+        const photo = page.locator("[data-lb-img]");
+        await expect(photo).toHaveCSS("object-fit", "cover");
+        await expect(photo).toHaveCSS(
+          "object-position",
+          await shots.nth(1).evaluate((i) => getComputedStyle(i).objectPosition)
+        );
+        expect(await photo.evaluate((i) => i.clientWidth / i.clientHeight)).toBeCloseTo(
+          780 / 1800,
+          2
+        );
+        await page.locator("[data-lb-prev]").tap();
+        await expect(page.locator("[data-lb-counter]")).toContainText("2 / 4");
+        await page.locator("[data-lb-close]").tap();
+      }
+      expect(frames[0]).toEqual(frames[1]);
+      for (const id of ["astro", "mysql", "copilot"]) {
+        const tool = page.locator('[data-tool="' + id + '"]');
+        await tool.tap();
+        const note = page.locator('[data-note="' + id + '"]');
+        await expect(note).toBeInViewport({ ratio: 0.95 });
+        const box = await tool.boundingBox();
+        const gap = (await note.boundingBox())!.y - box!.y - box!.height;
+        expect(gap).toBeGreaterThanOrEqual(0);
+        expect(gap).toBeLessThan(40);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
   test("opens Case Study galleries inside lightbox and steps through slots", async ({ page }) => {
     for (const [route, expected] of [
-      ["/work/bali-scenic/", "1 / 5"],
+      ["/work/bali-scenic/", "1 / 8"],
       ["/work/atmos/", "1 / 7"],
     ] as const) {
       await page.goto(route, { waitUntil: "networkidle" });
@@ -386,7 +527,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("#bali-scenic-panel-stack")).toBeVisible();
   });
 
-  test("filters Toolkit stickers, keeps Docker/Hermes under Exploring, and renders LinkedIn/email", async ({
+  test("filters Toolkit workbench, keeps Docker/Hermes under Exploring, and renders LinkedIn/email", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
@@ -426,8 +567,15 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(journey.locator(".journey-period", { hasText: "—" })).toHaveCount(0);
     await expect(journey.locator(".journey-cert-btn")).toHaveCount(2);
     await expect(journey).not.toContainText("Working toward AI Engineering");
-    // AI Engineering aspiration moved naturally into About narrative
-    await expect(page.locator("#about .about-copy")).toContainText("AI Engineer");
+    const about = page.locator("#about .about-copy");
+    await expect(about).toContainText("UKM Computer Club");
+    await expect(about).toContainText("Bali Scenic");
+    await expect(about).toContainText("CHAT");
+    await expect(about).toContainText("ATMOS");
+    await expect(about).toContainText("exploring machine learning and AI");
+    await expect(about).not.toContainText("AI Engineer");
+    await expect(page.locator("#home")).toContainText("Nature tourism platform");
+    await expect(page.locator("#work")).toContainText("PBL");
 
     // Single Resume action (EN: "View Resume", no Download button or "Résumé")
     const resumeLink = page.locator('#about a[href="/cv/CV_Nanta_EN.pdf"]');
@@ -439,11 +587,26 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     // Toolkit hides Testing, PHPUnit, Vitest, Playwright, and Vite; shows Vercel & Cloudflare in Build & deployment
     const toolkitText = await page.locator("#toolkit").innerText();
     expect(toolkitText).not.toMatch(/\b(PHPUnit|Vitest|Playwright|Testing|Vite)\b/i);
-    const buildDeployGroup = page.locator("#toolkit .toolkit-group", {
-      hasText: "Build & deployment",
-    });
-    const buildDeployItems = await buildDeployGroup.locator(".sticker-name").allInnerTexts();
-    expect(buildDeployItems).toEqual(["Vercel", "Cloudflare"]);
+    const tools = page.locator("#toolkit [data-tool]");
+    await expect(tools).toHaveCount(18);
+    await expect(page.locator('[data-category="tools"] .specimen-name')).toHaveText([
+      "VS Code",
+      "Git",
+      "GitHub",
+      "Laragon",
+      "Figma",
+      "Vercel",
+      "Cloudflare",
+    ]);
+    await page.locator('[data-tool="gsap"]').hover();
+    await expect(page.locator('[data-note="gsap"]')).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.locator('[data-tool="mysql"]').press("Enter");
+    await expect(page.locator('[data-tool="mysql"]')).toBeFocused();
+    await expect(page.locator('[data-note="mysql"]')).toBeVisible();
+    await expect(page.locator('[data-note="mysql"]')).toContainText("relational database");
+    await expect(page.locator("#tool-note a, #tool-note .note-eyebrow")).toHaveCount(0);
+    await expect(page.locator("#tool-note")).not.toContainText(/Bali Scenic|ATMOS|Nanta Studio/);
 
     // Beyond Code vinyl displays Raindance by Dave & Tems with direct Spotify iFrame API trigger
     await expect(page.locator("#beyond")).toContainText("Raindance");
@@ -490,6 +653,9 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("#about .journey-list")).toContainText(
       "Sarjana Terapan Teknologi Rekayasa Perangkat Lunak"
     );
+    await expect(page.locator("#home")).toContainText("Platform wisata alam");
+    await expect(page.locator("#about .about-copy")).toContainText("program CHAT");
+    await expect(page.locator('[data-note="laravel"]')).toContainText("Framework PHP");
     const mainTextId = await page.locator("main").innerText();
     expect(mainTextId).not.toMatch(/[—–]/);
 
@@ -500,16 +666,49 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator('main a[href="/id/"]')).toBeVisible();
   });
 
+  test("links the public Bali Scenic project and resets device details", async ({ page }) => {
+    const repo = 'a[href="https://github.com/gedeyodyananta/baliscenic-pbl-3a2"]';
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const lang of ["en", "id"]) {
+      await page.goto(lang === "en" ? "/" : "/id/", { waitUntil: "networkidle" });
+      await expect(page.locator('[data-project="bali-scenic"] ' + repo)).toBeVisible();
+      const mouse = page.locator('[data-setup-trigger="mouse"]');
+      await mouse.click();
+      const detail = page.locator('[data-setup-detail="mouse"]');
+      await expect(detail).toBeVisible();
+      await expect(detail).toContainText("Rexus TP10");
+      await expect(page.locator("[data-setup-detail] a")).toHaveCount(0);
+      await detail.locator("[data-setup-reset]").click();
+      await expect(page.locator("[data-setup-idle]")).toBeVisible();
+      await expect(mouse).toHaveAttribute("aria-pressed", "false");
+      await page.goto(lang === "en" ? "/work/bali-scenic/" : "/id/proyek/bali-scenic/");
+      await expect(page.locator("main " + repo)).toBeVisible();
+      await expect(page.locator("main")).toContainText("PBL");
+    }
+  });
+
   test("opens and closes mobile drawer with Escape", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
     const openBtn = page.locator("[data-menu-open]");
     const drawer = page.locator("[data-mobile-drawer]");
+    await expect(page.locator("header .lang-switch")).toBeHidden();
+    const theme = await page.locator("html").getAttribute("data-theme");
+    await page.locator("[data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      theme === "dark" ? "light" : "dark"
+    );
+    await expect(drawer).toBeHidden();
     await openBtn.click();
     await expect(drawer).toBeVisible();
+    await expect(drawer.locator('.drawer-top [data-lang-link="id"]')).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(openBtn).toBeFocused();
+    await openBtn.click();
+    await drawer.locator('[data-lang-link="id"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
   });
 
   test("preserves active section hash across language switch", async ({ page }) => {

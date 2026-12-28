@@ -5,9 +5,9 @@ export const en: Dictionary = {
   htmlLang: "en",
   ogLocale: "en_US",
   meta: {
-    homeTitle: "Gede Yodyananta | Personal Portfolio",
+    homeTitle: "Gede Yodyananta | Tech Enthusiast & Builder",
     homeDescription:
-      "Software engineering student from Bali exploring technology, visual design, and life beyond code.",
+      "Tech Enthusiast & Builder from Bali studying software engineering, crafting web projects, and exploring life beyond code.",
     projectTitle: "Bali Scenic Case Study | Gede Yodyananta",
     projectDescription:
       "A collaborative Project-Based Learning (PBL) web application at Politeknik Negeri Bali for booking Bali tourist destinations.",
@@ -32,7 +32,7 @@ export const en: Dictionary = {
   hero: {
     nameWord: "Nanta",
     intro:
-      "Software engineering student at Politeknik Negeri Bali exploring web products, visual design, and life beyond the screen.",
+      "Tech Enthusiast & Builder based in Bali, exploring web products, visual design, and life beyond the screen.",
     primaryCta: "Explore my work",
     dragHint: "drag prints & notes",
     draggableRoleDesc: "draggable item",
@@ -45,8 +45,8 @@ export const en: Dictionary = {
     outdoorsLabel: "Outdoors · photo slot",
     outdoorsAria: "Outdoors photo placeholder, draggable",
     workPrintTitle: "Bali Scenic",
-    workPrintCaption: "PBL project preview",
-    workPrintAria: "Bali Scenic project preview placeholder, draggable",
+    workPrintCaption: "Nature tourism platform",
+    workPrintAria: "Bali Scenic project preview, draggable",
     atmosPrintTitle: "ATMOS",
     atmosPrintCaption: "Weather & haze explorer",
     atmosPrintAria: "ATMOS weather and haze project preview, draggable",
@@ -57,7 +57,7 @@ export const en: Dictionary = {
     marqueeItems: [
       "Gede Yodyananta",
       "Bali, Indonesia",
-      "Software Engineering Student",
+      "Tech Enthusiast & Builder",
       "Politeknik Negeri Bali",
       "Code & Visual Design",
       "Fitness, Music, Nature",
@@ -197,9 +197,9 @@ export const en: Dictionary = {
     index: "02 / ABOUT",
     heading: "A little about me.",
     body1:
-      "I'm Gede Yodyananta, a Software Engineering Technology student at Politeknik Negeri Bali. Working on team projects like Bali Scenic made me care about how a site feels to use, not just whether it runs.",
+      "I study Software Engineering Technology at Politeknik Negeri Bali and joined the Web Development Division of UKM Computer Club. Building Bali Scenic with my classmates made me think about the person booking a trip. How would they know their payment went through?",
     body2:
-      "Right now I enjoy working across frontend interfaces, backend flows, and small web tools, while learning Python and machine learning with the goal of becoming an AI Engineer.",
+      "At the CHAT programme, I built ATMOS in a day to explore weather and air quality. These days I’m learning Python and exploring machine learning and AI alongside my web projects.",
     portraitSlotLabel: "Portrait",
     portraitSlotCaption: "Photo coming soon",
     journeyHeading: "Journey & experience",
@@ -229,8 +229,8 @@ export const en: Dictionary = {
     ],
   },
   toolkit: {
-    heading: "My toolkit.",
-    intro: "The technologies and tools I build with, and what I'm currently exploring.",
+    heading: "Things I build with.",
+    intro: "Choose a tool to learn what it does.",
     filterLabel: "Filter toolkit by category",
     tabs: {
       all: "All",
@@ -278,8 +278,8 @@ export const en: Dictionary = {
     prototypeBanner: "",
     music: {
       title: "Music",
-      caption: "Playlists & listening notes",
-      listeningLabel: "Currently listening",
+      caption: "A pick from Spotify",
+      listeningLabel: "On my turntable",
       listenCta: "Listen on",
       playLabel: "Play",
       pauseLabel: "Pause",
@@ -307,8 +307,8 @@ export const en: Dictionary = {
       label: "DAILY ESSENTIALS",
       heading: "My setup.",
       sceneAria: "Interactive desk illustration with five selectable devices.",
-      selectHint: "Hover or click a device on the desk.",
-      selectHintTouch: "Tap a device on the desk.",
+      selectHint: "Pick a device to explore a related part of the site.",
+      selectHintTouch: "Tap a device or swipe across the desk.",
       selectedLabel: "Selected device",
       clearSelection: "Reset",
       affiliateDisclosure: "Some links are affiliate links and may earn a small commission.",
@@ -338,6 +338,7 @@ export const en: Dictionary = {
     close: "Close viewer",
     prev: "Previous image",
     next: "Next image",
+    swipeHint: "Drag or swipe to browse",
     placeholderTag: "COMING SOON",
     placeholderNote: "The image for this slot will appear here soon.",
     openItem: "Open preview",

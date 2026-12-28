@@ -1,5 +1,6 @@
 ---
 import { ArrowUpRight, Copy, Check, Mail } from "@lucide/astro";
+import SubakContour from "../ui/SubakContour.astro";
 import { contactLinks, publicEmail } from "../../data/site";
 import type { Dictionary } from "../../i18n/types";
 
@@ -13,6 +14,7 @@ const activeLinks = contactLinks.filter((link) => Boolean(link.href));
 ---
 
 <section class="section-band hairline-t contact-section" id="contact">
+  <SubakContour variant="contact" />
   <div class="container-shell contact-grid">
     <div class="contact-main">
       <h2 class="contact-heading font-display" data-reveal-headline>
@@ -84,7 +86,14 @@ const activeLinks = contactLinks.filter((link) => Boolean(link.href));
 </section>
 
 <style>
+  .contact-section {
+    position: relative;
+    overflow-x: clip;
+  }
+
   .contact-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: 1fr;
     gap: clamp(2.75rem, 6vw, 5.5rem);
@@ -136,7 +145,7 @@ const activeLinks = contactLinks.filter((link) => Boolean(link.href));
     font-weight: 600;
     overflow-wrap: anywhere;
     cursor: pointer;
-    transition: color 180ms var(--ease-out-expo);
+    transition: color var(--interface-feedback);
   }
 
   .editorial-email-btn:hover {
@@ -250,8 +259,8 @@ const activeLinks = contactLinks.filter((link) => Boolean(link.href));
     color: var(--text-primary);
     text-decoration: none;
     transition:
-      color 180ms var(--ease-out-expo),
-      transform 180ms var(--ease-out-expo);
+      color var(--interface-feedback),
+      transform var(--interface-feedback);
   }
 
   a.social-link:hover {

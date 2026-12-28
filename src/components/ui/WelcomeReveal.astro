@@ -5,8 +5,16 @@
 ---
 
 <div class="welcome-reveal" data-welcome-reveal aria-hidden="true">
-  <div class="wr-layer wr-layer-back" data-wr-layer></div>
-  <div class="wr-layer wr-layer-mid" data-wr-layer></div>
+  <div class="wr-layer wr-layer-back" data-wr-layer>
+    <svg class="wr-lip" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 H1440 V26 C1292 26 1218 62 1042 62 C864 62 794 18 614 18 C424 18 314 70 122 70 C60 70 24 64 0 58 Z" />
+    </svg>
+  </div>
+  <div class="wr-layer wr-layer-mid" data-wr-layer>
+    <svg class="wr-lip" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 H1440 V18 C1312 18 1248 54 1084 54 C904 54 816 14 646 14 C464 14 358 64 164 64 C86 64 38 58 0 50 Z" />
+    </svg>
+  </div>
   <div class="wr-layer wr-layer-front" data-wr-layer>
     <span class="wr-mark font-display" data-wr-mark>
       n<span class="wr-dot">.</span>
@@ -51,6 +59,26 @@
     background-color: var(--bg);
     display: grid;
     place-items: center;
+  }
+
+  .wr-lip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(28px, 4.8vw, 64px);
+    transform: translateY(calc(100% - 1px));
+    display: block;
+    pointer-events: none;
+  }
+
+  .wr-layer-back .wr-lip path {
+    fill: var(--surface);
+  }
+
+  .wr-layer-mid .wr-lip path {
+    fill: var(--accent);
   }
 
   .wr-mark {

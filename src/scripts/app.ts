@@ -11,6 +11,13 @@ const THEME_KEY = "nanta-theme";
 const WELCOME_SEEN_KEY = "nanta-welcome-seen";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
+// Paper carries the composition, Living follows input, Interface confirms actions.
+const motion = {
+  paper: { settle: 0.66, ease: "power3.out", turn: "power3.inOut", scrub: 0.28 },
+  living: { follow: 0.4, respond: 0.24, ease: "power3.out" },
+  interface: { duration: 0.24, ease: "power2.out", overwrite: "auto" },
+} as const;
+
 let clockTimer: number | null = null;
 let blinkTimer: number | null = null;
 let welcomeSafetyTimer: number | null = null;
@@ -230,8 +237,8 @@ function setupMonogramEyes(): void {
   let lastScrollY = window.scrollY;
 
   const pupilTrackers = pupils.map((el) => ({
-    xTo: gsap.quickTo(el, "x", { duration: 0.24, ease: "power3.out" }),
-    yTo: gsap.quickTo(el, "y", { duration: 0.24, ease: "power3.out" }),
+    xTo: gsap.quickTo(el, "x", { duration: motion.living.respond, ease: motion.living.ease }),
+    yTo: gsap.quickTo(el, "y", { duration: motion.living.respond, ease: motion.living.ease }),
   }));
 
   const setGaze = (x: number, y: number) => {
@@ -667,15 +674,37 @@ function setupLanguageHashPreservation(): void {
   const links = document.querySelectorAll<HTMLAnchorElement>("[data-lang-link]");
   if (!links.length) return;
 
-  const syncHashes = () => {
-    const hash = window.location.hash;
-    links.forEach((link) => {
-      const baseHref = link.getAttribute("href")?.split("#")[0] || "/";
-      link.setAttribute("href", hash ? `${baseHref}${hash}` : baseHref);
-    });
+  const setSection = (hash: string) => {
+    for (const link of links) link.setAttribute("href", link.pathname + hash);
   };
 
-  syncHashes();
+  const syncHashes = () => {
+    let hash = location.hash;
+    if (document.querySelector("[data-hero-stage]")) {
+      const sections = document.querySelectorAll<HTMLElement>(
+        "main section[id], [data-project], #music, #setup"
+      );
+      const probe = window.innerHeight * 0.42;
+      for (const section of sections) {
+        const box = section.getBoundingClientRect();
+        if (box.top <= probe && box.bottom > probe) {
+          hash = section.id === "home" ? "" : "#" + section.id;
+        }
+      }
+    }
+    setSection(hash);
+  };
+
+  // Resolve the visible section before the router handles a tap or keyboard activation.
+  for (const link of links) {
+    link.addEventListener("click", syncHashes, true);
+    link.addEventListener("focus", syncHashes);
+    activeCleanupFns.push(() => {
+      link.removeEventListener("click", syncHashes, true);
+      link.removeEventListener("focus", syncHashes);
+    });
+  }
+  setSection(location.hash);
   window.addEventListener("hashchange", syncHashes);
   activeCleanupFns.push(() => window.removeEventListener("hashchange", syncHashes));
 }
@@ -722,36 +751,82 @@ function setupBaliClock(): void {
   clockTimer = window.setInterval(update, 1000);
 }
 
+let setMarqueePauseReason: ((reason: string, paused: boolean) => void) | null = null;
+
 function setupMarquee(): void {
-  const roots = document.querySelectorAll<HTMLElement>("[data-marquee]");
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-marquee]"));
+  if (!roots.length) {
+    setMarqueePauseReason = null;
+    return;
+  }
+
+  const pauseReasons = new Set<string>();
+  const sync = () => {
+    const paused = String(pauseReasons.size > 0);
+    roots.forEach((root) => {
+      root.dataset.paused = paused;
+    });
+  };
+
+  setMarqueePauseReason = (reason: string, paused: boolean) => {
+    if (paused) pauseReasons.add(reason);
+    else pauseReasons.delete(reason);
+    sync();
+  };
+
+  const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
+  const syncReduced = () => setMarqueePauseReason?.("reduced", reduced.matches);
+  syncReduced();
+
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const dragItems = Array.from(document.querySelectorAll<HTMLElement>("[data-free-drag]"));
+
+  const onDragEnter = () => {
+    if (finePointer.matches) setMarqueePauseReason?.("drag-hover", true);
+  };
+  const onDragLeave = () => setMarqueePauseReason?.("drag-hover", false);
+  const onDragFocus = () => setMarqueePauseReason?.("drag-focus", true);
+  const onDragBlur = () => setMarqueePauseReason?.("drag-focus", false);
+  const onDragPress = () => setMarqueePauseReason?.("drag-press", true);
+  const onGlobalRelease = () => setMarqueePauseReason?.("drag-press", false);
+
+  dragItems.forEach((el) => {
+    el.addEventListener("pointerenter", onDragEnter);
+    el.addEventListener("pointerleave", onDragLeave);
+    el.addEventListener("focusin", onDragFocus);
+    el.addEventListener("focusout", onDragBlur);
+    el.addEventListener("pointerdown", onDragPress);
+  });
+
+  const onMarqueeEnter = () => {
+    if (finePointer.matches) setMarqueePauseReason?.("marquee-hover", true);
+  };
+  const onMarqueeLeave = () => setMarqueePauseReason?.("marquee-hover", false);
   roots.forEach((root) => {
-    const toggleBtn = root.querySelector<HTMLButtonElement>("[data-marquee-toggle]");
-    const labelEl = root.querySelector<HTMLElement>("[data-marquee-label]");
-    if (!toggleBtn) return;
+    root.addEventListener("pointerenter", onMarqueeEnter);
+    root.addEventListener("pointerleave", onMarqueeLeave);
+  });
 
-    const pauseLabel = root.dataset.labelPause || "Pause";
-    const playLabel = root.dataset.labelPlay || "Play";
-    const pauseAria = root.dataset.ariaPause || "Pause scrolling banner";
-    const playAria = root.dataset.ariaPlay || "Resume scrolling banner";
+  window.addEventListener("pointerup", onGlobalRelease);
+  window.addEventListener("pointercancel", onGlobalRelease);
+  reduced.addEventListener("change", syncReduced);
 
-    const setPaused = (paused: boolean) => {
-      root.dataset.paused = String(paused);
-      toggleBtn.setAttribute("aria-pressed", String(paused));
-      const nextAria = paused ? playAria : pauseAria;
-      toggleBtn.setAttribute("aria-label", nextAria);
-      toggleBtn.setAttribute("title", nextAria);
-      if (labelEl) labelEl.textContent = paused ? playLabel : pauseLabel;
-    };
-
-    setPaused(prefersReducedMotion());
-
-    const onClick = () => {
-      const isPaused = root.dataset.paused === "true";
-      setPaused(!isPaused);
-    };
-
-    toggleBtn.addEventListener("click", onClick);
-    activeCleanupFns.push(() => toggleBtn.removeEventListener("click", onClick));
+  activeCleanupFns.push(() => {
+    dragItems.forEach((el) => {
+      el.removeEventListener("pointerenter", onDragEnter);
+      el.removeEventListener("pointerleave", onDragLeave);
+      el.removeEventListener("focusin", onDragFocus);
+      el.removeEventListener("focusout", onDragBlur);
+      el.removeEventListener("pointerdown", onDragPress);
+    });
+    roots.forEach((root) => {
+      root.removeEventListener("pointerenter", onMarqueeEnter);
+      root.removeEventListener("pointerleave", onMarqueeLeave);
+    });
+    window.removeEventListener("pointerup", onGlobalRelease);
+    window.removeEventListener("pointercancel", onGlobalRelease);
+    reduced.removeEventListener("change", syncReduced);
+    setMarqueePauseReason = null;
   });
 }
 
@@ -769,6 +844,109 @@ function setupStackLift(): void {
       el.removeEventListener("pointerdown", lift);
       el.removeEventListener("focusin", lift);
     });
+  });
+}
+
+function onHorizontalSwipe(
+  surface: HTMLElement | null,
+  step: (direction: number) => void,
+  opts?: { enableMouseDrag?: boolean; canDrag?: () => boolean }
+) {
+  if (!surface) return;
+  let start: Touch | undefined;
+  const begin = (event: TouchEvent) => {
+    start = event.touches.length === 1 ? event.touches[0] : undefined;
+  };
+  const finish = (event: TouchEvent) => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = start.clientX - end.clientX;
+    const dy = start.clientY - end.clientY;
+    start = undefined;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(Math.sign(dx));
+  };
+  surface.addEventListener("touchstart", begin, { passive: true });
+  surface.addEventListener("touchend", finish, { passive: true });
+
+  let mouseStart: { x: number; y: number; id: number } | undefined;
+  const clearVisual = () => {
+    surface.classList.remove("is-dragging");
+    if (!prefersReducedMotion()) {
+      gsap.to(surface, { x: 0, duration: 0.2, ease: "power2.out", clearProps: "transform" });
+    } else {
+      surface.style.transform = "";
+    }
+  };
+  const onPointerDown = (event: PointerEvent) => {
+    if (!opts?.enableMouseDrag || event.pointerType === "touch" || event.button !== 0) return;
+    if (opts.canDrag && !opts.canDrag()) return;
+    mouseStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    surface.classList.add("is-dragging");
+    try {
+      surface.setPointerCapture(event.pointerId);
+    } catch {
+      // ignore if capture unavailable
+    }
+    event.preventDefault();
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    if (!mouseStart || event.pointerId !== mouseStart.id || prefersReducedMotion()) return;
+    const dx = gsap.utils.clamp(-72, 72, event.clientX - mouseStart.x);
+    surface.style.transform = `translate3d(${dx * 0.6}px, 0, 0)`;
+  };
+  const onPointerEnd = (event: PointerEvent) => {
+    if (!mouseStart || event.pointerId !== mouseStart.id) return;
+    const dx = mouseStart.x - event.clientX;
+    const dy = mouseStart.y - event.clientY;
+    const id = mouseStart.id;
+    mouseStart = undefined;
+    try {
+      if (surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
+    } catch {
+      // ignore
+    }
+    surface.classList.remove("is-dragging");
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.4 * Math.abs(dy)) {
+      surface.style.transform = "";
+      step(Math.sign(dx));
+    } else {
+      clearVisual();
+    }
+  };
+
+  if (opts?.enableMouseDrag) {
+    surface.addEventListener("pointerdown", onPointerDown);
+    surface.addEventListener("pointermove", onPointerMove);
+    surface.addEventListener("pointerup", onPointerEnd);
+    surface.addEventListener("pointercancel", onPointerEnd);
+  }
+
+  activeCleanupFns.push(() => {
+    surface.removeEventListener("touchstart", begin);
+    surface.removeEventListener("touchend", finish);
+    if (opts?.enableMouseDrag) {
+      surface.removeEventListener("pointerdown", onPointerDown);
+      surface.removeEventListener("pointermove", onPointerMove);
+      surface.removeEventListener("pointerup", onPointerEnd);
+      surface.removeEventListener("pointercancel", onPointerEnd);
+    }
+  });
+}
+
+function swipeTabs(
+  surface: HTMLElement | null,
+  tabs: HTMLButtonElement[],
+  activate: (tab: HTMLButtonElement) => void
+) {
+  onHorizontalSwipe(surface, (direction) => {
+    const current = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+    const next = tabs[current + direction];
+    if (!next) return;
+    activate(next);
+    const rail = next.parentElement;
+    if (rail && rail.scrollWidth > rail.clientWidth) {
+      rail.scrollLeft += next.getBoundingClientRect().left - rail.getBoundingClientRect().left - 12;
+    }
   });
 }
 
@@ -793,8 +971,8 @@ function setupChapterTabs(): void {
         if (match && !prefersReducedMotion()) {
           gsap.fromTo(
             panel,
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.34, ease: "power2.out", clearProps: "transform" }
+            { opacity: 0, y: 6 },
+            { opacity: 1, y: 0, ...motion.interface, clearProps: "transform,opacity" }
           );
         }
       });
@@ -802,6 +980,7 @@ function setupChapterTabs(): void {
       if (moveFocus) nextTab.focus();
     };
 
+    swipeTabs(root.querySelector(".chapter-panels"), tabs, activate);
     const listeners: Array<() => void> = [];
     tabs.forEach((tab, idx) => {
       const onClick = () => activate(tab);
@@ -852,14 +1031,15 @@ function setupPreviewSwitch(): void {
         if (match && !prefersReducedMotion()) {
           gsap.fromTo(
             panel,
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", clearProps: "transform" }
+            { opacity: 0, y: 6 },
+            { opacity: 1, y: 0, ...motion.interface, clearProps: "transform,opacity" }
           );
         }
       });
       if (moveFocus) nextBtn.focus();
     };
 
+    swipeTabs(root.querySelector(".showcase-mat"), tabs, activate);
     tabs.forEach((tab, idx) => {
       const onClick = () => activate(tab);
       const onKey = (ev: KeyboardEvent) => {
@@ -885,6 +1065,8 @@ function setupPhotoLightbox(): void {
   if (!dialog || !triggers.length) return;
 
   const imgEl = dialog.querySelector<HTMLImageElement>("[data-lb-img]");
+  const figureEl = dialog.querySelector<HTMLElement>("[data-lb-figure]");
+  const hintEl = dialog.querySelector<HTMLElement>("[data-lb-hint]");
   const phEl = dialog.querySelector<HTMLElement>("[data-lb-placeholder]");
   const phTitle = dialog.querySelector<HTMLElement>("[data-lb-ph-title]");
   const captionEl = dialog.querySelector<HTMLElement>("[data-lb-caption]");
@@ -912,10 +1094,15 @@ function setupPhotoLightbox(): void {
       if (isPlaceholder) {
         imgEl.hidden = true;
         phEl.hidden = false;
+        phEl.toggleAttribute("data-flow", Boolean(item.dataset.flowTitle));
+        const tag = phEl.querySelector("[data-lb-ph-tag]");
+        if (tag) tag.textContent = item.dataset.flowTitle || dialog.dataset.placeholderTag || "";
         if (phTitle) phTitle.textContent = title;
       } else {
         phEl.hidden = true;
         imgEl.hidden = false;
+        imgEl.dataset.projectCrop = item.dataset.projectCrop ?? "";
+        imgEl.style.setProperty("--focus-y", item.style.getPropertyValue("--focus-y"));
         imgEl.src = src;
         imgEl.alt = alt;
       }
@@ -926,9 +1113,11 @@ function setupPhotoLightbox(): void {
       counterEl.textContent = groupItems.length > 1 ? `${idx + 1} / ${groupItems.length}` : title;
     }
 
-    const showNav = groupItems.length > 1;
-    if (prevBtn) prevBtn.hidden = !showNav;
-    if (nextBtn) nextBtn.hidden = !showNav;
+    const canBrowse = groupItems.length > 1;
+    if (prevBtn) prevBtn.hidden = !canBrowse;
+    if (nextBtn) nextBtn.hidden = !canBrowse;
+    if (hintEl) hintEl.hidden = !canBrowse;
+    if (figureEl) figureEl.classList.toggle("is-draggable", canBrowse);
   };
 
   const openFor = (trigger: HTMLElement) => {
@@ -944,7 +1133,18 @@ function setupPhotoLightbox(): void {
   const stepSlide = (delta: number) => {
     if (groupItems.length <= 1) return;
     renderSlide((activeIndex + delta + groupItems.length) % groupItems.length);
+    if (figureEl && !prefersReducedMotion()) {
+      gsap.fromTo(
+        figureEl,
+        { x: delta * 26 },
+        { x: 0, ...motion.interface, clearProps: "transform" }
+      );
+    }
   };
+  onHorizontalSwipe(figureEl, stepSlide, {
+    enableMouseDrag: true,
+    canDrag: () => groupItems.length > 1,
+  });
 
   triggers.forEach((tr) => {
     const onClick = () => openFor(tr);
@@ -1193,20 +1393,25 @@ function setupSpotifyEmbed(): void {
       ensureIframe();
     };
 
-    // Pre-initialize lazily when the Music card nears the viewport so the first click plays immediately.
+    // Warm the embed when the record is in view, before its controls arrive.
     // Using the official Spotify embed iframe + postMessage protocol avoids Spotify's eval()-based loader script
     // and keeps the site's strict Content Security Policy intact (no 'unsafe-eval').
     let observer: IntersectionObserver | null = null;
+    let preloadTimer: number | undefined;
     if ((embedUrl || spotifyUri) && "IntersectionObserver" in window) {
+      const visibleFraction = 0.33;
       observer = new IntersectionObserver(
         (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
+          // A filter change can briefly move the card through the viewport.
+          window.clearTimeout(preloadTimer);
+          if ((entries.at(-1)?.intersectionRatio ?? 0) < visibleFraction) return;
+          preloadTimer = window.setTimeout(() => {
             observer?.disconnect();
             observer = null;
             ensureIframe();
-          }
+          }, motion.interface.duration * 1000);
         },
-        { rootMargin: "320px 0px" }
+        { threshold: visibleFraction }
       );
       observer.observe(card);
     }
@@ -1214,6 +1419,7 @@ function setupSpotifyEmbed(): void {
     toggleBtn.addEventListener("click", onToggle);
     activeCleanupFns.push(() => {
       disposed = true;
+      window.clearTimeout(preloadTimer);
       observer?.disconnect();
       observer = null;
       if (readyTimer !== null) {
@@ -1299,16 +1505,16 @@ function setupToolkitFilter(): void {
       if (match) visibleGroups.push(group);
     });
 
+    root.querySelector("studio-workbench")?.dispatchEvent(new Event("toolkit-filter"));
     if (visibleGroups.length && !prefersReducedMotion()) {
       gsap.fromTo(
         visibleGroups,
-        { opacity: 0, y: 10 },
+        { opacity: 0, y: 6 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.28,
+          ...motion.interface,
           stagger: 0.035,
-          ease: "power2.out",
           clearProps: "transform,opacity",
         }
       );
@@ -1417,11 +1623,13 @@ function setupWelcomeReveal(onComplete: () => void): boolean {
 
   document.documentElement.dataset.welcome = "active";
 
+  let heroChars: Element[] = [];
   let finished = false;
   const finish = () => {
     if (finished) return;
     finished = true;
     clearWelcomeOverlay();
+    if (heroChars.length) gsap.set(heroChars, { clearProps: "opacity,transform" });
     gsap.set("[data-hero-enter], .hero-name .name-dot", { clearProps: "transform,opacity" });
     onComplete();
   };
@@ -1435,7 +1643,6 @@ function setupWelcomeReveal(onComplete: () => void): boolean {
     // Prime hero entrance inside the same timeline so navbar & hero uncover naturally
     const splitTargets = document.querySelectorAll<HTMLElement>("[data-hero-split]");
     const heroDot = document.querySelector<HTMLElement>(".hero-name .name-dot");
-    let heroChars: Element[] = [];
     if (splitTargets.length) {
       const split = SplitText.create(splitTargets, {
         type: "chars,lines",
@@ -1468,9 +1675,9 @@ function setupWelcomeReveal(onComplete: () => void): boolean {
 
     // 2. Frontmost layer carries `n.` upward as one unified composition,
     //    followed closely by the accent and surface layers uncovering the page & navbar.
-    welcomeTl.to(frontLayer, { yPercent: -100, duration: 0.72, ease: "power3.inOut" }, 0.34);
-    welcomeTl.to(midLayer, { yPercent: -100, duration: 0.72, ease: "power3.inOut" }, 0.48);
-    welcomeTl.to(backLayer, { yPercent: -100, duration: 0.74, ease: "power3.inOut" }, 0.62);
+    welcomeTl.to(frontLayer, { yPercent: -100, duration: 0.72, ease: motion.paper.turn }, 0.34);
+    welcomeTl.to(midLayer, { yPercent: -114, duration: 0.74, ease: motion.paper.turn }, 0.48);
+    welcomeTl.to(backLayer, { yPercent: -114, duration: 0.76, ease: motion.paper.turn }, 0.62);
 
     // Disable pointer blocking as soon as the final sheet clears above the fold
     welcomeTl.set(overlay, { pointerEvents: "none" }, 0.85);
@@ -1519,14 +1726,214 @@ function setupWelcomeReveal(onComplete: () => void): boolean {
   }
 }
 
+function setupWorkSheet(hero: HTMLElement) {
+  const sheet = document.querySelector<HTMLElement>("[data-work-sheet]");
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const deck = hero.parentElement;
+  if (!sheet || !header || !deck) return;
+
+  // A tall Hero must scroll past the header before its bottom can stick.
+  // CSS tracks browser chrome changes via dvh without intercepting touch.
+  const sizeHero = () => {
+    hero.style.setProperty("--hero-height", `${hero.offsetHeight}px`);
+  };
+  const observer = new ResizeObserver(sizeHero);
+  observer.observe(hero);
+  sizeHero();
+
+  const media = gsap.matchMedia();
+  media.add(
+    "(prefers-reduced-motion: no-preference)",
+    () => {
+      hero.setAttribute("data-layered", "");
+      // The leading edge travels with the document. Only the depth behind it
+      // and the two reading beats inside the sheet follow the scrub.
+
+      const turn = gsap.timeline({
+        defaults: { ease: "sine.inOut" },
+        scrollTrigger: {
+          trigger: sheet,
+          start: "top bottom",
+          end: "top top",
+          scrub: true,
+        },
+      });
+      turn
+        .fromTo("[data-sheet-shadow]", { opacity: 0 }, { opacity: 1, duration: 0.26 }, 0)
+        .to("[data-hero-scrim]", { opacity: 1, duration: 0.84 }, 0)
+        .to(".hybrid-canvas", { scale: 0.973, y: -8, duration: 0.76 }, 0)
+        .to(".layer-portrait", { yPercent: 4, duration: 0.72 }, 0)
+        .to(".layer-outdoors", { yPercent: -5, duration: 0.62 }, 0)
+        .to(".layer-note", { yPercent: -18, duration: 0.68 }, 0.04)
+        .from("[data-work-reveal='head']", { y: 18, duration: 0.47, ease: "sine.out" }, 0.16)
+        .from("[data-work-reveal='stage']", { y: 32, duration: 0.66, ease: "sine.out" }, 0.34);
+
+      // Tab focus can land on the pinned layer while the Work sheet covers it.
+      const revealFocus = (event: FocusEvent) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+        const box = target.getBoundingClientRect();
+        const start = header.getBoundingClientRect().bottom + 10;
+        const end = Math.min(innerHeight, sheet.getBoundingClientRect().top) - 10;
+        if (box.top >= start && box.bottom <= end) return;
+
+        const offset = box.top - hero.getBoundingClientRect().top;
+        const origin = scrollY + deck.getBoundingClientRect().top;
+        const beforeOverlap = origin - parseFloat(getComputedStyle(hero).top);
+        window.scrollTo({
+          top: Math.max(0, Math.min(beforeOverlap, origin + offset - start)),
+          behavior: "instant",
+        });
+      };
+      hero.addEventListener("focusin", revealFocus);
+      return () => {
+        hero.removeEventListener("focusin", revealFocus);
+        hero.removeAttribute("data-layered");
+      };
+    },
+    deck
+  );
+  activeCleanupFns.push(() => {
+    observer.disconnect();
+    media.revert();
+    hero.style.removeProperty("--hero-height");
+  });
+}
+
+function setupSectionTransitions(): void {
+  // Keep the Subak silhouette intact. The terrace layers move inside the cut.
+  const subakContainers = document.querySelectorAll<HTMLElement>("[data-subak-container]");
+  subakContainers.forEach((container) => {
+    const work = container.classList.contains("is-work");
+    const turn = gsap.timeline({
+      scrollTrigger: {
+        trigger: container,
+        start: work ? "top bottom" : "top 99%",
+        end: work ? "top 24%" : "max",
+        scrub: true,
+      },
+    });
+    if (work) {
+      turn
+        .fromTo(
+          container.querySelector(".is-surface"),
+          { scaleY: 0.25 },
+          { scaleY: 1.16, duration: 1 },
+          0
+        )
+        .fromTo(
+          container.querySelector(".is-tint"),
+          { scaleY: 0.5 },
+          { scaleY: 1.08, duration: 0.83 },
+          0.17
+        );
+    }
+    const strata = container.querySelectorAll<SVGElement>("[data-subak-drift]");
+    strata.forEach((node) => {
+      const shift = Number(node.dataset.subakDrift || 0);
+      if (!shift) return;
+      turn.fromTo(node, { y: -shift }, { y: shift, duration: 1, ease: "sine.inOut" }, 0);
+    });
+  });
+
+  // Each seam uses one scroll position for both sections. Measure the edge
+  // that stays in flow, so reversing or resizing never moves the trigger.
+  const seam = (trigger: string, edge = "top", end = "24%") =>
+    gsap.timeline({
+      defaults: { ease: "sine.inOut", duration: 1 },
+      scrollTrigger: {
+        trigger,
+        start: `${edge} 96%`,
+        end: `clamp(${edge} ${end})`,
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
+  const travel = () => Math.min(68, innerHeight * 0.068);
+  const gutter = () => Math.min(24, innerWidth * 0.028);
+
+  // Both columns of the next spread catch up to the previous project.
+  seam(".showcase-grid.has-divider")
+    .to(".showcase-grid:first-child", { y: () => travel() * 0.32 }, 0)
+    .from(
+      ".has-divider > .showcase-visuals, .has-divider > .showcase-body, .more-github-row",
+      { y: travel, duration: 0.78 },
+      0.04
+    );
+
+  // Slide the next sheet into the outgoing margin, then release it before
+  // the next chapter. Keep the last link above the edge even at 320px.
+  seam("#work", "bottom", "12%")
+    .to(".work-shell", { y: () => travel() * 0.36 }, 0.05)
+    .fromTo("#about", { y: 0 }, { y: () => -travel() * 0.55, duration: 0.69 }, 0)
+    .to("#about", { y: 0, duration: 0.36 }, 0.69);
+
+  // The portrait and narrative leave together. The tool sheet takes their
+  // place from the opposite side, within the existing editorial gutters.
+  seam("#toolkit")
+    .to(".about-grid", { x: () => -gutter(), y: () => travel() * 0.52 }, 0)
+    .from(
+      ".toolkit-head, .toolkit-groups",
+      { x: gutter, y: travel, stagger: 0.1, duration: 0.72 },
+      0.03
+    );
+
+  // The category grid gives way to the activity ledger in two steps.
+  // Filtering owns the individual group transforms.
+  seam("#github", "top", "37%")
+    .to("#toolkit > .container-shell", { y: () => -travel() * 0.4 }, 0.05)
+    .from("#github > .container-shell", { y: () => travel() * 0.32, duration: 0.78 }, 0);
+
+  // The journal emerges under the ledger's lower rule. The stationary
+  // section clips the page edge only, never the artwork or the desk.
+  const journal = document.querySelector<HTMLElement>(".journal");
+  if (journal) {
+    seam("#beyond", "top", "52%")
+      .to(".gh-head, .gh-body", { y: () => -travel() * 0.2, x: () => -gutter(), stagger: 0.1 }, 0)
+      .from(
+        journal,
+        {
+          y: () =>
+            -parseFloat(getComputedStyle(journal.parentElement!).paddingTop) - travel() * 0.55,
+          duration: 0.9,
+        },
+        0
+      );
+  }
+
+  // Keep the physical desk in its own coordinate system. Only the prints
+  // and the section label cross the space above it.
+  seam("#setup", "top", "39%")
+    .to(".scrapbook-wall", { y: () => travel() * 0.35 }, 0.12)
+    .from(".setup-head", { y: () => Math.min(20, travel() * 0.35), duration: 0.78 }, 0);
+
+  seam("#contact", "top", "16%")
+    .to(".setup-panel", { y: () => travel() * 0.53 }, 0)
+    .from(".contact-grid", { y: () => travel() * 0.72, duration: 0.84 }, 0.05);
+
+  gsap
+    .timeline({
+      defaults: { ease: "sine.inOut", duration: 1 },
+      scrollTrigger: { trigger: ".site-footer", start: "top bottom", end: "max", scrub: true },
+    })
+    .to(".contact-grid > *", { y: 12 }, 0)
+    .from(".footer-inner", { y: 22 }, 0);
+}
+
 function setupMotion(deferHeroEntrance = false): void {
   const heroStage = document.querySelector<HTMLElement>("[data-hero-stage]");
   const boundsEl = document.querySelector<HTMLElement>("[data-sticker-bounds]");
   const draggables = Array.from(document.querySelectorAll<HTMLElement>("[data-free-drag]"));
   const resetBtn = document.querySelector<HTMLButtonElement>("[data-sticker-reset]");
+  if (heroStage) {
+    setupWorkSheet(heroStage);
+    const transitions = gsap.matchMedia();
+    transitions.add("(prefers-reduced-motion: no-preference)", setupSectionTransitions);
+    activeCleanupFns.push(() => transitions.revert());
+  }
 
   // Keep dragging operable via pointer AND keyboard even when motion is reduced
-  if (boundsEl && draggables.length) {
+  if (heroStage && boundsEl && draggables.length) {
     const dragHint = document.querySelector<HTMLElement>("[data-drag-hint]");
     const announcer = document.querySelector<HTMLElement>("[data-drag-announcer]");
     const movedMsg = boundsEl.dataset.dragMovedMsg || "Moved item";
@@ -1541,29 +1948,128 @@ function setupMotion(deferHeroEntrance = false): void {
       if (resetBtn) resetBtn.hidden = false;
     };
 
-    activeDraggables = Draggable.create(draggables, {
-      type: "x,y",
-      bounds: boundsEl,
-      inertia: !prefersReducedMotion(),
-      edgeResistance: 0.72,
-      onPress() {
-        topZ += 1;
-        const target = this.target as HTMLElement;
-        const wrapper = target.closest<HTMLElement>("[data-stack-layer]") ?? target;
-        wrapper.style.zIndex = String(topZ);
-      },
-      onDragStart() {
-        if (!prefersReducedMotion()) {
-          gsap.to(this.target, { scale: 1.04, duration: 0.16, ease: "power2.out" });
+    const identity = boundsEl.querySelector<HTMLElement>(".identity-foreground")!;
+    const touch = window.matchMedia("(any-pointer: coarse)");
+
+    // Express the canvas and protected text in the same translation coordinates
+    // GSAP uses. Measure once per gesture, never on every pointer event.
+    const movementArea = (el: HTMLElement) => {
+      const canvas = boundsEl.getBoundingClientRect();
+      const stage = heroStage.getBoundingClientRect();
+      const item = el.getBoundingClientRect();
+      const scale = canvas.width / boundsEl.offsetWidth;
+      const x = Number(gsap.getProperty(el, "x"));
+      const y = Number(gsap.getProperty(el, "y"));
+      const horizontal = (delta: number) => x + delta / scale;
+      const vertical = (delta: number) => y + delta / scale;
+      const lift = el.classList.contains("desk-print") ? 14 : 0;
+      const pad = 5 + Math.abs(Number(el.parentElement?.dataset.depth ?? 0)) * 0.5;
+      const bounds = {
+        minX: horizontal(stage.left - item.left) + pad,
+        maxX: horizontal(stage.right - item.right) - pad,
+        minY: vertical(canvas.top - item.top) + pad + lift,
+        maxY: vertical(canvas.bottom - item.bottom) - pad,
+      };
+
+      // Subtract the translations that would put any part of the rotated
+      // print over the copy. The remaining strips include the corners.
+      let areas = [bounds];
+      for (const target of identity.querySelectorAll<HTMLElement>(
+        ".name-lockup, .identity-bio, .work-link, .tidy-btn"
+      )) {
+        if (!target.offsetWidth) continue;
+        const rect = target.getBoundingClientRect();
+        const gap = pad + 6;
+        const left = horizontal(rect.left - item.right) - gap;
+        const right = horizontal(rect.right - item.left) + gap;
+        const above = vertical(rect.top - item.bottom) - gap;
+        const below = vertical(rect.bottom - item.top) + gap + lift;
+        areas = areas.flatMap((area) => {
+          if (area.maxX <= left || area.minX >= right || area.maxY <= above || area.minY >= below)
+            return [area];
+          return [
+            { ...area, maxX: left },
+            { ...area, minX: right },
+            { ...area, maxY: above },
+            { ...area, minY: below },
+          ].filter((r) => r.minX <= r.maxX && r.minY <= r.maxY);
+        });
+      }
+
+      const constrain = (point: gsap.Point2D) => {
+        let best = { x: 0, y: 0 };
+        let distance = Infinity;
+        for (const area of areas) {
+          const px = gsap.utils.clamp(area.minX, area.maxX, point.x);
+          const py = gsap.utils.clamp(area.minY, area.maxY, point.y);
+          const d = (px - point.x) ** 2 + (py - point.y) ** 2;
+          if (d < distance) {
+            distance = d;
+            best = { x: px, y: py };
+            if (d === 0) break;
+          }
         }
-      },
-      onDragEnd() {
-        if (!prefersReducedMotion()) {
-          gsap.to(this.target, { scale: 1, duration: 0.24, ease: "back.out(1.6)" });
-        }
-        dismissHint();
-      },
+        return best;
+      };
+      return { bounds, constrain };
+    };
+
+    // Only the grip captures a two-axis touch gesture. The rest of each
+    // print stays available for native vertical scrolling and pinch zoom.
+    activeDraggables = draggables.map((el) => {
+      const grip = el.querySelector<HTMLElement>("[data-drag-grip]")!;
+      let area: ReturnType<typeof movementArea>;
+      const [drag] = Draggable.create(el, {
+        trigger: touch.matches ? grip : el,
+        type: "x,y",
+        inertia: !prefersReducedMotion(),
+        edgeResistance: 1,
+        liveSnap: { points: (point: gsap.Point2D) => area?.constrain(point) ?? point },
+        onPressInit() {
+          area = movementArea(el);
+          this.vars.bounds = area.bounds;
+          this.vars.inertia = !prefersReducedMotion();
+        },
+        onDragStart() {
+          dismissHint();
+          setMarqueePauseReason?.("dragging", true);
+          area = movementArea(el);
+          if (!prefersReducedMotion()) {
+            gsap.to(el, { scale: 1.025, duration: 0.16, ease: "power2.out" });
+          }
+        },
+        onDragEnd() {
+          setMarqueePauseReason?.("dragging", false);
+          if (!prefersReducedMotion()) {
+            gsap.to(el, { scale: 1, duration: 0.24, ease: "back.out(1.6)" });
+          }
+        },
+      });
+      if (touch.matches) {
+        const mouseDrag = (event: PointerEvent) => {
+          if (event.pointerType === "mouse" && event.button === 0 && event.target !== grip) {
+            drag.startDrag(event);
+          }
+        };
+        el.addEventListener("pointerdown", mouseDrag);
+        activeCleanupFns.push(() => el.removeEventListener("pointerdown", mouseDrag));
+      }
+      return drag;
     });
+
+    const layout = new ResizeObserver(() => {
+      for (const drag of activeDraggables) {
+        const el = drag.target as HTMLElement;
+        if (!el.offsetWidth || !(drag.x || drag.y) || drag.isPressed) continue;
+        const area = movementArea(el);
+        gsap.killTweensOf(el, "x,y");
+        gsap.set(el, area.constrain(drag));
+        drag.applyBounds(area.bounds);
+      }
+    });
+    layout.observe(boundsEl);
+    layout.observe(identity);
+    activeCleanupFns.push(() => layout.disconnect());
 
     // Keyboard movement (Arrow keys + Shift for bigger steps; Home / R resets focused item)
     draggables.forEach((el) => {
@@ -1578,6 +2084,7 @@ function setupMotion(deferHeroEntrance = false): void {
         else if (key === "ArrowDown") dy = step;
         else if (key === "Home" || key === "r" || key === "R") {
           ev.preventDefault();
+          gsap.killTweensOf(el, "x,y");
           gsap.to(el, {
             x: 0,
             y: 0,
@@ -1598,22 +2105,17 @@ function setupMotion(deferHeroEntrance = false): void {
         const wrapper = el.closest<HTMLElement>("[data-stack-layer]") ?? el;
         wrapper.style.zIndex = String(topZ);
 
-        const bRect = boundsEl.getBoundingClientRect();
-        const eRect = el.getBoundingClientRect();
-        const curX = Number(gsap.getProperty(el, "x")) || 0;
-        const curY = Number(gsap.getProperty(el, "y")) || 0;
-
-        // Clamp next offset inside boundsEl
-        const minDx = bRect.left - eRect.left;
-        const maxDx = bRect.right - eRect.right;
-        const minDy = bRect.top - eRect.top;
-        const maxDy = bRect.bottom - eRect.bottom;
-        const clampedDx = Math.max(minDx, Math.min(maxDx, dx));
-        const clampedDy = Math.max(minDy, Math.min(maxDy, dy));
-
-        gsap.set(el, { x: curX + clampedDx, y: curY + clampedDy });
-        Draggable.get(el)?.update();
         dismissHint();
+        gsap.killTweensOf(el, "x,y");
+        const area = movementArea(el);
+        gsap.set(
+          el,
+          area.constrain({
+            x: Number(gsap.getProperty(el, "x")) + dx,
+            y: Number(gsap.getProperty(el, "y")) + dy,
+          })
+        );
+        Draggable.get(el)?.update();
         announce(movedMsg);
       };
 
@@ -1623,14 +2125,18 @@ function setupMotion(deferHeroEntrance = false): void {
 
     if (resetBtn) {
       const onReset = () => {
+        gsap.killTweensOf(draggables, "x,y");
         gsap.to(draggables, {
           x: 0,
           y: 0,
           duration: prefersReducedMotion() ? 0 : 0.55,
           stagger: prefersReducedMotion() ? 0 : 0.04,
-          ease: "back.out(1.3)",
+          ease: motion.paper.ease,
           onComplete: () => {
-            activeDraggables.forEach((d) => d.update());
+            activeDraggables.forEach((d) => {
+              d.update();
+              d.target.parentElement?.style.removeProperty("z-index");
+            });
           },
         });
         resetBtn.hidden = true;
@@ -1687,8 +2193,8 @@ function setupMotion(deferHeroEntrance = false): void {
       const depthLayers = Array.from(heroStage.querySelectorAll<HTMLElement>("[data-depth]")).map(
         (el) => ({
           factor: Number(el.dataset.depth || 10),
-          xTo: gsap.quickTo(el, "x", { duration: 0.55, ease: "power3.out" }),
-          yTo: gsap.quickTo(el, "y", { duration: 0.55, ease: "power3.out" }),
+          xTo: gsap.quickTo(el, "x", { duration: motion.living.follow, ease: motion.living.ease }),
+          yTo: gsap.quickTo(el, "y", { duration: motion.living.follow, ease: motion.living.ease }),
         })
       );
 
@@ -1707,37 +2213,24 @@ function setupMotion(deferHeroEntrance = false): void {
       }
     }
 
-    // 4. Organic clip-path reveal on main showcase frames (opacity stays 1 for WCAG contrast)
-    const reveals = document.querySelectorAll<HTMLElement>("[data-reveal-mask]");
-    reveals.forEach((el) => {
-      gsap.from(el, {
-        clipPath: "inset(7% 4% 7% 4% round 24px)",
-        scale: 0.97,
-        duration: 0.9,
-        ease: "power3.out",
-        clearProps: "clipPath,transform",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 86%",
-          once: true,
-        },
-      });
-    });
-
-    // 5. Scroll parallax on overlapping frames & nature arch
+    // Move the image inside the print, leaving the frame free to respond to touch.
     const parallaxNodes = document.querySelectorAll<HTMLElement>("[data-parallax-y]");
     parallaxNodes.forEach((el) => {
       const offset = Number(el.dataset.parallaxY || -24);
-      gsap.to(el, {
-        y: offset,
-        ease: "none",
-        scrollTrigger: {
-          trigger: el.parentElement || el,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      });
+      gsap.fromTo(
+        el.querySelector(".scrap-photo") ?? el,
+        { y: -offset / 2, scale: 1.1 },
+        {
+          y: offset / 2,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el.parentElement || el,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: motion.paper.scrub,
+          },
+        }
+      );
     });
 
     // 6. Case study reading progress hairline
@@ -1759,9 +2252,9 @@ function setupMotion(deferHeroEntrance = false): void {
     const scrollFades = document.querySelectorAll<HTMLElement>("[data-scroll-fade]");
     scrollFades.forEach((el) => {
       gsap.from(el, {
-        y: 26,
-        duration: 0.68,
-        ease: "power3.out",
+        y: 18,
+        duration: motion.paper.settle,
+        ease: motion.paper.ease,
         clearProps: "transform",
         scrollTrigger: {
           trigger: el,
@@ -1771,19 +2264,68 @@ function setupMotion(deferHeroEntrance = false): void {
       });
     });
 
-    // 8. Scrapbook / gallery stagger
-    const scrapItems = document.querySelectorAll<HTMLElement>("[data-scrap-item]");
-    if (scrapItems.length) {
-      gsap.from(scrapItems, {
-        y: 30,
-        duration: 0.72,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform",
+    // Standalone case studies keep the shorter gallery reveal.
+    const prints = document.querySelectorAll<HTMLElement>(
+      ".gallery-grid:not(.flow-index) [data-scrap-item]"
+    );
+    for (const print of prints) {
+      const target = print.querySelector(
+        ".gallery-mat, .polaroid-frame, .scrap-photo, .vinyl-slot"
+      );
+      if (!target) continue;
+      gsap.from(target, {
+        clipPath: "inset(0 0 12% 0)",
+        ease: motion.paper.ease,
+        duration: motion.paper.settle,
+        clearProps: "clipPath",
+        scrollTrigger: { trigger: print, start: "top 84%", once: true },
+      });
+    }
+
+    if (!isFinePointer) {
+      // Touch users move the page under the prints instead of hovering over them.
+      for (const layer of document.querySelectorAll<HTMLElement>("[data-depth]")) {
+        if (!layer.offsetWidth) continue;
+        gsap.fromTo(
+          layer,
+          { y: 0 },
+          {
+            y: -Number(layer.dataset.depth) * 0.65,
+            ease: "none",
+            scrollTrigger: {
+              trigger: layer,
+              start: "center 65%",
+              end: "bottom top",
+              scrub: motion.paper.scrub,
+            },
+          }
+        );
+      }
+    }
+
+    // Filtering the toolkit or expanding notes moves every subsequent scroll cue.
+    const main = document.querySelector("main");
+    if (main) {
+      let height = main.offsetHeight;
+      const observer = new ResizeObserver(() => {
+        if (main.offsetHeight === height) return;
+        height = main.offsetHeight;
+        ScrollTrigger.refresh(true);
+      });
+      observer.observe(main);
+      activeCleanupFns.push(() => observer.disconnect());
+    }
+    const trim = document.querySelector(".endek-selvedge");
+    if (trim) {
+      gsap.from(trim, {
+        scaleX: 0.75,
+        transformOrigin: "left",
+        ease: "none",
         scrollTrigger: {
-          trigger: scrapItems[0].parentElement || scrapItems[0],
-          start: "top 86%",
-          once: true,
+          trigger: trim.parentElement,
+          start: "top bottom",
+          end: "bottom bottom",
+          scrub: true,
         },
       });
     }
@@ -1792,8 +2334,14 @@ function setupMotion(deferHeroEntrance = false): void {
     if (isFinePointer) {
       const magneticEls = document.querySelectorAll<HTMLElement>("[data-magnetic]");
       magneticEls.forEach((el) => {
-        const xTo = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" });
-        const yTo = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" });
+        const xTo = gsap.quickTo(el, "x", {
+          duration: motion.living.respond,
+          ease: motion.living.ease,
+        });
+        const yTo = gsap.quickTo(el, "y", {
+          duration: motion.living.respond,
+          ease: motion.living.ease,
+        });
 
         const onMove = (ev: MouseEvent) => {
           const rect = el.getBoundingClientRect();
@@ -2342,6 +2890,17 @@ function setupInteractiveDesk(): void {
       syncState();
     };
 
+    onHorizontalSwipe(stage, (direction) => {
+      const index = triggers.findIndex((button) => button.dataset.setupTrigger === selectedId);
+      const next =
+        index < 0
+          ? direction > 0
+            ? 0
+            : triggers.length - 1
+          : (index + direction + triggers.length) % triggers.length;
+      selectDevice(triggers[next].dataset.setupTrigger ?? null);
+    });
+
     // Subtle cursor-following perspective tilt (±4° max) — desktop fine pointer only
     let rotXTo: gsap.QuickToFunc | null = null;
     let rotYTo: gsap.QuickToFunc | null = null;
@@ -2364,8 +2923,14 @@ function setupInteractiveDesk(): void {
     };
 
     if (isFine && !reduced) {
-      rotXTo = gsap.quickTo(tiltPlane, "rotationX", { duration: 0.45, ease: "power3.out" });
-      rotYTo = gsap.quickTo(tiltPlane, "rotationY", { duration: 0.45, ease: "power3.out" });
+      rotXTo = gsap.quickTo(tiltPlane, "rotationX", {
+        duration: motion.living.follow,
+        ease: motion.living.ease,
+      });
+      rotYTo = gsap.quickTo(tiltPlane, "rotationY", {
+        duration: motion.living.follow,
+        ease: motion.living.ease,
+      });
       stage.addEventListener("pointermove", onStageMove, { passive: true });
       stage.addEventListener("pointerleave", resetTilt, { passive: true });
     }
