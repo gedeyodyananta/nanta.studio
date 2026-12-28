@@ -68,6 +68,10 @@ Attached via `atmosPreviews` and `atmosGalleryPhotos` in `src/data/media.ts`.
 | **ATMOS screenshots** | 7 live English PNGs in `src/assets/projects/atmos/` | Integrated (desktop + 3 mobile triptych + gallery) |
 | **Production domain** | `https://gedeyodyananta.runs-at.dev` | Claim subdomain on `runs-at.dev` & verify Cloudflare Pages CNAME |
 
+### Workbench marks
+
+Local `*-brand.svg` files retain upstream paths with theme-aware colors. The [GSAP wordmark](https://gsap.com/demo-assets/gsap-logo-green.svg) uses a responsive viewBox. The [MySQL dolphin and database](https://github.com/mysql/mysql-shell-plugins/blob/main/gui/frontend/src/assets/images/admin/mysql-logo.svg) comes from the MySQL Shell project. The [SQLite mark](https://sqlite.org/images/sqlite370_banner.svg) uses a transparent background and scoped gradient IDs. The marks identify their respective products.
+
 ---
 
 ## 4. Cleanup Checklist Once Real Assets Land

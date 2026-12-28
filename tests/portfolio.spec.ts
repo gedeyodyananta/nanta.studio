@@ -332,6 +332,60 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("audio[autoplay]")).toHaveCount(0);
   });
 
+  test("matches project crops and places touch notes below the selected row", async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    try {
+      await page.goto("/id/", { waitUntil: "networkidle" });
+      const frames = [];
+      for (const project of ["bali-scenic", "atmos"]) {
+        const desktop = page.locator("#" + project + "-panel-desktop");
+        const dims = await desktop.evaluate((e) => [e.clientWidth, e.clientHeight]);
+        await page.locator("#" + project + "-preview-mobile").tap();
+        const panel = page.locator("#" + project + "-panel-mobile");
+        expect(await panel.evaluate((e) => [e.clientWidth, e.clientHeight])).toEqual(dims);
+        const shots = panel.locator("img");
+        await expect(shots).toHaveCount(3);
+        frames.push(
+          await shots.evaluateAll((images) => images.map((i) => [i.clientWidth, i.clientHeight]))
+        );
+        await panel.locator("button").nth(1).tap();
+        const photo = page.locator("[data-lb-img]");
+        await expect(photo).toHaveCSS("object-fit", "cover");
+        await expect(photo).toHaveCSS(
+          "object-position",
+          await shots.nth(1).evaluate((i) => getComputedStyle(i).objectPosition)
+        );
+        expect(await photo.evaluate((i) => i.clientWidth / i.clientHeight)).toBeCloseTo(
+          780 / 1800,
+          2
+        );
+        await page.locator("[data-lb-prev]").tap();
+        await expect(page.locator("[data-lb-counter]")).toContainText("2 / 4");
+        await page.locator("[data-lb-close]").tap();
+      }
+      expect(frames[0]).toEqual(frames[1]);
+      for (const id of ["astro", "mysql", "copilot"]) {
+        const tool = page.locator('[data-tool="' + id + '"]');
+        await tool.tap();
+        const note = page.locator('[data-note="' + id + '"]');
+        await expect(note).toBeInViewport({ ratio: 0.95 });
+        const box = await tool.boundingBox();
+        const gap = (await note.boundingBox())!.y - box!.y - box!.height;
+        expect(gap).toBeGreaterThanOrEqual(0);
+        expect(gap).toBeLessThan(40);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
   test("opens Case Study galleries inside lightbox and steps through slots", async ({ page }) => {
     for (const [route, expected] of [
       ["/work/bali-scenic/", "1 / 8"],
@@ -458,7 +512,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("#bali-scenic-panel-stack")).toBeVisible();
   });
 
-  test("filters Toolkit stickers, keeps Docker/Hermes under Exploring, and renders LinkedIn/email", async ({
+  test("filters Toolkit workbench, keeps Docker/Hermes under Exploring, and renders LinkedIn/email", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
@@ -518,11 +572,26 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     // Toolkit hides Testing, PHPUnit, Vitest, Playwright, and Vite; shows Vercel & Cloudflare in Build & deployment
     const toolkitText = await page.locator("#toolkit").innerText();
     expect(toolkitText).not.toMatch(/\b(PHPUnit|Vitest|Playwright|Testing|Vite)\b/i);
-    const buildDeployGroup = page.locator("#toolkit .toolkit-group", {
-      hasText: "Build & deployment",
-    });
-    const buildDeployItems = await buildDeployGroup.locator(".sticker-name").allInnerTexts();
-    expect(buildDeployItems).toEqual(["Vercel", "Cloudflare"]);
+    const tools = page.locator("#toolkit [data-tool]");
+    await expect(tools).toHaveCount(18);
+    await expect(page.locator('[data-category="tools"] .specimen-name')).toHaveText([
+      "VS Code",
+      "Git",
+      "GitHub",
+      "Laragon",
+      "Figma",
+      "Vercel",
+      "Cloudflare",
+    ]);
+    await page.locator('[data-tool="gsap"]').hover();
+    await expect(page.locator('[data-note="gsap"]')).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.locator('[data-tool="mysql"]').press("Enter");
+    await expect(page.locator('[data-tool="mysql"]')).toBeFocused();
+    await expect(page.locator('[data-note="mysql"]')).toBeVisible();
+    await expect(page.locator('[data-note="mysql"]')).toContainText("relational database");
+    await expect(page.locator("#tool-note a, #tool-note .note-eyebrow")).toHaveCount(0);
+    await expect(page.locator("#tool-note")).not.toContainText(/Bali Scenic|ATMOS|Nanta Studio/);
 
     // Beyond Code vinyl displays Raindance by Dave & Tems with direct Spotify iFrame API trigger
     await expect(page.locator("#beyond")).toContainText("Raindance");
@@ -569,6 +638,9 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("#about .journey-list")).toContainText(
       "Sarjana Terapan Teknologi Rekayasa Perangkat Lunak"
     );
+    await expect(page.locator("#home")).toContainText("Platform wisata alam");
+    await expect(page.locator("#about .about-copy")).toContainText("program CHAT");
+    await expect(page.locator('[data-note="laravel"]')).toContainText("Framework PHP");
     const mainTextId = await page.locator("main").innerText();
     expect(mainTextId).not.toMatch(/[—–]/);
 

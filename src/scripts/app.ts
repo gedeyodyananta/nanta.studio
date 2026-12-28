@@ -1505,6 +1505,7 @@ function setupToolkitFilter(): void {
       if (match) visibleGroups.push(group);
     });
 
+    root.querySelector("studio-workbench")?.dispatchEvent(new Event("toolkit-filter"));
     if (visibleGroups.length && !prefersReducedMotion()) {
       gsap.fromTo(
         visibleGroups,

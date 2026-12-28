@@ -229,8 +229,8 @@ export const en: Dictionary = {
     ],
   },
   toolkit: {
-    heading: "My toolkit.",
-    intro: "The technologies and tools I build with, and what I'm currently exploring.",
+    heading: "Things I build with.",
+    intro: "Choose a tool to learn what it does.",
     filterLabel: "Filter toolkit by category",
     tabs: {
       all: "All",

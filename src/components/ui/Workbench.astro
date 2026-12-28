@@ -1,0 +1,580 @@
+---
+import type { Dictionary } from "../../i18n/types";
+import { workbench } from "../../data/workbench";
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+const { rows, exploring } = workbench(t.locale);
+---
+
+<studio-workbench class="toolkit-groups">
+  <div class="workbench-grid">
+    <div class="index-column">
+      {rows.map((row) => (
+        <div class="index-row" data-toolkit-group data-category={row.id}>
+          <div class="row-meta">
+            <h3 class="row-title">{row.label}</h3>
+            <p class="row-caption">{row.caption}</p>
+          </div>
+          <div class="logo-field">
+            {row.items.map((item) => (
+              <button
+                class="logo-specimen"
+                type="button"
+                aria-pressed="false"
+                aria-controls="tool-note"
+                data-tool={item.id}
+                style={`--brand-light:${item.brandLight};--brand-dark:${item.brandDark}`}
+              >
+                <span class="specimen-mark" aria-hidden="true" set:html={item.svg} />
+                <span class="specimen-name">{item.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <aside class="workbench-rail" id="tool-note" aria-live="polite" aria-atomic="true" hidden>
+      {rows
+        .flatMap((row) => row.items)
+        .map((item) => (
+          <div class="workbench-note" data-note={item.id} hidden>
+            <span class="note-tape" aria-hidden="true"></span>
+
+            <div class="note-head">
+              <span
+                class="note-mark"
+                aria-hidden="true"
+                style={`--brand-light:${item.brandLight};--brand-dark:${item.brandDark}`}
+                set:html={item.svg?.replaceAll("sqlite-", "sqlite-note-")}
+              />
+              <h4 class="note-title">{item.name}</h4>
+            </div>
+            <p class="note-copy type-body">{item.note}</p>
+          </div>
+        ))}
+    </aside>
+  </div>
+  <div class="exploring-band" data-toolkit-group data-category="exploring">
+    <h3 class="row-title">{t.toolkit.groups.exploring}</h3>
+    <div class="exploring-split">
+      <ul class="exploring-marks">
+        {exploring
+          .filter((item) => item.svg)
+          .map((item) => (
+            <li
+              class="exp-mark-btn"
+              style={`--brand-light:${item.brandLight};--brand-dark:${item.brandDark}`}
+            >
+              <span class="exp-svg" aria-hidden="true" set:html={item.svg} />
+              <span class="exp-text">
+                <strong>{item.name}</strong>
+                <small>{item.note}</small>
+              </span>
+            </li>
+          ))}
+      </ul>
+      <ul class="exploring-notes">
+        {exploring
+          .filter((item) => !item.svg)
+          .map((item) => (
+            <li class="exp-topic">
+              <span class="exp-topic-name">{item.name}</span>
+              <span class="exp-topic-desc">{item.note}</span>
+            </li>
+          ))}
+      </ul>
+    </div>
+  </div>
+</studio-workbench>
+<script>
+  class StudioWorkbench extends HTMLElement {
+    private lifetime = new AbortController();
+    disconnectedCallback() {
+      this.lifetime.abort();
+    }
+    connectedCallback() {
+      this.lifetime = new AbortController();
+      const { signal } = this.lifetime;
+      const desktop = matchMedia("(min-width: 1024px)");
+      const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+      const grid = this.querySelector<HTMLElement>(".workbench-grid")!;
+      const rail = this.querySelector<HTMLElement>(".workbench-rail")!;
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-tool]"));
+      let current: HTMLButtonElement | undefined;
+      let note: HTMLElement | undefined;
+      const position = () => {
+        if (desktop.matches || !current) {
+          if (rail.parentElement !== grid) grid.append(rail);
+          return;
+        }
+        // Keep the note directly beneath the selected line without splitting it.
+        const line = buttons.filter(
+          (btn) =>
+            btn.parentElement === current?.parentElement && btn.offsetTop === current?.offsetTop
+        );
+        const end = line.at(-1);
+        if (end && end.nextElementSibling !== rail) end.after(rail);
+      };
+      const select = (btn?: HTMLButtonElement) => {
+        if (current === btn) return;
+        current?.setAttribute("aria-pressed", "false");
+        note?.setAttribute("hidden", "");
+        current = btn;
+        rail.hidden = !btn;
+        position();
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", "true");
+        note = rail.querySelector<HTMLElement>(`[data-note="${btn.dataset.tool}"]`)!;
+        note.hidden = false;
+        if (motion.matches)
+          note.animate(
+            [
+              { opacity: 0.55, transform: "translateY(6px) rotate(-0.5deg)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 220, easing: "ease-out" }
+          );
+      };
+      const reset = () => {
+        const first = buttons.find((btn) => !btn.closest(".index-row[hidden]"));
+        grid.hidden = !this.querySelector(".index-row:not([hidden])");
+        select(desktop.matches ? first : undefined);
+        position();
+      };
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          select(btn);
+
+          if (!desktop.matches && rail.getBoundingClientRect().bottom > innerHeight)
+            rail.scrollIntoView({
+              block: "nearest",
+              behavior: motion.matches ? "smooth" : "instant",
+            });
+        });
+        btn.addEventListener("focus", () => {
+          if (btn.matches(":focus-visible")) select(btn);
+        });
+        btn.addEventListener("pointerenter", (e) => {
+          if (desktop.matches && e.pointerType === "mouse") select(btn);
+        });
+        btn.addEventListener("pointermove", (e) => {
+          if (!desktop.matches || e.pointerType !== "mouse" || !motion.matches) return;
+          const r = btn.getBoundingClientRect();
+          btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.08}px,${(e.clientY - r.top - r.height / 2) * 0.06}px)`;
+        });
+        btn.addEventListener("pointerleave", () => {
+          btn.style.transform = "";
+        });
+      });
+      desktop.addEventListener("change", reset, { signal });
+      this.addEventListener("toolkit-filter", reset, { signal });
+      const resize = new ResizeObserver(position);
+      resize.observe(grid);
+      signal.addEventListener("abort", () => resize.disconnect());
+      reset();
+    }
+  }
+  customElements.define("studio-workbench", StudioWorkbench);
+</script>
+
+<style>
+  .workbench-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .index-column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .index-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding-block: clamp(1.75rem, 3.2vw, 2.5rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .row-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .row-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .row-caption {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .logo-field {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(5rem, 30%), 1fr));
+    gap: 1rem 0.5rem;
+    align-items: flex-start;
+  }
+
+  .logo-specimen {
+    --brand-color: var(--brand-light);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 0.45rem 0.35rem;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    transition:
+      opacity 200ms var(--ease-out-expo),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms var(--ease-out-expo);
+  }
+
+  :global([data-theme="dark"]) .logo-specimen,
+  :global([data-theme="dark"]) .note-mark,
+  :global([data-theme="dark"]) .exp-mark-btn {
+    --brand-color: var(--brand-dark);
+  }
+
+  @media (hover: hover) {
+    .logo-field:has(.logo-specimen:hover)
+      .logo-specimen:not(:hover):not(:focus-visible)
+      .specimen-mark {
+      opacity: 0.82;
+    }
+  }
+
+  .specimen-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(40px, 3.6vw, 48px);
+    height: clamp(40px, 3.6vw, 48px);
+    color: var(--text-primary);
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .specimen-mark :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+    fill: currentColor;
+  }
+
+  .logo-specimen:hover .specimen-mark,
+  .logo-specimen:focus-visible .specimen-mark,
+  .logo-specimen[aria-pressed="true"] .specimen-mark {
+    color: var(--brand-color);
+  }
+
+  .specimen-name {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 180ms var(--ease-out-expo);
+    overflow-wrap: anywhere;
+  }
+
+  .logo-specimen:hover .specimen-name,
+  .logo-specimen:focus-visible .specimen-name,
+  .logo-specimen[aria-pressed="true"] .specimen-name {
+    color: var(--text-primary);
+  }
+
+  .logo-specimen[aria-pressed="true"] .specimen-name {
+    text-decoration: underline;
+    text-decoration-color: var(--brand-color);
+    text-underline-offset: 0.28em;
+    text-decoration-thickness: 2px;
+  }
+
+  /* Sticky Contextual Workbench Rail */
+  .workbench-note {
+    position: relative;
+    padding: clamp(1.35rem, 2.4vw, 1.85rem);
+    border-top: 2px solid var(--text-primary);
+    background-color: var(--surface-elevated);
+    box-shadow: var(--shadow-frame);
+    border-radius: 3px;
+    transition: opacity 150ms ease;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .note-tape {
+    position: absolute;
+    top: -10px;
+    right: 1.5rem;
+    width: 54px;
+    height: 15px;
+    background-color: var(--sand-soft);
+    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
+    transform: rotate(3deg);
+    border-radius: 2px;
+  }
+
+  .note-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .note-mark {
+    --brand-color: var(--brand-light);
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    color: var(--brand-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .note-mark :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .note-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .note-copy {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Separate editorial treatment for Currently Exploring */
+  .exploring-band {
+    margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
+    padding-top: clamp(1.75rem, 3.5vw, 2.5rem);
+    border-top: 1px dashed var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .exploring-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .exploring-marks,
+  .exploring-notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .exp-mark-btn {
+    --brand-color: var(--brand-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.35rem 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    color: var(--text-primary);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .exp-svg {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .exp-svg :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .exp-mark-btn:hover .exp-svg,
+  .exp-mark-btn:focus-visible .exp-svg {
+    color: var(--brand-color);
+  }
+
+  .exp-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .exp-text strong {
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+
+  .exp-text small {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .exp-topic {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exp-topic-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .exp-topic-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 900px) {
+    .exploring-split {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .workbench-grid {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .workbench-rail {
+      position: sticky;
+      top: 96px;
+    }
+
+    .index-row {
+      grid-template-columns: minmax(155px, 24%) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+  }
+
+  studio-workbench {
+    display: block;
+  }
+  [hidden] {
+    display: none;
+  }
+  .row-title,
+  .note-title,
+  .exp-text strong {
+    font-family: var(--font-display);
+  }
+  .logo-specimen {
+    width: 100%;
+    padding-inline: 0;
+    touch-action: manipulation;
+  }
+  .logo-specimen:active {
+    transform: scale(0.94);
+  }
+  .logo-field {
+    position: relative;
+  }
+  .logo-specimen {
+    scroll-margin-top: 6rem;
+  }
+  .index-row:first-child {
+    padding-top: 1.6rem;
+  }
+  .exploring-band {
+    margin-top: 1rem;
+  }
+  @media (min-width: 1024px) and (max-width: 1120px) {
+    .workbench-grid {
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 2.2rem;
+    }
+  }
+  :is([data-tool="gsap"], [data-tool="sqlite"]) .specimen-mark,
+  :is([data-note="gsap"], [data-note="sqlite"]) .note-mark {
+    width: clamp(58px, 5vw, 72px);
+  }
+  [data-tool="mysql"] .specimen-mark,
+  [data-note="mysql"] .note-mark {
+    transform: scale(1.05);
+  }
+  [data-tool="sqlite"] .specimen-mark {
+    color: var(--brand-color);
+  }
+  :global([data-theme="dark"]) [data-tool="sqlite"] .specimen-mark {
+    color: var(--brand-dark);
+  }
+  .workbench-grid[hidden] + .exploring-band {
+    margin-top: 0;
+  }
+  @media (max-width: 1023px) {
+    .workbench-rail {
+      grid-column: 1/-1;
+      scroll-margin-bottom: 1rem;
+    }
+    .workbench-note {
+      padding: 1rem;
+      min-height: 0;
+      gap: 0.45rem;
+    }
+    .note-mark {
+      width: 32px;
+      height: 32px;
+    }
+    .note-title {
+      font-size: 1.32rem;
+    }
+    .note-copy {
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .index-row {
+      padding-block: 1.4rem;
+      gap: 1rem;
+    }
+    .specimen-mark {
+      width: 37px;
+      height: 37px;
+    }
+  }
+  @media (max-width: 479px) {
+    .logo-field {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -230,14 +230,13 @@ export const id: Dictionary = {
     ],
   },
   toolkit: {
-    heading: "Toolkit.",
-    intro:
-      "Teknologi dan alat yang kugunakan untuk berkarya, serta hal baru yang sedang kupelajari.",
+    heading: "Alat yang kupakai.",
+    intro: "Pilih alat untuk mengenal fungsinya.",
     filterLabel: "Saring toolkit berdasarkan kategori",
     tabs: {
       all: "Semua",
-      build: "Build",
-      tools: "Tools",
+      build: "Kode",
+      tools: "Alat",
       ai: "AI",
       exploring: "Eksplorasi",
     },
@@ -342,8 +341,8 @@ export const id: Dictionary = {
     dialogLabel: "Penampil foto",
     close: "Tutup penampil",
     prev: "Gambar sebelumnya",
-    swipeHint: "Geser untuk melihat lainnya",
     next: "Gambar berikutnya",
+    swipeHint: "Geser untuk melihat lainnya",
     placeholderTag: "SEGERA HADIR",
     placeholderNote: "Gambar untuk bagian ini akan segera ditampilkan.",
     openItem: "Buka pratinjau",
