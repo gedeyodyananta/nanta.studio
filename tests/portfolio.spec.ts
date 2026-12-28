@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 const WIDTHS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
@@ -22,6 +23,20 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     expect(sitemap).toContain("/id/proyek/bali-scenic/");
     expect(sitemap).toContain("/work/atmos/");
     expect(sitemap).toContain("/id/proyek/atmos/");
+  });
+
+  test("permits the built inline scripts under the Pages policy", () => {
+    const headers = fs.readFileSync("public/_headers", "utf8");
+    const policy = headers.match(/script-src ([^;]+)/)?.[1];
+    expect(policy).not.toContain("unsafe-inline");
+    for (const route of ROUTES) {
+      const html = fs.readFileSync(path.join("dist", route, "index.html"), "utf8");
+      for (const [, body] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
+        if (!body.trim()) continue;
+        const hash = createHash("sha256").update(body).digest("base64");
+        expect(policy, route).toContain(`'sha256-${hash}'`);
+      }
+    }
   });
 
   test("renders EN & ID routes with zero console errors, proper lang & hreflang", async ({
