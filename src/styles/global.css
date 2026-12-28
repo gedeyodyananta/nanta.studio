@@ -298,12 +298,10 @@ button:disabled,
       .drawer-lang-btn,
       .play-embed-btn,
       .embed-close-btn,
-      .marquee-toggle,
       .preview-tab,
       .chapter-tab,
       .toolkit-tab,
       .lb-close,
-      .lb-nav,
       .drawer-link
     ) {
     touch-action: manipulation;
@@ -339,12 +337,10 @@ button:disabled,
       .drawer-lang-btn,
       .play-embed-btn,
       .embed-close-btn,
-      .marquee-toggle,
       .preview-tab,
       .chapter-tab,
       .toolkit-tab,
       .lb-close,
-      .lb-nav,
       .drawer-link
     ) {
     scale: 1;
@@ -378,12 +374,10 @@ button:disabled,
       .drawer-lang-btn,
       .play-embed-btn,
       .embed-close-btn,
-      .marquee-toggle,
       .preview-tab,
       .chapter-tab,
       .toolkit-tab,
       .lb-close,
-      .lb-nav,
       .drawer-link
     ):active {
     scale: 0.96;

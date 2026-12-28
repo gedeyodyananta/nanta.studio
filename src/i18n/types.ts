@@ -248,6 +248,7 @@ export interface Dictionary {
     close: string;
     prev: string;
     next: string;
+    swipeHint: string;
     placeholderTag: string;
     placeholderNote: string;
     openItem: string;

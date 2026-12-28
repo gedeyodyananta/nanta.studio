@@ -63,7 +63,7 @@ Attached via `atmosPreviews` and `atmosGalleryPhotos` in `src/data/media.ts`.
 | **Journey certificates** | `src/assets/certificates/certificate-ukm.webp` & `certificate-chat.webp` (`1586×1117`, EXIF/XMP/IPTC/ICC none) | **Owner-approved original unredacted display** (restored from `private-originals/certificates/`, preserving NIP, NIM, QR code, and signatures with zero image metadata). Archived originals remain untouched in gitignored `private-originals/certificates/`. Junior Computer & Alpha Creative pending (no placeholders). |
 | **Currently listening pick** | `Raindance` (`Dave & Tems`) + album cover (`src/assets/personal/raindance-cover.webp`) | Official on-demand Spotify Embed (`3oTuTpF1F3A7rEC6RKsMRz`), blurred cover background, vinyl preserved |
 | **Personal WebP photos** | `src/assets/personal/{portrait,fitness,nature}.webp` | Metadata stripped via `sharp`, static photos integrated (image trail removed) |
-| **Bali Scenic screenshots** | Temporary placeholders | Restored per owner request; awaiting manually supplied screenshots |
+| **Bali Scenic screenshots** | Eight local WebP captures | Owner requested preservation for release. No EXIF or XMP detected. The screenshots show the academic booking and Midtrans Sandbox flow. |
 | **Bali Scenic role** | `Team Lead` | Confirmed wording |
 | **ATMOS screenshots** | 7 live English PNGs in `src/assets/projects/atmos/` | Integrated (desktop + 3 mobile triptych + gallery) |
 | **Production domain** | `https://gedeyodyananta.runs-at.dev` | Claim subdomain on `runs-at.dev` & verify Cloudflare Pages CNAME |

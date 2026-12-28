@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowDownRight, Pause, Play, RotateCcw } from "@lucide/astro";
-import { atmosPreviews, personalPhotos } from "../../data/media";
+import { ArrowDownRight, RotateCcw } from "@lucide/astro";
+import { atmosPreviews, baliScenicPreviews, personalPhotos } from "../../data/media";
 import type { Dictionary } from "../../i18n/types";
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { t } = Astro.props;
+const baliShot = baliScenicPreviews.desktop;
 const atmosShot = atmosPreviews.desktop;
 ---
 
@@ -83,7 +84,7 @@ const atmosShot = atmosPreviews.desktop;
       </figure>
     </div>
 
-    <!-- Bali Scenic tactile preview print (primary project card, placeholder preserved) -->
+    <!-- Bali Scenic tactile preview print (primary project card) -->
     <div class="print-layer layer-work" data-depth="14" data-stack-layer>
       <figure
         class="desk-print print-work"
@@ -97,15 +98,38 @@ const atmosShot = atmosPreviews.desktop;
         aria-label={t.hero.workPrintAria}
       >
         <span data-drag-grip aria-hidden="true"></span>
-        <div class="work-mat">
-          <span class="work-kicker">{t.hero.workPrintTitle}</span>
-          <div class="work-wire" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
+        {baliShot?.asset ? (
+          <>
+            <div class="work-mat has-photo">
+              <Image
+                src={baliShot.asset}
+                alt={baliShot.alt[t.locale]}
+                widths={[320, 640, 960]}
+                sizes="(min-width: 1280px) 324px, (min-width: 1024px) 290px, 280px"
+                format="webp"
+                quality={90}
+                class="hero-photo hero-photo-work"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+            </div>
+            <figcaption class="work-cap-bar">
+              <span class="work-kicker">{t.hero.workPrintTitle}</span>
+              <span class="print-cap">{t.hero.workPrintCaption}</span>
+            </figcaption>
+          </>
+        ) : (
+          <div class="work-mat">
+            <span class="work-kicker">{t.hero.workPrintTitle}</span>
+            <div class="work-wire" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <figcaption class="print-cap">{t.hero.workPrintCaption}</figcaption>
           </div>
-          <figcaption class="print-cap">{t.hero.workPrintCaption}</figcaption>
-        </div>
+        )}
       </figure>
     </div>
 
@@ -227,16 +251,8 @@ const atmosShot = atmosPreviews.desktop;
     </div>
   </div>
 
-  <!-- Seamless infinite marquee ribbon with accessible pause control -->
-  <div
-    class="marquee-band"
-    data-marquee
-    data-paused="true"
-    data-label-pause={t.hero.marqueePause}
-    data-label-play={t.hero.marqueePlay}
-    data-aria-pause={t.hero.marqueePauseAria}
-    data-aria-play={t.hero.marqueePlayAria}
-  >
+  <!-- Seamless infinite marquee ribbon (pauses during direct drag interaction or reduced motion) -->
+  <div class="marquee-band" data-marquee data-paused="true">
     <div class="marquee-viewport">
       <div class="marquee-track font-display">
         <div class="marquee-group">
@@ -261,24 +277,6 @@ const atmosShot = atmosPreviews.desktop;
         </div>
       </div>
     </div>
-
-    <button
-      type="button"
-      class="marquee-toggle"
-      data-marquee-toggle
-      hidden
-      aria-pressed="false"
-      aria-label={`${t.hero.marqueePauseAria} / ${t.hero.marqueePlay}`}
-      title={t.hero.marqueePauseAria}
-    >
-      <span class="mq-icon-pause" aria-hidden="true">
-        <Pause size={13} stroke-width={2.2} />
-      </span>
-      <span class="mq-icon-play" aria-hidden="true">
-        <Play size={13} stroke-width={2.2} />
-      </span>
-      <span data-marquee-label>{t.hero.marqueePause}</span>
-    </button>
   </div>
   <div class="hero-recess-scrim" data-hero-scrim aria-hidden="true"></div>
 </section>
@@ -397,6 +395,30 @@ const atmosShot = atmosPreviews.desktop;
 
     .print-work [data-drag-grip] {
       top: 0;
+    }
+
+    @media (max-width: 1023px) {
+      [data-drag-grip]::after {
+        width: 19px;
+        height: 3px;
+        border: none;
+        border-radius: var(--radius-pill);
+        background: currentColor;
+        opacity: 0.5;
+        transition:
+          opacity 160ms var(--ease-out-expo),
+          transform 160ms var(--ease-out-expo);
+      }
+      [data-drag-grip]:active::after {
+        opacity: 1;
+        transform: scaleX(1.22);
+      }
+      .print-work [data-drag-grip],
+      .print-atmos [data-drag-grip] {
+        left: calc(50% - 26px);
+        right: auto;
+        top: -18px;
+      }
     }
 
     .canvas-note[data-free-drag],
@@ -653,6 +675,18 @@ const atmosShot = atmosPreviews.desktop;
     justify-content: space-between;
   }
 
+  .work-mat.has-photo {
+    padding: 0;
+    border: none;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .hero-photo-work {
+    object-fit: cover;
+    object-position: top center;
+  }
+
   .work-kicker {
     font-family: var(--font-display);
     font-weight: 700;
@@ -840,7 +874,7 @@ const atmosShot = atmosPreviews.desktop;
     }
   }
 
-  /* Seamless infinite marquee with accessible pause toggle */
+  /* Seamless infinite marquee (pauses while interacting with draggable items or reduced motion) */
   .marquee-band {
     position: relative;
     z-index: 30;
@@ -894,44 +928,6 @@ const atmosShot = atmosPreviews.desktop;
     to {
       transform: translate3d(-50%, 0, 0);
     }
-  }
-
-  .marquee-toggle[hidden] {
-    display: none;
-  }
-
-  .marquee-toggle:focus-visible {
-    outline-offset: -4px;
-  }
-
-  .marquee-toggle {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 46px;
-    padding: 0 1.05rem;
-    border: none;
-    border-inline-start: 1px solid var(--border);
-    background-color: var(--bg);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transition:
-      background-color var(--interface-feedback),
-      color var(--interface-feedback);
-  }
-
-  .marquee-toggle:hover {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .marquee-band[data-paused="false"] .mq-icon-play,
-  .marquee-band[data-paused="true"] .mq-icon-pause {
-    display: none;
   }
 
   @media (max-width: 1023px) {

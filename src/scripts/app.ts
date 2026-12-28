@@ -751,43 +751,82 @@ function setupBaliClock(): void {
   clockTimer = window.setInterval(update, 1000);
 }
 
+let setMarqueePauseReason: ((reason: string, paused: boolean) => void) | null = null;
+
 function setupMarquee(): void {
-  const roots = document.querySelectorAll<HTMLElement>("[data-marquee]");
-  roots.forEach((root) => {
-    const toggleBtn = root.querySelector<HTMLButtonElement>("[data-marquee-toggle]");
-    const labelEl = root.querySelector<HTMLElement>("[data-marquee-label]");
-    if (!toggleBtn) return;
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-marquee]"));
+  if (!roots.length) {
+    setMarqueePauseReason = null;
+    return;
+  }
 
-    const pauseLabel = root.dataset.labelPause || "Pause";
-    const playLabel = root.dataset.labelPlay || "Play";
-    const pauseAria = root.dataset.ariaPause || "Pause scrolling banner";
-    const playAria = root.dataset.ariaPlay || "Resume scrolling banner";
-
-    const setPaused = (paused: boolean) => {
-      root.dataset.paused = String(paused);
-      toggleBtn.setAttribute("aria-pressed", String(paused));
-      toggleBtn.title = paused ? playAria : pauseAria;
-      if (labelEl) labelEl.textContent = paused ? playLabel : pauseLabel;
-    };
-
-    const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
-    const pauseOnReduce = () => {
-      if (reduced.matches) setPaused(true);
-    };
-    setPaused(reduced.matches);
-    toggleBtn.hidden = false;
-
-    const onClick = () => {
-      const isPaused = root.dataset.paused === "true";
-      setPaused(!isPaused);
-    };
-
-    toggleBtn.addEventListener("click", onClick);
-    reduced.addEventListener("change", pauseOnReduce);
-    activeCleanupFns.push(() => {
-      toggleBtn.removeEventListener("click", onClick);
-      reduced.removeEventListener("change", pauseOnReduce);
+  const pauseReasons = new Set<string>();
+  const sync = () => {
+    const paused = String(pauseReasons.size > 0);
+    roots.forEach((root) => {
+      root.dataset.paused = paused;
     });
+  };
+
+  setMarqueePauseReason = (reason: string, paused: boolean) => {
+    if (paused) pauseReasons.add(reason);
+    else pauseReasons.delete(reason);
+    sync();
+  };
+
+  const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
+  const syncReduced = () => setMarqueePauseReason?.("reduced", reduced.matches);
+  syncReduced();
+
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const dragItems = Array.from(document.querySelectorAll<HTMLElement>("[data-free-drag]"));
+
+  const onDragEnter = () => {
+    if (finePointer.matches) setMarqueePauseReason?.("drag-hover", true);
+  };
+  const onDragLeave = () => setMarqueePauseReason?.("drag-hover", false);
+  const onDragFocus = () => setMarqueePauseReason?.("drag-focus", true);
+  const onDragBlur = () => setMarqueePauseReason?.("drag-focus", false);
+  const onDragPress = () => setMarqueePauseReason?.("drag-press", true);
+  const onGlobalRelease = () => setMarqueePauseReason?.("drag-press", false);
+
+  dragItems.forEach((el) => {
+    el.addEventListener("pointerenter", onDragEnter);
+    el.addEventListener("pointerleave", onDragLeave);
+    el.addEventListener("focusin", onDragFocus);
+    el.addEventListener("focusout", onDragBlur);
+    el.addEventListener("pointerdown", onDragPress);
+  });
+
+  const onMarqueeEnter = () => {
+    if (finePointer.matches) setMarqueePauseReason?.("marquee-hover", true);
+  };
+  const onMarqueeLeave = () => setMarqueePauseReason?.("marquee-hover", false);
+  roots.forEach((root) => {
+    root.addEventListener("pointerenter", onMarqueeEnter);
+    root.addEventListener("pointerleave", onMarqueeLeave);
+  });
+
+  window.addEventListener("pointerup", onGlobalRelease);
+  window.addEventListener("pointercancel", onGlobalRelease);
+  reduced.addEventListener("change", syncReduced);
+
+  activeCleanupFns.push(() => {
+    dragItems.forEach((el) => {
+      el.removeEventListener("pointerenter", onDragEnter);
+      el.removeEventListener("pointerleave", onDragLeave);
+      el.removeEventListener("focusin", onDragFocus);
+      el.removeEventListener("focusout", onDragBlur);
+      el.removeEventListener("pointerdown", onDragPress);
+    });
+    roots.forEach((root) => {
+      root.removeEventListener("pointerenter", onMarqueeEnter);
+      root.removeEventListener("pointerleave", onMarqueeLeave);
+    });
+    window.removeEventListener("pointerup", onGlobalRelease);
+    window.removeEventListener("pointercancel", onGlobalRelease);
+    reduced.removeEventListener("change", syncReduced);
+    setMarqueePauseReason = null;
   });
 }
 
@@ -808,7 +847,11 @@ function setupStackLift(): void {
   });
 }
 
-function onHorizontalSwipe(surface: HTMLElement | null, step: (direction: number) => void) {
+function onHorizontalSwipe(
+  surface: HTMLElement | null,
+  step: (direction: number) => void,
+  opts?: { enableMouseDrag?: boolean; canDrag?: () => boolean }
+) {
   if (!surface) return;
   let start: Touch | undefined;
   const begin = (event: TouchEvent) => {
@@ -824,9 +867,69 @@ function onHorizontalSwipe(surface: HTMLElement | null, step: (direction: number
   };
   surface.addEventListener("touchstart", begin, { passive: true });
   surface.addEventListener("touchend", finish, { passive: true });
+
+  let mouseStart: { x: number; y: number; id: number } | undefined;
+  const clearVisual = () => {
+    surface.classList.remove("is-dragging");
+    if (!prefersReducedMotion()) {
+      gsap.to(surface, { x: 0, duration: 0.2, ease: "power2.out", clearProps: "transform" });
+    } else {
+      surface.style.transform = "";
+    }
+  };
+  const onPointerDown = (event: PointerEvent) => {
+    if (!opts?.enableMouseDrag || event.pointerType === "touch" || event.button !== 0) return;
+    if (opts.canDrag && !opts.canDrag()) return;
+    mouseStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    surface.classList.add("is-dragging");
+    try {
+      surface.setPointerCapture(event.pointerId);
+    } catch {
+      // ignore if capture unavailable
+    }
+    event.preventDefault();
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    if (!mouseStart || event.pointerId !== mouseStart.id || prefersReducedMotion()) return;
+    const dx = gsap.utils.clamp(-72, 72, event.clientX - mouseStart.x);
+    surface.style.transform = `translate3d(${dx * 0.6}px, 0, 0)`;
+  };
+  const onPointerEnd = (event: PointerEvent) => {
+    if (!mouseStart || event.pointerId !== mouseStart.id) return;
+    const dx = mouseStart.x - event.clientX;
+    const dy = mouseStart.y - event.clientY;
+    const id = mouseStart.id;
+    mouseStart = undefined;
+    try {
+      if (surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
+    } catch {
+      // ignore
+    }
+    surface.classList.remove("is-dragging");
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.4 * Math.abs(dy)) {
+      surface.style.transform = "";
+      step(Math.sign(dx));
+    } else {
+      clearVisual();
+    }
+  };
+
+  if (opts?.enableMouseDrag) {
+    surface.addEventListener("pointerdown", onPointerDown);
+    surface.addEventListener("pointermove", onPointerMove);
+    surface.addEventListener("pointerup", onPointerEnd);
+    surface.addEventListener("pointercancel", onPointerEnd);
+  }
+
   activeCleanupFns.push(() => {
     surface.removeEventListener("touchstart", begin);
     surface.removeEventListener("touchend", finish);
+    if (opts?.enableMouseDrag) {
+      surface.removeEventListener("pointerdown", onPointerDown);
+      surface.removeEventListener("pointermove", onPointerMove);
+      surface.removeEventListener("pointerup", onPointerEnd);
+      surface.removeEventListener("pointercancel", onPointerEnd);
+    }
   });
 }
 
@@ -962,6 +1065,8 @@ function setupPhotoLightbox(): void {
   if (!dialog || !triggers.length) return;
 
   const imgEl = dialog.querySelector<HTMLImageElement>("[data-lb-img]");
+  const figureEl = dialog.querySelector<HTMLElement>("[data-lb-figure]");
+  const hintEl = dialog.querySelector<HTMLElement>("[data-lb-hint]");
   const phEl = dialog.querySelector<HTMLElement>("[data-lb-placeholder]");
   const phTitle = dialog.querySelector<HTMLElement>("[data-lb-ph-title]");
   const captionEl = dialog.querySelector<HTMLElement>("[data-lb-caption]");
@@ -996,6 +1101,8 @@ function setupPhotoLightbox(): void {
       } else {
         phEl.hidden = true;
         imgEl.hidden = false;
+        imgEl.dataset.projectCrop = item.dataset.projectCrop ?? "";
+        imgEl.style.setProperty("--focus-y", item.style.getPropertyValue("--focus-y"));
         imgEl.src = src;
         imgEl.alt = alt;
       }
@@ -1006,9 +1113,11 @@ function setupPhotoLightbox(): void {
       counterEl.textContent = groupItems.length > 1 ? `${idx + 1} / ${groupItems.length}` : title;
     }
 
-    const showNav = groupItems.length > 1;
-    if (prevBtn) prevBtn.hidden = !showNav;
-    if (nextBtn) nextBtn.hidden = !showNav;
+    const canBrowse = groupItems.length > 1;
+    if (prevBtn) prevBtn.hidden = !canBrowse;
+    if (nextBtn) nextBtn.hidden = !canBrowse;
+    if (hintEl) hintEl.hidden = !canBrowse;
+    if (figureEl) figureEl.classList.toggle("is-draggable", canBrowse);
   };
 
   const openFor = (trigger: HTMLElement) => {
@@ -1024,16 +1133,18 @@ function setupPhotoLightbox(): void {
   const stepSlide = (delta: number) => {
     if (groupItems.length <= 1) return;
     renderSlide((activeIndex + delta + groupItems.length) % groupItems.length);
-    const figure = dialog.querySelector(".lb-figure");
-    if (figure && !prefersReducedMotion()) {
+    if (figureEl && !prefersReducedMotion()) {
       gsap.fromTo(
-        figure,
-        { x: delta * 22 },
+        figureEl,
+        { x: delta * 26 },
         { x: 0, ...motion.interface, clearProps: "transform" }
       );
     }
   };
-  onHorizontalSwipe(dialog.querySelector(".lb-figure"), stepSlide);
+  onHorizontalSwipe(figureEl, stepSlide, {
+    enableMouseDrag: true,
+    canDrag: () => groupItems.length > 1,
+  });
 
   triggers.forEach((tr) => {
     const onClick = () => openFor(tr);
@@ -1920,12 +2031,14 @@ function setupMotion(deferHeroEntrance = false): void {
         },
         onDragStart() {
           dismissHint();
+          setMarqueePauseReason?.("dragging", true);
           area = movementArea(el);
           if (!prefersReducedMotion()) {
             gsap.to(el, { scale: 1.025, duration: 0.16, ease: "power2.out" });
           }
         },
         onDragEnd() {
+          setMarqueePauseReason?.("dragging", false);
           if (!prefersReducedMotion()) {
             gsap.to(el, { scale: 1, duration: 0.24, ease: "back.out(1.6)" });
           }

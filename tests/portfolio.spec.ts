@@ -108,11 +108,13 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     expect(reset === "none" || reset === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
   });
 
-  test("animates marquee, pauses reliably via button, and starts paused under reduced motion", async ({
+  test("animates marquee, pauses on draggable interaction without toggle button, and starts paused under reduced motion", async ({
     page,
     browser,
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-marquee-toggle]")).toHaveCount(0);
+
     const getTx = () =>
       page.evaluate(() => {
         const el = document.querySelector(".marquee-track");
@@ -123,9 +125,10 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     const tx2 = await getTx();
     expect(tx1).not.toBe(tx2);
 
-    await page.click("[data-marquee-toggle]");
+    const print = page.locator(".print-work");
+    const box = (await print.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator("[data-marquee]")).toHaveAttribute("data-paused", "true");
-    await expect(page.locator("[data-marquee-toggle]")).toHaveAttribute("aria-pressed", "true");
     await page.evaluate(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     );
@@ -133,6 +136,9 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await page.waitForTimeout(500);
     const p2 = await getTx();
     expect(p1).toBe(p2);
+
+    await page.mouse.move(10, 10);
+    await expect(page.locator("[data-marquee]")).toHaveAttribute("data-paused", "false");
 
     const rmCtx = await browser.newContext({ reducedMotion: "reduce" });
     const rmPage = await rmCtx.newPage();
@@ -275,14 +281,36 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(desktopTab).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#bali-scenic-panel-desktop")).toBeVisible();
 
-    // Open accessible lightbox, cycle with ArrowRight, close with Escape, focus returns
+    // Open accessible lightbox: subtle desktop arrows exist (reveal on hover/focus), drag & keyboard work
     const trigger = page.locator("#bali-scenic-panel-desktop [data-lightbox-trigger]");
     await trigger.click();
     const dialog = page.locator("[data-photo-lightbox]");
     await expect(dialog).toBeVisible();
+    await expect(dialog.locator("[data-lb-prev]")).toBeAttached();
+    await expect(dialog.locator("[data-lb-next]")).toBeAttached();
+    await expect(dialog.locator("[data-lb-hint]")).toBeVisible();
     await expect(page.locator("[data-lb-counter]")).toContainText("1 / 4");
-    await page.keyboard.press("ArrowRight");
+
+    // Hover reveals arrows on desktop
+    const stageBox = (await dialog.locator(".lb-stage").boundingBox())!;
+    await page.mouse.move(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2);
+    await expect(dialog.locator("[data-lb-next]")).toHaveCSS("opacity", /0\.9|1/);
+
+    // Mouse drag left -> next slide
+    const figBox = (await dialog.locator("[data-lb-figure]").boundingBox())!;
+    const midY = figBox.y + figBox.height / 2;
+    await page.mouse.move(figBox.x + figBox.width * 0.65, midY);
+    await page.mouse.down();
+    await page.mouse.move(figBox.x + figBox.width * 0.25, midY, { steps: 6 });
+    await page.mouse.up();
     await expect(page.locator("[data-lb-counter]")).toContainText("2 / 4");
+
+    // Clicking next arrow also works on desktop
+    await dialog.locator("[data-lb-next]").click();
+    await expect(page.locator("[data-lb-counter]")).toContainText("3 / 4");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("[data-lb-counter]")).toContainText("4 / 4");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -296,8 +324,8 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     // About image trail is completely removed
     await expect(page.locator("#about[data-image-trail-root]")).toHaveCount(0);
     await expect(page.locator("#about .trail-layer")).toHaveCount(0);
-    // Bali Scenic uses temporary placeholders; ATMOS keeps live screenshots
-    await expect(page.locator("#bali-scenic-panel-desktop .dev-slot")).toBeVisible();
+    // Both Bali Scenic and ATMOS render real responsive screenshots
+    await expect(page.locator("#bali-scenic-panel-desktop img.real-preview-img")).toBeVisible();
     await page.locator("#atmos-preview-desktop").click();
     await expect(page.locator("#atmos-panel-desktop img.real-preview-img")).toBeVisible();
     // No autoplay audio elements anywhere
@@ -306,7 +334,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
 
   test("opens Case Study galleries inside lightbox and steps through slots", async ({ page }) => {
     for (const [route, expected] of [
-      ["/work/bali-scenic/", "1 / 5"],
+      ["/work/bali-scenic/", "1 / 8"],
       ["/work/atmos/", "1 / 7"],
     ] as const) {
       await page.goto(route, { waitUntil: "networkidle" });

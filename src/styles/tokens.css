@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  --project-phone-ratio: calc(780 / 1800);
 
   /* Core surfaces & ink — warm stone paper aesthetic */
   --bg: #f5f3ee;

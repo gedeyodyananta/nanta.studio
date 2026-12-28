@@ -163,13 +163,13 @@ const desktopHero = project.previews.desktop;
         const photo = project.galleryPhotos[idx] ?? null;
         const showMobileTriptych = idx === 4 && project.previews.mobile.length >= 3;
         const imgWidths =
-          idx === 0
+          idx === 0 || idx === 5
             ? [640, 960, 1280, 1440]
             : idx === 1 || idx === 4
               ? [480, 720, 960, 1200]
               : [360, 560, 800, 1080];
         const imgSizes =
-          idx === 0
+          idx === 0 || idx === 5
             ? "(min-width: 1320px) 1200px, 92vw"
             : idx === 1 || idx === 4
               ? "(min-width: 900px) 55vw, 92vw"
@@ -191,6 +191,8 @@ const desktopHero = project.previews.desktop;
                         data-lightbox-group={`${project.id}-gallery`}
                         data-lightbox-title={slideTitle}
                         data-lightbox-caption={slideCaption}
+                        data-project-crop="phone"
+                        style={`--focus-y: ${shot?.focusY ?? 50}%`}
                         data-lightbox-src={shot.src}
                         data-lightbox-alt={shot.alt[t.locale]}
                         data-lightbox-placeholder="false"
@@ -232,6 +234,8 @@ const desktopHero = project.previews.desktop;
                 data-lightbox-title={slot.label}
                 data-flow-title={!photo ? content.galleryHeading : undefined}
                 data-lightbox-caption={slot.description}
+                data-project-crop="desktop"
+                style={`--focus-y: ${photo?.focusY ?? 50}%`}
                 data-lightbox-src={photo?.src ?? ""}
                 data-lightbox-alt={photo?.alt[t.locale] ?? slot.description}
                 data-lightbox-placeholder={photo ? "false" : "true"}
@@ -560,8 +564,10 @@ const desktopHero = project.previews.desktop;
   .gallery-mat {
     display: block;
     width: 100%;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
     text-align: left;
-    padding: 0.6rem;
+    padding: 0;
     background-color: var(--surface-elevated);
     border: 1px solid var(--border);
     border-radius: 7px;
@@ -572,81 +578,81 @@ const desktopHero = project.previews.desktop;
   .gallery-real-img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    height: 100%;
     object-fit: cover;
-    object-position: top center;
+    object-position: center var(--focus-y);
     border-radius: 3px;
     backface-visibility: hidden;
   }
 
   .gallery-mobile-stage {
-    aspect-ratio: 16 / 10;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(0.75rem, 2vw, 1.2rem);
+    padding: 1%;
     background-color: var(--surface-elevated);
     overflow: hidden;
   }
 
   .gallery-mobile-triptych {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
     align-items: center;
-    gap: clamp(0.45rem, 1.4vw, 0.95rem);
+    justify-content: center;
+    gap: clamp(0.45rem, 1.5vw, 1.05rem);
     width: 100%;
     height: 100%;
   }
 
   .gallery-mobile-card {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 auto;
+    height: 94%;
+    width: auto;
+    min-width: 0;
+    aspect-ratio: var(--project-phone-ratio);
     padding: 0;
-    height: 92%;
-    border-radius: 12px;
+    border-radius: clamp(4px, 0.7vw, 10px);
     overflow: hidden;
-    border: 1px solid var(--border);
+    border: 0;
     background-color: var(--surface-elevated);
     box-shadow: var(--shadow-sticker);
     transition: transform 280ms var(--ease-spring);
   }
 
   .gallery-mobile-card.pos-0 {
-    transform: rotate(-3deg) translateY(5px);
+    transform: rotate(-2.5deg) translateY(5px);
   }
 
   .gallery-mobile-card.pos-1 {
-    height: 98%;
     z-index: 2;
     transform: translateY(-2px);
   }
 
   .gallery-mobile-card.pos-2 {
-    transform: rotate(3deg) translateY(6px);
+    transform: rotate(2.5deg) translateY(5px);
   }
 
   .gallery-mobile-card:hover,
   .gallery-mobile-card:focus-visible {
     z-index: 4;
-    transform: rotate(0deg) translateY(-4px) scale(1.03);
+    transform: rotate(0deg) translateY(-5px) scale(1.03);
   }
 
   .gallery-mobile-img {
     display: block;
-    width: 100%;
     height: 100%;
+    width: 100%;
     object-fit: cover;
-    object-position: top center;
+    object-position: center var(--focus-y);
     backface-visibility: hidden;
   }
 
   .slot-4 .gallery-real-img {
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center var(--focus-y);
     background-color: color-mix(in srgb, var(--surface) 60%, var(--bg));
-  }
-
-  .case-article .slot-3 .gallery-real-img {
-    object-fit: contain;
-    background-color: #f6f4ef;
   }
 
   .gallery-card:hover .gallery-mat {
@@ -807,6 +813,10 @@ const desktopHero = project.previews.desktop;
 
     .slot-4 .gallery-mat {
       transform: rotate(0.9deg);
+    }
+
+    .slot-5 {
+      grid-column: span 12;
     }
   }
 </style>

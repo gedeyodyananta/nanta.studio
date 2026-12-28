@@ -61,7 +61,7 @@ export interface ProjectData {
 
 /**
  * Only two featured projects (per owner direction):
- * 1. Bali Scenic — verified from gedeyodyananta/gedeyodyananta profile README (private repo).
+ * 1. Bali Scenic — public university team project.
  * 2. ATMOS — verified from gedeyodyananta/atmos-weather README.md & package.json.
  * LinkVault and portofolio-ukmcc2026 are intentionally excluded.
  */
@@ -74,8 +74,8 @@ export const featuredProjects: ProjectData[] = [
       en: "/work/bali-scenic/",
       id: "/id/proyek/bali-scenic/",
     },
-    visibility: "private",
-    repoUrl: null,
+    visibility: "public",
+    repoUrl: "https://github.com/gedeyodyananta/baliscenic-pbl-3a2",
     demoUrl: null,
     stack: ["PHP 8.2", "Laravel 12", "MySQL", "Tailwind CSS v4", "Vite", "Midtrans Sandbox"],
     previews: baliScenicPreviews,
@@ -154,35 +154,42 @@ export const featuredProjects: ProjectData[] = [
         ],
         stackHeading: "Tech stack",
         galleryHeading: "Booking flow",
-        galleryNote: "From the visitor’s first search to the team’s booking records.",
+        galleryNote:
+          "Curated screens from the visitor landing page through Midtrans Sandbox booking, e-ticket confirmation, mobile views, and admin analytics.",
         gallerySlots: [
           {
             label: "Homepage",
-            description: "Main landing page and destination entry point.",
+            description: "Landing page featuring Kelingking Beach and the destination entry point.",
           },
           {
-            label: "Destination discovery",
-            description: "Search and browse destinations across Bali.",
+            label: "Destination detail",
+            description:
+              "Air Terjun Sekumpul page showing ticket price, availability, and booking panel.",
           },
           {
-            label: "Destination catalog",
-            description: "Cards with availability status and cover photos.",
+            label: "Booking & Midtrans Sandbox",
+            description:
+              "Order waiting for confirmation via Midtrans Snap in test mode (no live charges).",
           },
           {
-            label: "Booking and Midtrans Sandbox",
-            description: "Checkout flow in test mode with payment log.",
+            label: "Confirmed e-ticket",
+            description: "Official entry pass issued after verified Sandbox payment.",
           },
           {
-            label: "Admin dashboard",
-            description: "Overview for bookings, ticket revenue, and reviews.",
+            label: "Mobile views",
+            description: "Homepage, Sekumpul detail, and confirmed entry ticket on phone screens.",
+          },
+          {
+            label: "Admin analytics dashboard",
+            description: "Summary of bookings, ticket revenue chart, and recent customer orders.",
           },
         ],
         devDesktopLabel: "Desktop preview",
-        devDesktopCaption: "Screenshot coming soon",
+        devDesktopCaption: "Bali Scenic homepage featuring Kelingking Beach",
         devMobileLabel: "Mobile preview",
-        devMobileCaption: "Mobile view coming soon",
+        devMobileCaption: "Responsive Bali Scenic mobile screens",
         readCaseStudy: "Read case study",
-        privateRepoNote: "Source repository is private.",
+        repoLabel: "GitHub repo",
         backToWork: "Back to work",
         nextCta: "Start a conversation",
       },
@@ -259,35 +266,43 @@ export const featuredProjects: ProjectData[] = [
         ],
         stackHeading: "Teknologi",
         galleryHeading: "Alur pemesanan",
-        galleryNote: "Dari pencarian destinasi hingga pencatatan pesanan oleh tim.",
+        galleryNote:
+          "Pilihan layar dari halaman utama, detail destinasi, pembayaran Midtrans Sandbox, e-ticket, tampilan mobile, hingga dashboard admin.",
         gallerySlots: [
           {
             label: "Beranda",
-            description: "Halaman utama dan pintu masuk destinasi.",
+            description: "Halaman utama dengan foto Kelingking Beach dan akses ke katalog wisata.",
           },
           {
-            label: "Eksplorasi destinasi",
-            description: "Pencarian dan daftar destinasi alam di Bali.",
+            label: "Detail destinasi",
+            description:
+              "Halaman Air Terjun Sekumpul dengan harga tiket, status ketersediaan, dan panel pesan.",
           },
           {
-            label: "Katalog destinasi",
-            description: "Kartu dengan status ketersediaan dan foto sampul.",
+            label: "Pemesanan & Midtrans Sandbox",
+            description:
+              "Pesanan menunggu konfirmasi lewat Midtrans Snap mode uji coba (tanpa transaksi asli).",
           },
           {
-            label: "Pemesanan dan Midtrans Sandbox",
-            description: "Alur checkout mode uji coba dengan log pembayaran.",
+            label: "E-ticket terkonfirmasi",
+            description: "Tiket masuk resmi setelah pembayaran Sandbox terverifikasi.",
           },
           {
-            label: "Dashboard admin",
-            description: "Ringkasan pemesanan, pendapatan tiket, dan ulasan.",
+            label: "Tampilan mobile",
+            description: "Beranda, detail Sekumpul, dan e-ticket terkonfirmasi di layar ponsel.",
+          },
+          {
+            label: "Dashboard analitik admin",
+            description:
+              "Ringkasan jumlah pemesanan, grafik pendapatan tiket, dan pesanan terbaru.",
           },
         ],
         devDesktopLabel: "Pratinjau desktop",
-        devDesktopCaption: "Tangkapan layar segera hadir",
+        devDesktopCaption: "Beranda Bali Scenic dengan foto Kelingking Beach",
         devMobileLabel: "Pratinjau mobile",
-        devMobileCaption: "Tampilan mobile segera hadir",
+        devMobileCaption: "Tampilan responsif Bali Scenic di layar ponsel",
         readCaseStudy: "Baca studi kasus",
-        privateRepoNote: "Repositori sumber bersifat privat.",
+        repoLabel: "Repo GitHub",
         backToWork: "Kembali ke proyek",
         nextCta: "Mulai percakapan",
       },
