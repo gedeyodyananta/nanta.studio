@@ -92,7 +92,7 @@ export const featuredProjects: ProjectData[] = [
           { label: "Role", value: "Team Lead & Development Contributor" },
           { label: "Type", value: "Project-Based Learning (PBL)" },
           { label: "Institution", value: "Politeknik Negeri Bali" },
-          { label: "Repository", value: "Private" },
+          { label: "Repository", value: "Public" },
           { label: "Payments", value: "Midtrans Sandbox" },
         ],
         chapters: [
@@ -204,7 +204,7 @@ export const featuredProjects: ProjectData[] = [
           { label: "Peran", value: "Ketua Tim & Kontributor Pengembangan" },
           { label: "Jenis", value: "Proyek tim (PBL)" },
           { label: "Institusi", value: "Politeknik Negeri Bali" },
-          { label: "Repositori", value: "Privat" },
+          { label: "Repositori", value: "Publik" },
           { label: "Pembayaran", value: "Midtrans Sandbox" },
         ],
         chapters: [

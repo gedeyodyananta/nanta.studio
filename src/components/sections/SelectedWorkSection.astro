@@ -77,7 +77,6 @@ const { t } = Astro.props;
                 </div>
 
                 <div class="opener-stamp">
-                  <span class="stamp-tape" aria-hidden="true" />
                   <span class="type-meta">{content.badge}</span>
                 </div>
               </div>
@@ -502,18 +501,6 @@ const { t } = Astro.props;
 
   .is-atmos .opener-stamp {
     transform: rotate(2deg);
-  }
-
-  .stamp-tape {
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%) rotate(4deg);
-    width: 40px;
-    height: 12px;
-    background-color: var(--sand-soft);
-    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
-    border-radius: 2px;
   }
 
   .showcase-mat {
