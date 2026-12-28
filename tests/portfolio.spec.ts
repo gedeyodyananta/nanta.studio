@@ -579,16 +579,49 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator('main a[href="/id/"]')).toBeVisible();
   });
 
+  test("links the public Bali Scenic project and resets device details", async ({ page }) => {
+    const repo = 'a[href="https://github.com/gedeyodyananta/baliscenic-pbl-3a2"]';
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const lang of ["en", "id"]) {
+      await page.goto(lang === "en" ? "/" : "/id/", { waitUntil: "networkidle" });
+      await expect(page.locator('[data-project="bali-scenic"] ' + repo)).toBeVisible();
+      const mouse = page.locator('[data-setup-trigger="mouse"]');
+      await mouse.click();
+      const detail = page.locator('[data-setup-detail="mouse"]');
+      await expect(detail).toBeVisible();
+      await expect(detail).toContainText("Rexus TP10");
+      await expect(page.locator("[data-setup-detail] a")).toHaveCount(0);
+      await detail.locator("[data-setup-reset]").click();
+      await expect(page.locator("[data-setup-idle]")).toBeVisible();
+      await expect(mouse).toHaveAttribute("aria-pressed", "false");
+      await page.goto(lang === "en" ? "/work/bali-scenic/" : "/id/proyek/bali-scenic/");
+      await expect(page.locator("main " + repo)).toBeVisible();
+      await expect(page.locator("main")).toContainText("PBL");
+    }
+  });
+
   test("opens and closes mobile drawer with Escape", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
     const openBtn = page.locator("[data-menu-open]");
     const drawer = page.locator("[data-mobile-drawer]");
+    await expect(page.locator("header .lang-switch")).toBeHidden();
+    const theme = await page.locator("html").getAttribute("data-theme");
+    await page.locator("[data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      theme === "dark" ? "light" : "dark"
+    );
+    await expect(drawer).toBeHidden();
     await openBtn.click();
     await expect(drawer).toBeVisible();
+    await expect(drawer.locator('.drawer-top [data-lang-link="id"]')).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(openBtn).toBeFocused();
+    await openBtn.click();
+    await drawer.locator('[data-lang-link="id"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
   });
 
   test("preserves active section hash across language switch", async ({ page }) => {

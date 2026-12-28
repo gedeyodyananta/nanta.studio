@@ -302,9 +302,6 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
                     item.name
                   )}
                 </p>
-                <a class="setup-shortcut" href={item.shortcut.href}>
-                  {item.shortcut.label[t.locale]} <span aria-hidden="true">↗</span>
-                </a>
               </div>
             ))}
           </div>
@@ -878,22 +875,11 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
 
   .setup-detail-slot {
     position: relative;
-    min-height: 9rem;
+    min-height: 7.5rem;
     padding-bottom: 1rem;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-  }
-
-  .setup-shortcut {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
   }
 
   .setup-detail-idle[hidden],
@@ -1095,7 +1081,7 @@ const setupById = Object.fromEntries(setupItems.map((item) => [item.id, item])) 
     }
     .setup-detail-slot {
       justify-content: center;
-      min-height: 9.5rem;
+      min-height: 7.5rem;
     }
   }
 
