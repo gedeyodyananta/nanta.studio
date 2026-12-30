@@ -574,9 +574,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(about).toContainText("ATMOS");
     await expect(about).toContainText("exploring machine learning and AI");
     await expect(about).not.toContainText("AI Engineer");
-    await expect(page.locator("#home")).toContainText(
-      "Explore and book Bali’s natural attractions."
-    );
+    await expect(page.locator("#home")).toContainText("Explore Bali. Book nature trips.");
     await expect(page.locator("#work")).toContainText("University team project");
 
     // Single Resume action (EN: "View Resume", no Download button or "Résumé")
@@ -655,7 +653,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("#about .journey-list")).toContainText(
       "Sarjana Terapan Teknologi Rekayasa Perangkat Lunak"
     );
-    await expect(page.locator("#home")).toContainText("Jelajahi dan pesan tiket wisata alam Bali.");
+    await expect(page.locator("#home")).toContainText("Jelajahi dan pesan wisata alam Bali.");
     await expect(page.locator("#about .about-copy")).toContainText("program CHAT");
     await page.locator('[data-tool="laravel"]').click();
     await expect(page.locator('[data-note="laravel"]')).toBeVisible();
@@ -697,6 +695,9 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     const openBtn = page.locator("[data-menu-open]");
     const drawer = page.locator("[data-mobile-drawer]");
     await expect(page.locator("header .lang-switch")).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator("header .lang-switch [data-lang-link]")).toHaveText(["ID", "EN"]);
+    await page.setViewportSize({ width: 390, height: 844 });
     const theme = await page.locator("html").getAttribute("data-theme");
     await page.locator("[data-theme-toggle]").click();
     await expect(page.locator("html")).toHaveAttribute(
@@ -707,6 +708,7 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await openBtn.click();
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('.drawer-top [data-lang-link="id"]')).toBeVisible();
+    await expect(drawer.locator(".drawer-lang [data-lang-link]")).toHaveText(["ID", "EN"]);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(openBtn).toBeFocused();

@@ -44,7 +44,7 @@ export const id: Dictionary = {
     outdoorsLabel: "Alam · slot foto",
     outdoorsAria: "Placeholder foto alam, dapat digeser",
     workPrintTitle: "Bali Scenic",
-    workPrintCaption: "Jelajahi dan pesan tiket wisata alam Bali.",
+    workPrintCaption: "Jelajahi dan pesan wisata alam Bali.",
     workPrintAria: "Pratinjau proyek Bali Scenic, dapat digeser",
     atmosPrintTitle: "ATMOS",
     atmosPrintCaption: "Cuaca & kabut asap",

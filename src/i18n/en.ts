@@ -44,7 +44,7 @@ export const en: Dictionary = {
     outdoorsLabel: "Outdoors · photo slot",
     outdoorsAria: "Outdoors photo placeholder, draggable",
     workPrintTitle: "Bali Scenic",
-    workPrintCaption: "Explore and book Bali’s natural attractions.",
+    workPrintCaption: "Explore Bali. Book nature trips.",
     workPrintAria: "Bali Scenic project preview, draggable",
     atmosPrintTitle: "ATMOS",
     atmosPrintCaption: "Weather & haze",
