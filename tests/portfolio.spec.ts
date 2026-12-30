@@ -574,8 +574,10 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(about).toContainText("ATMOS");
     await expect(about).toContainText("exploring machine learning and AI");
     await expect(about).not.toContainText("AI Engineer");
-    await expect(page.locator("#home")).toContainText("Nature tourism platform");
-    await expect(page.locator("#work")).toContainText("PBL");
+    await expect(page.locator("#home")).toContainText(
+      "Explore and book Bali’s natural attractions."
+    );
+    await expect(page.locator("#work")).toContainText("University team project");
 
     // Single Resume action (EN: "View Resume", no Download button or "Résumé")
     const resumeLink = page.locator('#about a[href="/cv/CV_Nanta_EN.pdf"]');
@@ -653,8 +655,10 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await expect(page.locator("#about .journey-list")).toContainText(
       "Sarjana Terapan Teknologi Rekayasa Perangkat Lunak"
     );
-    await expect(page.locator("#home")).toContainText("Platform wisata alam");
+    await expect(page.locator("#home")).toContainText("Jelajahi dan pesan tiket wisata alam Bali.");
     await expect(page.locator("#about .about-copy")).toContainText("program CHAT");
+    await page.locator('[data-tool="laravel"]').click();
+    await expect(page.locator('[data-note="laravel"]')).toBeVisible();
     await expect(page.locator('[data-note="laravel"]')).toContainText("Framework PHP");
     const mainTextId = await page.locator("main").innerText();
     expect(mainTextId).not.toMatch(/[—–]/);
