@@ -35,7 +35,12 @@ const { rows, exploring } = workbench(t.locale);
         </div>
       ))}
     </div>
-    <aside class="workbench-rail" id="tool-note" aria-live="polite" aria-atomic="true" hidden>
+    <aside class="workbench-rail" id="tool-note" aria-live="polite" aria-atomic="true">
+      <p class="workbench-idle" data-workbench-idle>
+        {t.locale === "id"
+          ? "Pilih salah satu alat untuk melihat cara kupakai di proyek."
+          : "Select a tool to see how I use it across projects."}
+      </p>
       {rows
         .flatMap((row) => row.items)
         .map((item) => (
@@ -99,6 +104,7 @@ const { rows, exploring } = workbench(t.locale);
       const motion = matchMedia("(prefers-reduced-motion: no-preference)");
       const grid = this.querySelector<HTMLElement>(".workbench-grid")!;
       const rail = this.querySelector<HTMLElement>(".workbench-rail")!;
+      const idle = this.querySelector<HTMLElement>("[data-workbench-idle]");
       const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-tool]"));
       let current: HTMLButtonElement | undefined;
       let note: HTMLElement | undefined;
@@ -120,7 +126,8 @@ const { rows, exploring } = workbench(t.locale);
         current?.setAttribute("aria-pressed", "false");
         note?.setAttribute("hidden", "");
         current = btn;
-        rail.hidden = !btn;
+        if (idle) idle.hidden = Boolean(btn);
+        rail.hidden = !desktop.matches && !btn;
         position();
         if (!btn) return;
         btn.setAttribute("aria-pressed", "true");
@@ -136,9 +143,8 @@ const { rows, exploring } = workbench(t.locale);
           );
       };
       const reset = () => {
-        const first = buttons.find((btn) => !btn.closest(".index-row[hidden]"));
         grid.hidden = !this.querySelector(".index-row:not([hidden])");
-        select(desktop.matches ? first : undefined);
+        select(undefined);
         position();
       };
       buttons.forEach((btn) => {
@@ -316,6 +322,16 @@ const { rows, exploring } = workbench(t.locale);
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
+  }
+
+  .workbench-idle {
+    margin: 0;
+    padding: 1.1rem 0;
+    border-top: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
 
   .note-head {

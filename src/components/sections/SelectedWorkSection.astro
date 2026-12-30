@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import { ArrowUpRight, Maximize2, Monitor, Smartphone } from "@lucide/astro";
 import SubakContour from "../ui/SubakContour.astro";
-import { featuredProjects } from "../../data/projects";
+import { archiveProjects, featuredProjects } from "../../data/projects";
 import { githubReposUrl } from "../../data/site";
 import type { Dictionary } from "../../i18n/types";
 
@@ -15,8 +15,8 @@ const { t } = Astro.props;
 
 <section class="section-band work-section" id="work" data-work-sheet>
   <SubakContour variant="work" />
-  <div class="container-shell work-shell">
-    <div class="work-opener" data-work-reveal="head">
+  <div class="work-inner">
+    <div class="container-shell work-opener" data-work-reveal="head">
       <div class="opener-left">
         <h2 class="type-display section-title">{t.work.heading}</h2>
       </div>
@@ -26,6 +26,7 @@ const { t } = Astro.props;
       {featuredProjects.map((project, pIdx) => {
         const content = project.content[t.locale];
         const isReversed = pIdx % 2 === 1;
+        const isTelemetry = project.themeVariant === "telemetry";
         const desktopMedia = project.previews.desktop;
         const mobileMedia = project.previews.mobile;
         const groupName = `${project.id}-home`;
@@ -34,334 +35,307 @@ const { t } = Astro.props;
         return (
           <article
             class:list={[
-              "showcase-grid",
+              "project-band",
+              `variant-${project.themeVariant}`,
               `is-${project.id}`,
-              { "is-reversed": isReversed, "has-divider": pIdx > 0 },
+              { "is-reversed": isReversed, "is-first": pIdx === 0 },
             ]}
             id={project.id}
             data-project={project.id}
+            data-theme-variant={project.themeVariant}
           >
-            {/* Visual preview column with independent Desktop / Mobile switcher */}
-            <div class="showcase-visuals" data-preview-switch>
-              <div class="preview-toolbar">
-                <div
-                  class="preview-tablist"
-                  role="tablist"
-                  aria-label={`${t.work.previewLabel}: ${project.title}`}
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`${prefix}-preview-desktop`}
-                    aria-selected="true"
-                    aria-controls={`${prefix}-panel-desktop`}
-                    data-preview-btn="desktop"
-                    class="preview-tab type-meta"
+            <div class="container-shell showcase-grid">
+              {/* Visual preview column with independent Desktop / Mobile switcher */}
+              <div class="showcase-visuals" data-preview-switch>
+                <div class="preview-toolbar">
+                  <div
+                    class="preview-tablist"
+                    role="tablist"
+                    aria-label={`${t.work.previewLabel}: ${project.title}`}
                   >
-                    <Monitor size={14} stroke-width={2} aria-hidden="true" />
-                    <span>{t.work.previewDesktop}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`${prefix}-preview-mobile`}
-                    aria-selected="false"
-                    aria-controls={`${prefix}-panel-mobile`}
-                    tabindex="-1"
-                    data-preview-btn="mobile"
-                    class="preview-tab type-meta"
-                  >
-                    <Smartphone size={14} stroke-width={2} aria-hidden="true" />
-                    <span>{t.work.previewMobile}</span>
-                  </button>
-                </div>
-
-                <div class="opener-stamp">
-                  <span class="type-meta">{content.badge}</span>
-                </div>
-              </div>
-
-              <div class="showcase-mat" transition:name={`project-media-${project.id}`}>
-                <span class="mat-tape" aria-hidden="true" />
-
-                <div
-                  role="tabpanel"
-                  id={`${prefix}-panel-desktop`}
-                  aria-labelledby={`${prefix}-preview-desktop`}
-                  data-preview-panel="desktop"
-                  class="preview-panel"
-                >
-                  <button
-                    type="button"
-                    class="frame-trigger"
-                    data-lightbox-trigger
-                    data-lightbox-group={groupName}
-                    data-lightbox-title={`${project.title} · ${t.work.previewDesktop}`}
-                    data-lightbox-caption={content.devDesktopCaption}
-                    data-project-crop="desktop"
-                    style={`--focus-y: ${desktopMedia?.focusY ?? 50}%`}
-                    data-lightbox-src={desktopMedia?.src ?? ""}
-                    data-lightbox-alt={desktopMedia?.alt[t.locale] ?? content.devDesktopCaption}
-                    data-lightbox-placeholder={desktopMedia ? "false" : "true"}
-                    aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewDesktop}`}
-                  >
-                    {desktopMedia ? (
-                      desktopMedia.asset ? (
-                        <Image
-                          src={desktopMedia.asset}
-                          alt={desktopMedia.alt[t.locale]}
-                          widths={[480, 720, 960, 1280]}
-                          sizes="(min-width: 1024px) 620px, (min-width: 768px) 88vw, 92vw"
-                          format="webp"
-                          quality={90}
-                          loading="lazy"
-                          decoding="async"
-                          class="real-preview-img is-desktop-shot"
-                        />
-                      ) : (
-                        <img
-                          src={desktopMedia.src}
-                          width={desktopMedia.width}
-                          height={desktopMedia.height}
-                          alt={desktopMedia.alt[t.locale]}
-                          loading="lazy"
-                          class="real-preview-img is-desktop-shot"
-                        />
-                      )
-                    ) : (
-                      <div
-                        class:list={[
-                          "frame-desktop dev-slot",
-                          { "is-atmos-slot": project.id === "atmos" },
-                        ]}
-                      >
-                        <div class="frame-top">
-                          <span class="dev-slot-tag">{content.devDesktopLabel}</span>
-                        </div>
-
-                        {project.id === "atmos" ? (
-                          <div class="atmos-art" aria-hidden="true">
-                            <div class="at-top">
-                              <span class="at-temp"></span>
-                              <span class="at-aqi"></span>
-                            </div>
-                            <div class="at-bars">
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                            </div>
-                          </div>
-                        ) : (
-                          <p class="booking-path">
-                            {t.locale === "id"
-                              ? "Cari destinasi → Cek tiket → Pesan"
-                              : "Find a destination → Check tickets → Book"}
-                          </p>
-                        )}
-
-                        <div class="frame-bottom">
-                          <p class="frame-caption">{content.devDesktopCaption}</p>
-                          <span class="expand-hint type-meta" aria-hidden="true">
-                            <Maximize2 size={13} stroke-width={2} />
-                            <span>{t.work.openLightbox}</span>
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </button>
-                </div>
-
-                <div
-                  role="tabpanel"
-                  id={`${prefix}-panel-mobile`}
-                  aria-labelledby={`${prefix}-preview-mobile`}
-                  data-preview-panel="mobile"
-                  class="preview-panel"
-                  hidden
-                >
-                  <div class="mobile-stage">
-                    <div class="mobile-triptych">
-                      {mobileMedia.length > 0
-                        ? mobileMedia.slice(0, 3).map((shot, idx) => {
-                            const slideTitle = `${project.title} · ${t.work.previewMobile} ${idx + 1}`;
-                            const slideCaption =
-                              shot.caption?.[t.locale] ?? content.devMobileCaption;
-                            return (
-                              <button
-                                type="button"
-                                class:list={["frame-trigger mobile-shot-card", `pos-${idx}`]}
-                                data-lightbox-trigger
-                                data-lightbox-group={groupName}
-                                data-lightbox-title={slideTitle}
-                                data-lightbox-caption={slideCaption}
-                                data-project-crop="phone"
-                                style={`--focus-y: ${shot?.focusY ?? 50}%`}
-                                data-lightbox-src={shot.src}
-                                data-lightbox-alt={shot.alt[t.locale]}
-                                data-lightbox-placeholder="false"
-                                aria-label={`${t.work.openLightbox}: ${slideTitle}`}
-                              >
-                                {shot.asset ? (
-                                  <Image
-                                    src={shot.asset}
-                                    alt={shot.alt[t.locale]}
-                                    widths={[180, 320, 480, 640]}
-                                    sizes="(min-width: 1024px) 190px, (min-width: 640px) 26vw, 28vw"
-                                    format="webp"
-                                    quality={90}
-                                    loading="lazy"
-                                    decoding="async"
-                                    class="real-preview-img is-mobile-shot"
-                                  />
-                                ) : (
-                                  <img
-                                    src={shot.src}
-                                    width={shot.width}
-                                    height={shot.height}
-                                    alt={shot.alt[t.locale]}
-                                    loading="lazy"
-                                    class="real-preview-img is-mobile-shot"
-                                  />
-                                )}
-                              </button>
-                            );
-                          })
-                        : [0, 1, 2].map((idx) => (
-                            <button
-                              type="button"
-                              class:list={["frame-trigger mobile-shot-card", `pos-${idx}`]}
-                              data-lightbox-trigger
-                              data-lightbox-group={groupName}
-                              data-lightbox-title={`${project.title} · ${t.work.previewMobile} ${idx + 1}`}
-                              data-lightbox-caption={content.devMobileCaption}
-                              data-lightbox-src=""
-                              data-lightbox-alt={content.devMobileCaption}
-                              data-lightbox-placeholder="true"
-                              aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewMobile} ${idx + 1}`}
-                            >
-                              <div class="frame-mobile-single dev-slot">
-                                {idx === 1 && (
-                                  <span class="dev-slot-tag">{content.devMobileLabel}</span>
-                                )}
-                                <div class="wf-mobile-lines" aria-hidden="true">
-                                  <span class="wf-m-block" />
-                                  <span class="wf-m-line" />
-                                  <span class="wf-m-line is-short" />
-                                  <span class="wf-m-block is-mini" />
-                                </div>
-                                {idx === 1 && (
-                                  <p class="frame-caption">{content.devMobileCaption}</p>
-                                )}
-                              </div>
-                            </button>
-                          ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Narrative + interactive chapter tabs */}
-            <div class="showcase-body">
-              <p class="project-tagline">{content.tagline}</p>
-
-              <h3 class="project-title font-display">{project.title}</h3>
-              <p class="type-lead project-summary">{content.summary}</p>
-
-              <dl class="project-meta-strip">
-                {content.meta.slice(0, 3).map((m) => (
-                  <div>
-                    <dt class="meta-k type-meta">{m.label}</dt>
-                    <dd class="meta-v">{m.value}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              {content.callout && <p class="sandbox-note">{content.callout}</p>}
-
-              <div class="chapter-widget" data-chapter-tabs>
-                <div
-                  class="chapter-tablist"
-                  role="tablist"
-                  aria-label={
-                    t.locale === "id" ? `Bab ${project.title}` : `${project.title} chapters`
-                  }
-                >
-                  {content.chapters.map((chapter, index) => (
                     <button
                       type="button"
                       role="tab"
-                      class="chapter-tab type-meta"
-                      id={`${prefix}-tab-${chapter.id}`}
-                      aria-controls={`${prefix}-panel-${chapter.id}`}
-                      aria-selected={index === 0 ? "true" : "false"}
-                      tabindex={index === 0 ? 0 : -1}
-                      data-tab-target={`${prefix}-${chapter.id}`}
+                      id={`${prefix}-preview-desktop`}
+                      aria-selected="true"
+                      aria-controls={`${prefix}-panel-desktop`}
+                      data-preview-btn="desktop"
+                      class="preview-tab type-meta"
                     >
-                      {chapter.label}
+                      <Monitor size={14} stroke-width={2} aria-hidden="true" />
+                      <span>{t.work.previewDesktop}</span>
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`${prefix}-preview-mobile`}
+                      aria-selected="false"
+                      aria-controls={`${prefix}-panel-mobile`}
+                      tabindex="-1"
+                      data-preview-btn="mobile"
+                      class="preview-tab type-meta"
+                    >
+                      <Smartphone size={14} stroke-width={2} aria-hidden="true" />
+                      <span>{t.work.previewMobile}</span>
+                    </button>
+                  </div>
+
+                  <span class="project-badge">{content.badge}</span>
                 </div>
 
-                <div class="chapter-panels">
-                  {content.chapters.map((chapter, index) => (
+                <div class="mat-wrap">
+                  {!isTelemetry && <span class="editorial-offset-mat" aria-hidden="true" />}
+                  <div class="showcase-mat" transition:name={`project-media-${project.id}`}>
                     <div
                       role="tabpanel"
-                      class="chapter-panel"
-                      id={`${prefix}-panel-${chapter.id}`}
-                      aria-labelledby={`${prefix}-tab-${chapter.id}`}
-                      hidden={index !== 0}
-                      data-tab-panel={`${prefix}-${chapter.id}`}
+                      id={`${prefix}-panel-desktop`}
+                      aria-labelledby={`${prefix}-preview-desktop`}
+                      data-preview-panel="desktop"
+                      class="preview-panel"
                     >
-                      <h4 class="type-subheading chapter-heading">{chapter.heading}</h4>
-                      <p class="type-body chapter-body">{chapter.body}</p>
-                      {chapter.id === "stack" && (
-                        <ul class="stack-list" aria-label={content.stackHeading}>
-                          {project.stack.map((item) => (
-                            <li class="stack-item type-meta">{item}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {chapter.note && <p class="chapter-note type-meta">{chapter.note}</p>}
+                      <button
+                        type="button"
+                        class="frame-trigger"
+                        data-lightbox-trigger
+                        data-lightbox-group={groupName}
+                        data-lightbox-title={`${project.title} ${t.work.previewDesktop}`}
+                        data-lightbox-caption={content.devDesktopCaption}
+                        data-project-crop="desktop"
+                        style={`--focus-y: ${desktopMedia?.focusY ?? 50}%`}
+                        data-lightbox-src={desktopMedia?.src ?? ""}
+                        data-lightbox-alt={desktopMedia?.alt[t.locale] ?? content.devDesktopCaption}
+                        data-lightbox-placeholder={desktopMedia ? "false" : "true"}
+                        aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewDesktop}`}
+                      >
+                        {desktopMedia ? (
+                          desktopMedia.asset ? (
+                            <Image
+                              src={desktopMedia.asset}
+                              alt={desktopMedia.alt[t.locale]}
+                              widths={[480, 720, 960, 1280]}
+                              sizes="(min-width: 1024px) 680px, (min-width: 768px) 88vw, 92vw"
+                              format="webp"
+                              quality={92}
+                              loading="lazy"
+                              decoding="async"
+                              class="real-preview-img is-desktop-shot"
+                            />
+                          ) : (
+                            <img
+                              src={desktopMedia.src}
+                              width={desktopMedia.width}
+                              height={desktopMedia.height}
+                              alt={desktopMedia.alt[t.locale]}
+                              loading="lazy"
+                              class="real-preview-img is-desktop-shot"
+                            />
+                          )
+                        ) : (
+                          <div
+                            class:list={[
+                              "frame-desktop dev-slot",
+                              { "is-atmos-slot": isTelemetry },
+                            ]}
+                          >
+                            <div class="frame-top">
+                              <span class="dev-slot-tag">{content.devDesktopLabel}</span>
+                            </div>
+                            <div class="frame-bottom">
+                              <p class="frame-caption">{content.devDesktopCaption}</p>
+                              <span class="expand-hint type-meta" aria-hidden="true">
+                                <Maximize2 size={13} stroke-width={2} />
+                                <span>{t.work.openLightbox}</span>
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </button>
                     </div>
-                  ))}
+
+                    <div
+                      role="tabpanel"
+                      id={`${prefix}-panel-mobile`}
+                      aria-labelledby={`${prefix}-preview-mobile`}
+                      data-preview-panel="mobile"
+                      class="preview-panel"
+                      hidden
+                    >
+                      <div class="mobile-stage">
+                        <div class="mobile-triptych">
+                          {mobileMedia.length > 0
+                            ? mobileMedia.slice(0, 3).map((shot, idx) => {
+                                const slideTitle = `${project.title} ${t.work.previewMobile} ${idx + 1}`;
+                                const slideCaption =
+                                  shot.caption?.[t.locale] ?? content.devMobileCaption;
+                                return (
+                                  <button
+                                    type="button"
+                                    class:list={["frame-trigger mobile-shot-card", `pos-${idx}`]}
+                                    data-lightbox-trigger
+                                    data-lightbox-group={groupName}
+                                    data-lightbox-title={slideTitle}
+                                    data-lightbox-caption={slideCaption}
+                                    data-project-crop="phone"
+                                    style={`--focus-y: ${shot?.focusY ?? 50}%`}
+                                    data-lightbox-src={shot.src}
+                                    data-lightbox-alt={shot.alt[t.locale]}
+                                    data-lightbox-placeholder="false"
+                                    aria-label={`${t.work.openLightbox}: ${slideTitle}`}
+                                  >
+                                    {shot.asset ? (
+                                      <Image
+                                        src={shot.asset}
+                                        alt={shot.alt[t.locale]}
+                                        widths={[180, 320, 480, 640]}
+                                        sizes="(min-width: 1024px) 190px, (min-width: 640px) 26vw, 28vw"
+                                        format="webp"
+                                        quality={90}
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="real-preview-img is-mobile-shot"
+                                      />
+                                    ) : (
+                                      <img
+                                        src={shot.src}
+                                        width={shot.width}
+                                        height={shot.height}
+                                        alt={shot.alt[t.locale]}
+                                        loading="lazy"
+                                        class="real-preview-img is-mobile-shot"
+                                      />
+                                    )}
+                                  </button>
+                                );
+                              })
+                            : [0, 1, 2].map((idx) => (
+                                <button
+                                  type="button"
+                                  class:list={["frame-trigger mobile-shot-card", `pos-${idx}`]}
+                                  data-lightbox-trigger
+                                  data-lightbox-group={groupName}
+                                  data-lightbox-title={`${project.title} ${t.work.previewMobile} ${idx + 1}`}
+                                  data-lightbox-caption={content.devMobileCaption}
+                                  data-lightbox-src=""
+                                  data-lightbox-alt={content.devMobileCaption}
+                                  data-lightbox-placeholder="true"
+                                  aria-label={`${t.work.openLightbox}: ${project.title} ${t.work.previewMobile} ${idx + 1}`}
+                                >
+                                  <div class="frame-mobile-single dev-slot">
+                                    {idx === 1 && (
+                                      <span class="dev-slot-tag">{content.devMobileLabel}</span>
+                                    )}
+                                  </div>
+                                </button>
+                              ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div class="work-cta-row">
-                <a href={project.slug[t.locale]} class="editorial-link" data-magnetic>
-                  <span>{content.readCaseStudy}</span>
-                  <ArrowUpRight size={19} stroke-width={1.9} aria-hidden="true" />
-                </a>
+              {/* Narrative + interactive chapter tabs */}
+              <div class="showcase-body">
+                <p class="project-tagline">{content.tagline}</p>
 
-                {project.demoUrl && content.liveDemoLabel && (
-                  <a
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="secondary-link type-meta"
-                  >
-                    <span>{content.liveDemoLabel}</span>
-                    <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
-                  </a>
-                )}
+                <h3 class="project-title font-display">{project.title}</h3>
+                <p class="type-lead project-summary">{content.summary}</p>
 
-                {project.repoUrl && content.repoLabel && (
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="secondary-link type-meta"
+                <dl class="project-meta-strip">
+                  {content.meta.slice(0, 3).map((m) => (
+                    <div>
+                      <dt class="meta-k">{m.label}</dt>
+                      <dd class="meta-v">{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                {content.callout && <p class="sandbox-note">{content.callout}</p>}
+
+                <div class="chapter-widget" data-chapter-tabs>
+                  <div
+                    class="chapter-tablist"
+                    role="tablist"
+                    aria-label={
+                      t.locale === "id" ? `Bab ${project.title}` : `${project.title} chapters`
+                    }
                   >
-                    <span>{content.repoLabel}</span>
-                    <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                    {content.chapters.map((chapter, index) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        class="chapter-tab"
+                        id={`${prefix}-tab-${chapter.id}`}
+                        aria-controls={`${prefix}-panel-${chapter.id}`}
+                        aria-selected={index === 0 ? "true" : "false"}
+                        tabindex={index === 0 ? 0 : -1}
+                        data-tab-target={`${prefix}-${chapter.id}`}
+                      >
+                        {chapter.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div class="chapter-panels">
+                    {content.chapters.map((chapter, index) => (
+                      <div
+                        role="tabpanel"
+                        class="chapter-panel"
+                        id={`${prefix}-panel-${chapter.id}`}
+                        aria-labelledby={`${prefix}-tab-${chapter.id}`}
+                        hidden={index !== 0}
+                        data-tab-panel={`${prefix}-${chapter.id}`}
+                      >
+                        <h4 class="type-subheading chapter-heading">{chapter.heading}</h4>
+                        <p class="type-body chapter-body">{chapter.body}</p>
+                        {chapter.id === "stack" && (
+                          <ul class="stack-list" aria-label={content.stackHeading}>
+                            {project.stack.map((item) => (
+                              <li class="stack-item type-meta">{item}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {chapter.note && <p class="chapter-note type-meta">{chapter.note}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="work-cta-row">
+                  <a
+                    href={project.slug[t.locale]}
+                    class="editorial-link"
+                    data-magnetic
+                    data-project-nav={project.id}
+                  >
+                    <span>{content.readCaseStudy}</span>
+                    <ArrowUpRight size={19} stroke-width={1.9} aria-hidden="true" />
                   </a>
-                )}
+
+                  {project.demoUrl && content.liveDemoLabel && (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="secondary-link"
+                    >
+                      <span>{content.liveDemoLabel}</span>
+                      <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                    </a>
+                  )}
+
+                  {project.repoUrl && content.repoLabel && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="secondary-link"
+                    >
+                      <span>{content.repoLabel}</span>
+                      <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </article>
@@ -369,16 +343,32 @@ const { t } = Astro.props;
       })}
     </div>
 
-    <div class="more-github-row hairline-t">
-      <a
-        href={githubReposUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="more-github-link type-meta"
-      >
-        <span>{t.work.moreOnGithub}</span>
-        <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
-      </a>
+    <div class="container-shell">
+      {archiveProjects.length > 0 && (
+        <details class="archive-drawer">
+          <summary class="archive-summary font-display">
+            <span>{t.locale === "id" ? "Proyek lainnya" : "More selected projects"}</span>
+            <span class="archive-count type-meta">{archiveProjects.length}</span>
+          </summary>
+          <ul class="archive-list">
+            {archiveProjects.map((item) => (
+              <li class="archive-row">
+                <a href={item.slug[t.locale]} class="archive-link" data-project-nav={item.id}>
+                  <span class="font-display archive-title">{item.title}</span>
+                  <span class="archive-tag">{item.content[t.locale].tagline}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div class="more-github-row hairline-t">
+        <a href={githubReposUrl} target="_blank" rel="noopener noreferrer" class="more-github-link">
+          <span>{t.work.moreOnGithub}</span>
+          <ArrowUpRight size={14} stroke-width={2} aria-hidden="true" />
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -388,18 +378,21 @@ const { t } = Astro.props;
     position: relative;
     z-index: 3;
     padding-top: max(6rem, var(--section-space));
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
     /* The SVG supplies the first strip of paper, including its irregular edge. */
     background: linear-gradient(transparent 48px, var(--bg) 48px);
     overflow-x: clip;
   }
 
-  .work-shell {
+  .work-inner {
     position: relative;
     z-index: 1;
   }
 
   .work-opener {
-    margin-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
   }
 
   .opener-left {
@@ -412,7 +405,7 @@ const { t } = Astro.props;
     margin: 0;
     font-family: var(--font-body);
     font-size: 0.92rem;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--accent);
   }
 
@@ -423,26 +416,116 @@ const { t } = Astro.props;
   .projects-stack {
     display: flex;
     flex-direction: column;
-    gap: clamp(2.75rem, 7vw, 6rem);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .project-band {
+    padding-block: clamp(2.25rem, 5vw, 4rem);
+  }
+
+  .project-band.is-first {
+    padding-top: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  /* Telemetry theme variant (e.g. ATMOS) — full-bleed bold dark broadsheet with amber haze line */
+  .project-band.variant-telemetry {
+    background-color: var(--band-telemetry-bg);
+    color: var(--band-telemetry-ink);
+    border-top: 3px solid var(--band-telemetry-accent);
+  }
+
+  .variant-telemetry :focus-visible {
+    outline-color: var(--band-telemetry-accent);
+  }
+
+  .variant-telemetry .project-tagline {
+    color: var(--band-telemetry-accent);
+    font-size: 0.95rem;
+  }
+
+  .variant-telemetry .project-title,
+  .variant-telemetry .meta-v,
+  .variant-telemetry .chapter-heading,
+  .variant-telemetry .editorial-link {
+    color: var(--band-telemetry-ink);
+  }
+
+  .variant-telemetry .project-summary,
+  .variant-telemetry .meta-k,
+  .variant-telemetry .chapter-body,
+  .variant-telemetry .sandbox-note,
+  .variant-telemetry .secondary-link,
+  .variant-telemetry .project-badge,
+  .variant-telemetry .chapter-tab {
+    color: var(--band-telemetry-muted);
+  }
+
+  .variant-telemetry .project-meta-strip,
+  .variant-telemetry .chapter-tablist {
+    border-color: var(--band-telemetry-border);
+  }
+
+  .variant-telemetry .sandbox-note {
+    border-inline-start-color: var(--band-telemetry-accent);
+  }
+
+  .variant-telemetry .chapter-tab[aria-selected="true"],
+  .variant-telemetry .chapter-tab:hover {
+    color: var(--band-telemetry-ink);
+  }
+
+  .variant-telemetry .chapter-tab::after,
+  .variant-telemetry .editorial-link {
+    border-bottom-color: var(--band-telemetry-accent);
+  }
+
+  .variant-telemetry .chapter-tab::after {
+    background-color: var(--band-telemetry-accent);
+  }
+
+  .variant-telemetry .editorial-link:hover,
+  .variant-telemetry .secondary-link:hover {
+    color: var(--band-telemetry-accent);
+  }
+
+  .variant-telemetry .mobile-stage {
+    background-color: rgba(244, 241, 234, 0.06);
+  }
+
+  .variant-telemetry .preview-tablist {
+    background-color: rgba(244, 241, 234, 0.08);
+    border-color: var(--band-telemetry-border);
+  }
+
+  .variant-telemetry .preview-tab {
+    color: var(--band-telemetry-muted);
+    font-weight: 600;
+  }
+
+  .variant-telemetry .preview-tab[aria-selected="true"] {
+    background-color: var(--band-telemetry-accent);
+    color: #11130e;
+    font-weight: 700;
+  }
+
+  .variant-telemetry .stack-item {
+    background-color: rgba(244, 241, 234, 0.08);
+    border-color: var(--band-telemetry-border);
+    color: var(--band-telemetry-ink);
   }
 
   .showcase-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: clamp(2.25rem, 5vw, 4.5rem);
-    align-items: start;
-  }
-
-  .showcase-grid.has-divider {
-    position: relative;
-    padding-top: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
   }
 
   .showcase-visuals {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 1.55rem;
+    gap: 1.25rem;
     min-width: 0;
   }
 
@@ -455,6 +538,7 @@ const { t } = Astro.props;
   }
 
   .preview-tablist {
+    position: relative;
     display: inline-flex;
     align-items: center;
     padding: 3px;
@@ -464,6 +548,8 @@ const { t } = Astro.props;
   }
 
   .preview-tab {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -473,6 +559,8 @@ const { t } = Astro.props;
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
     font-weight: 500;
     transition:
       background-color var(--interface-feedback),
@@ -488,52 +576,70 @@ const { t } = Astro.props;
     color: var(--bg);
   }
 
-  .opener-stamp {
-    position: relative;
-    padding: 0.45rem 0.85rem;
-    background-color: var(--surface-elevated);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    box-shadow: var(--shadow-sticker);
-    transform: rotate(-2deg);
-    color: var(--text-primary);
+  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"] {
+    background-color: transparent;
   }
 
-  .is-atmos .opener-stamp {
-    transform: rotate(2deg);
+  .variant-telemetry
+    .preview-tablist:global(.has-sliding-indicator)
+    .preview-tab[aria-selected="true"] {
+    background-color: transparent;
+  }
+
+  .variant-telemetry .preview-tablist :global([data-sliding-pill]) {
+    background-color: var(--band-telemetry-accent);
+  }
+
+  .project-badge {
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .mat-wrap {
+    position: relative;
+  }
+
+  .editorial-offset-mat {
+    position: absolute;
+    inset: -12px 16px 16px -12px;
+    background-color: var(--surface);
+    border-radius: 16px;
+    z-index: 0;
+    pointer-events: none;
+    transform: rotate(-1.2deg);
+    transition: transform var(--paper-settle);
+  }
+
+  .mat-wrap:hover .editorial-offset-mat,
+  .mat-wrap:focus-within .editorial-offset-mat {
+    transform: rotate(0deg);
   }
 
   .showcase-mat {
     position: relative;
+    z-index: 1;
     padding: 0;
     background-color: var(--surface-elevated);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: 12px;
+    overflow: hidden;
     box-shadow: var(--shadow-frame);
-    transform: rotate(-1deg);
+    view-transition-class: project-media;
   }
 
-  .is-atmos .showcase-mat {
-    transform: rotate(1.1deg);
+  .showcase-mat:hover,
+  .showcase-mat:focus-within {
+    box-shadow: var(--shadow-frame);
   }
 
-  .mat-tape {
-    position: absolute;
-    top: -11px;
-    left: 2.2rem;
-    width: 68px;
-    height: 19px;
-    background-color: var(--sand-soft);
-    border: 1px solid color-mix(in srgb, var(--sand) 42%, transparent);
-    transform: rotate(-5deg);
-    border-radius: 2px;
-    z-index: 3;
-  }
-
-  .is-atmos .mat-tape {
-    left: auto;
-    right: 2.2rem;
-    transform: rotate(6deg);
+  .variant-telemetry .showcase-mat {
+    border-radius: 3px;
+    border-color: var(--band-telemetry-border);
+    background-color: #10110e;
+    box-shadow: none;
+    transform: none;
   }
 
   .preview-panel[hidden] {
@@ -800,6 +906,36 @@ const { t } = Astro.props;
     min-width: 0;
   }
 
+  @media (max-width: 767px) {
+    .showcase-body {
+      gap: 0.85rem;
+    }
+
+    .project-summary {
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .project-meta-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem 1rem;
+      padding-block: 0.75rem;
+    }
+
+    .project-meta-strip > div:last-child {
+      grid-column: span 2;
+    }
+
+    .meta-v {
+      font-size: 0.86rem;
+    }
+
+    .sandbox-note {
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+  }
+
   .project-title {
     margin: 0;
     font-size: clamp(2.6rem, 5.8vw, 4.8rem);
@@ -825,9 +961,10 @@ const { t } = Astro.props;
 
   .meta-k {
     display: block;
+    font-family: var(--font-body);
     color: var(--text-secondary);
-    text-transform: uppercase;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
+    font-weight: 500;
   }
 
   .meta-v {
@@ -854,6 +991,7 @@ const { t } = Astro.props;
   }
 
   .chapter-tablist {
+    position: relative;
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -861,6 +999,14 @@ const { t } = Astro.props;
     -webkit-overflow-scrolling: touch;
     gap: 0.25rem 0.65rem;
     border-bottom: 1px solid var(--border);
+  }
+
+  .chapter-tablist:global(.has-sliding-indicator) .chapter-tab::after {
+    opacity: 0;
+  }
+
+  .variant-telemetry .chapter-tablist :global([data-sliding-bar]) {
+    background-color: var(--band-telemetry-accent);
   }
 
   .chapter-tablist::-webkit-scrollbar {
@@ -876,6 +1022,8 @@ const { t } = Astro.props;
     border: none;
     background: transparent;
     color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
     font-weight: 500;
     white-space: nowrap;
     transition: color 170ms var(--ease-out-expo);
@@ -905,6 +1053,21 @@ const { t } = Astro.props;
 
   .chapter-tab[aria-selected="true"]::after {
     transform: scaleX(1);
+  }
+
+  @media (max-width: 359px) {
+    .chapter-tablist {
+      gap: 0.15rem 0.35rem;
+    }
+
+    .chapter-tab {
+      padding-inline: 0.35rem;
+    }
+
+    .chapter-tab::after {
+      left: 0.35rem;
+      right: 0.35rem;
+    }
   }
 
   .chapter-panels,
@@ -994,9 +1157,86 @@ const { t } = Astro.props;
     color: var(--accent);
   }
 
-  .more-github-row {
+  .archive-drawer {
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
-    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .archive-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: 0.85rem;
+    list-style: none;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .archive-summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--accent);
+    margin-inline-start: auto;
+    transition: transform 220ms var(--paper-ease);
+  }
+
+  .archive-drawer[open] .archive-summary::after {
+    transform: rotate(45deg);
+  }
+
+  .archive-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .archive-count {
+    color: var(--accent);
+    margin-inline-end: 0.5rem;
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 1rem;
+  }
+
+  .archive-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .archive-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    min-height: 48px;
+    padding-block: 0.7rem;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+
+  .archive-link:hover .archive-title {
+    color: var(--accent);
+  }
+
+  .archive-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .archive-tag {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .more-github-row {
+    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+    padding-top: 0.75rem;
     display: flex;
   }
 
@@ -1005,9 +1245,11 @@ const { t } = Astro.props;
     align-items: center;
     gap: 0.35rem;
     min-height: 44px;
+    font-family: var(--font-body);
     color: var(--accent);
-    font-size: clamp(0.875rem, 1vw, 0.9375rem);
-    font-weight: 500;
+    font-size: 0.94rem;
+    font-weight: 600;
+    text-decoration: none;
     transition: color 170ms var(--ease-out-expo);
   }
 
@@ -1022,24 +1264,19 @@ const { t } = Astro.props;
 
   @media (min-width: 1024px) {
     .showcase-grid {
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.92fr);
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
     }
 
-    .showcase-grid.is-reversed {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);
+    .project-band.is-reversed .showcase-grid {
+      grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
     }
 
-    .showcase-grid.is-reversed .showcase-visuals {
+    .project-band.is-reversed .showcase-visuals {
       order: 2;
     }
 
-    .showcase-grid.is-reversed .showcase-body {
+    .project-band.is-reversed .showcase-body {
       order: 1;
-    }
-
-    .showcase-visuals {
-      position: sticky;
-      top: calc(var(--header-height) + 2.5rem);
     }
   }
 </style>

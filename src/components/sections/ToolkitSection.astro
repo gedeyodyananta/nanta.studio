@@ -84,12 +84,17 @@ const tabs: Array<{ id: "all" | ToolkitCategory; label: string }> = [
   }
 
   .toolkit-tablist {
+    position: relative;
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     gap: 0.3rem 0.9rem;
+  }
+
+  .toolkit-tablist:global(.has-sliding-indicator) .toolkit-tab::after {
+    opacity: 0;
   }
 
   .toolkit-tablist::-webkit-scrollbar {
