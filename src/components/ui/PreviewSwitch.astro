@@ -1,0 +1,90 @@
+---
+import { Monitor, Smartphone } from "@lucide/astro";
+
+interface Props {
+  prefix: string;
+  label: string;
+  desktopLabel: string;
+  mobileLabel: string;
+}
+
+const { prefix, label, desktopLabel, mobileLabel } = Astro.props;
+---
+
+<div class="preview-tablist" role="tablist" aria-label={label}>
+  <button
+    type="button"
+    role="tab"
+    id={`${prefix}-preview-desktop`}
+    aria-selected="true"
+    aria-controls={`${prefix}-panel-desktop`}
+    data-preview-btn="desktop"
+    class="preview-tab type-meta"
+  >
+    <Monitor size={14} stroke-width={2} aria-hidden="true" />
+    <span>{desktopLabel}</span>
+  </button>
+  <button
+    type="button"
+    role="tab"
+    id={`${prefix}-preview-mobile`}
+    aria-selected="false"
+    aria-controls={`${prefix}-panel-mobile`}
+    tabindex="-1"
+    data-preview-btn="mobile"
+    class="preview-tab type-meta"
+  >
+    <Smartphone size={14} stroke-width={2} aria-hidden="true" />
+    <span>{mobileLabel}</span>
+  </button>
+</div>
+
+<style>
+  .preview-tablist {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background-color: var(--preview-track-bg, var(--surface));
+    border: 1px solid var(--preview-track-border, var(--border));
+    overflow: hidden;
+  }
+
+  .preview-tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--preview-ink, var(--text-secondary));
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .preview-tab:hover {
+    color: var(--preview-hover-ink, var(--text-primary));
+  }
+
+  .preview-tab[aria-selected="true"],
+  .preview-tab[aria-selected="true"]:hover {
+    background-color: var(--preview-pill-bg, var(--text-primary));
+    color: var(--preview-active-ink, var(--bg));
+  }
+
+  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"],
+  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"]:hover {
+    background-color: transparent;
+  }
+
+  .preview-tablist :global([data-sliding-pill]) {
+    background-color: var(--preview-pill-bg, var(--text-primary));
+  }
+</style>

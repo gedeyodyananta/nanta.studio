@@ -993,7 +993,11 @@ function attachSlidingIndicator(
     });
   };
 
+  let lastContainerWidth = container.offsetWidth;
   const ro = new ResizeObserver(() => {
+    const nextWidth = container.offsetWidth;
+    if (Math.abs(nextWidth - lastContainerWidth) < 0.5) return;
+    lastContainerWidth = nextWidth;
     if (currentTarget) move(currentTarget, true);
   });
   ro.observe(container);

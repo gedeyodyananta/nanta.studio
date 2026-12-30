@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowUpRight, Maximize2, Monitor, Smartphone } from "@lucide/astro";
+import { ArrowUpRight, Maximize2 } from "@lucide/astro";
+import PreviewSwitch from "../ui/PreviewSwitch.astro";
 import SubakContour from "../ui/SubakContour.astro";
 import { archiveProjects, featuredProjects } from "../../data/projects";
 import { githubReposUrl } from "../../data/site";
@@ -48,37 +49,12 @@ const { t } = Astro.props;
               {/* Visual preview column with independent Desktop / Mobile switcher */}
               <div class="showcase-visuals" data-preview-switch>
                 <div class="preview-toolbar">
-                  <div
-                    class="preview-tablist"
-                    role="tablist"
-                    aria-label={`${t.work.previewLabel}: ${project.title}`}
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      id={`${prefix}-preview-desktop`}
-                      aria-selected="true"
-                      aria-controls={`${prefix}-panel-desktop`}
-                      data-preview-btn="desktop"
-                      class="preview-tab type-meta"
-                    >
-                      <Monitor size={14} stroke-width={2} aria-hidden="true" />
-                      <span>{t.work.previewDesktop}</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      id={`${prefix}-preview-mobile`}
-                      aria-selected="false"
-                      aria-controls={`${prefix}-panel-mobile`}
-                      tabindex="-1"
-                      data-preview-btn="mobile"
-                      class="preview-tab type-meta"
-                    >
-                      <Smartphone size={14} stroke-width={2} aria-hidden="true" />
-                      <span>{t.work.previewMobile}</span>
-                    </button>
-                  </div>
+                  <PreviewSwitch
+                    prefix={prefix}
+                    label={`${t.work.previewLabel}: ${project.title}`}
+                    desktopLabel={t.work.previewDesktop}
+                    mobileLabel={t.work.previewMobile}
+                  />
 
                   <span class="project-badge">{content.badge}</span>
                 </div>
@@ -492,25 +468,13 @@ const { t } = Astro.props;
     background-color: rgba(244, 241, 234, 0.06);
   }
 
-  .variant-telemetry .preview-tablist {
-    background-color: rgba(244, 241, 234, 0.08);
-    border-color: var(--band-telemetry-border);
-  }
-
-  .variant-telemetry .preview-tab {
-    color: var(--band-telemetry-muted);
-    font-weight: 600;
-  }
-
-  .variant-telemetry .preview-tab:hover {
-    color: var(--band-telemetry-ink);
-  }
-
-  .variant-telemetry .preview-tab[aria-selected="true"],
-  .variant-telemetry .preview-tab[aria-selected="true"]:hover {
-    background-color: var(--band-telemetry-accent);
-    color: #11130e;
-    font-weight: 700;
+  .variant-telemetry {
+    --preview-track-bg: rgba(244, 241, 234, 0.08);
+    --preview-track-border: var(--band-telemetry-border);
+    --preview-ink: var(--band-telemetry-muted);
+    --preview-hover-ink: var(--band-telemetry-ink);
+    --preview-pill-bg: var(--band-telemetry-accent);
+    --preview-active-ink: #11130e;
   }
 
   .variant-telemetry .stack-item {
@@ -540,60 +504,6 @@ const { t } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-  }
-
-  .preview-tablist {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 3px;
-    border-radius: var(--radius-pill);
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    overflow: hidden;
-  }
-
-  .preview-tab {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    padding: 0 0.95rem;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: var(--font-body);
-    font-size: 0.86rem;
-    font-weight: 500;
-    transition: color 180ms var(--ease-out-expo);
-  }
-
-  .preview-tab:hover {
-    color: var(--text-primary);
-  }
-
-  .preview-tab[aria-selected="true"],
-  .preview-tab[aria-selected="true"]:hover {
-    background-color: var(--text-primary);
-    color: var(--bg);
-  }
-
-  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"],
-  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"]:hover,
-  .variant-telemetry
-    .preview-tablist:global(.has-sliding-indicator)
-    .preview-tab[aria-selected="true"],
-  .variant-telemetry
-    .preview-tablist:global(.has-sliding-indicator)
-    .preview-tab[aria-selected="true"]:hover {
-    background-color: transparent;
-  }
-
-  .variant-telemetry .preview-tablist :global([data-sliding-pill]) {
-    background-color: var(--band-telemetry-accent);
   }
 
   .project-badge {
