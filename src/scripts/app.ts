@@ -1008,30 +1008,46 @@ function attachSlidingIndicator(
 }
 
 function setupHeaderIndicators(): void {
-  const langSwitch = document.querySelector<HTMLElement>(".lang-switch");
-  if (langSwitch) {
-    const moveLang = attachSlidingIndicator(langSwitch, "pill", 0);
-    const activeLang = langSwitch.querySelector<HTMLElement>(".lang-btn.is-active");
-    moveLang(activeLang, true);
-
-    const langLinks = Array.from(
-      langSwitch.querySelectorAll<HTMLAnchorElement>("[data-lang-link]")
-    );
-    langLinks.forEach((link) => {
-      const onEnter = () => moveLang(link);
-      const onLeave = () => moveLang(activeLang);
-      link.addEventListener("pointerenter", onEnter, { passive: true });
-      link.addEventListener("focus", onEnter);
-      link.addEventListener("pointerleave", onLeave, { passive: true });
-      link.addEventListener("blur", onLeave);
-      activeCleanupFns.push(() => {
-        link.removeEventListener("pointerenter", onEnter);
-        link.removeEventListener("focus", onEnter);
-        link.removeEventListener("pointerleave", onLeave);
-        link.removeEventListener("blur", onLeave);
-      });
-    });
+  const LANG_PREV_KEY = "nanta-prev-lang";
+  let prevLang: string | null = null;
+  try {
+    prevLang = sessionStorage.getItem(LANG_PREV_KEY);
+    if (prevLang) sessionStorage.removeItem(LANG_PREV_KEY);
+  } catch {
+    prevLang = null;
   }
+
+  document.querySelectorAll<HTMLElement>(".lang-switch, .drawer-lang").forEach((switcher) => {
+    const moveLang = attachSlidingIndicator(switcher, "pill", 0);
+    const activeLang = switcher.querySelector<HTMLAnchorElement>("[data-lang-link].is-active");
+    const prevLink =
+      prevLang && prevLang !== activeLang?.dataset.langLink
+        ? switcher.querySelector<HTMLAnchorElement>(`[data-lang-link="${prevLang}"]`)
+        : null;
+
+    if (prevLink && activeLang && prevLink.offsetWidth && !prefersReducedMotion()) {
+      moveLang(prevLink, true);
+      requestAnimationFrame(() => moveLang(activeLang));
+    } else {
+      moveLang(activeLang, true);
+    }
+
+    switcher.querySelectorAll<HTMLAnchorElement>("[data-lang-link]").forEach((link) => {
+      const onClick = () => {
+        const targetLang = link.dataset.langLink;
+        const currentLang = activeLang?.dataset.langLink;
+        if (!targetLang || targetLang === currentLang) return;
+        try {
+          if (currentLang) sessionStorage.setItem(LANG_PREV_KEY, currentLang);
+        } catch {
+          // Ignore restricted storage
+        }
+        moveLang(link);
+      };
+      link.addEventListener("click", onClick);
+      activeCleanupFns.push(() => link.removeEventListener("click", onClick));
+    });
+  });
 
   const nav = document.querySelector<HTMLElement>(".desktop-nav");
   if (!nav) return;
@@ -1183,6 +1199,10 @@ function setupPreviewSwitch(): void {
 
     const activate = (nextBtn: HTMLButtonElement, moveFocus = false) => {
       const nextIdx = tabs.indexOf(nextBtn);
+      if (nextIdx === currentIdx) {
+        if (moveFocus) nextBtn.focus();
+        return;
+      }
       const dir = nextIdx >= currentIdx ? 1 : -1;
       currentIdx = nextIdx;
 
@@ -1205,8 +1225,8 @@ function setupPreviewSwitch(): void {
             {
               opacity: 1,
               x: 0,
-              duration: 0.24,
-              ease: "power2.out",
+              duration: 0.26,
+              ease: motion.living.ease,
               overwrite: "auto",
               clearProps: "transform,opacity",
             }

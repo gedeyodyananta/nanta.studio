@@ -562,18 +562,28 @@ const { t } = Astro.props;
     font-family: var(--font-body);
     font-size: 0.86rem;
     font-weight: 500;
-    transition:
-      background-color var(--interface-feedback),
-      color var(--interface-feedback);
+    transition: color 200ms var(--ease-out-expo);
   }
 
   .preview-tab:hover {
     color: var(--text-primary);
   }
 
-  .preview-tab[aria-selected="true"] {
+  .preview-tab[aria-selected="true"],
+  .preview-tab[aria-selected="true"]:hover {
     background-color: var(--text-primary);
     color: var(--bg);
+  }
+
+  .variant-telemetry .preview-tab:hover {
+    color: var(--band-telemetry-ink);
+  }
+
+  .variant-telemetry .preview-tab[aria-selected="true"],
+  .variant-telemetry .preview-tab[aria-selected="true"]:hover {
+    background-color: var(--band-telemetry-accent);
+    color: #11130e;
+    font-weight: 700;
   }
 
   .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"] {
