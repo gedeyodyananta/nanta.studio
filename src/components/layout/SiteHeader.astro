@@ -1,5 +1,6 @@
 ---
 import { ArrowUpRight, Menu, Moon, Sun, X } from "@lucide/astro";
+import LanguageSwitch from "../ui/LanguageSwitch.astro";
 import { contactLinks } from "../../data/site";
 import { getAlternatePath, getHomePath } from "../../i18n/utils";
 import type { Dictionary } from "../../i18n/types";
@@ -107,28 +108,13 @@ const targetId = getAlternatePath(currentPath, "id");
     </nav>
 
     <div class="header-actions">
-      <div class="lang-switch" role="group" aria-label={t.nav.languageLabel}>
-        <a
-          href={targetId}
-          data-lang-link="id"
-          class:list={["lang-btn type-meta", { "is-active": t.locale === "id" }]}
-          aria-current={t.locale === "id" ? "page" : undefined}
-          lang="id"
-          hreflang="id"
-        >
-          ID
-        </a>
-        <a
-          href={targetEn}
-          data-lang-link="en"
-          class:list={["lang-btn type-meta", { "is-active": t.locale === "en" }]}
-          aria-current={t.locale === "en" ? "page" : undefined}
-          lang="en"
-          hreflang="en"
-        >
-          EN
-        </a>
-      </div>
+      <LanguageSwitch
+        locale={t.locale}
+        targetId={targetId}
+        targetEn={targetEn}
+        label={t.nav.languageLabel}
+        placement="header"
+      />
 
       <button
         type="button"
@@ -175,28 +161,13 @@ const targetId = getAlternatePath(currentPath, "id");
         n<span class="brand-dot">.</span>
       </span>
     </a>
-    <div class="drawer-lang" role="group" aria-label={t.nav.languageLabel}>
-      <a
-        href={targetId}
-        data-lang-link="id"
-        class:list={["drawer-lang-btn type-meta", { "is-active": t.locale === "id" }]}
-        aria-current={t.locale === "id" ? "page" : undefined}
-        lang="id"
-        hreflang="id"
-      >
-        ID
-      </a>
-      <a
-        href={targetEn}
-        data-lang-link="en"
-        class:list={["drawer-lang-btn type-meta", { "is-active": t.locale === "en" }]}
-        aria-current={t.locale === "en" ? "page" : undefined}
-        lang="en"
-        hreflang="en"
-      >
-        EN
-      </a>
-    </div>
+    <LanguageSwitch
+      locale={t.locale}
+      targetId={targetId}
+      targetEn={targetEn}
+      label={t.nav.languageLabel}
+      placement="drawer"
+    />
 
     <button type="button" class="drawer-close-btn" data-menu-close aria-label={t.nav.menuClose}>
       <X size={22} stroke-width={1.7} aria-hidden="true" />
@@ -392,56 +363,7 @@ const targetId = getAlternatePath(currentPath, "id");
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-  }
-
-  .lang-switch,
-  .drawer-lang {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 3px;
-    border-radius: var(--radius-pill);
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-  }
-
-  .lang-btn,
-  .drawer-lang-btn {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    min-width: 44px;
-    padding-inline: 0.7rem;
-    border-radius: var(--radius-pill);
-    text-decoration: none;
-    color: var(--text-secondary);
-    font-weight: 600;
-    transition: color 200ms var(--ease-out-expo);
-  }
-
-  .lang-btn:hover,
-  .drawer-lang-btn:hover {
-    color: var(--text-primary);
-  }
-
-  .lang-btn.is-active,
-  .drawer-lang-btn.is-active {
-    background-color: var(--text-primary);
-    color: var(--bg);
-  }
-
-  .lang-btn.is-active:hover,
-  .drawer-lang-btn.is-active:hover {
-    color: var(--bg);
-  }
-
-  .lang-switch:global(.has-sliding-indicator) .lang-btn.is-active,
-  .drawer-lang:global(.has-sliding-indicator) .drawer-lang-btn.is-active {
-    background-color: transparent;
+    gap: 0.45rem;
   }
 
   .icon-btn {
@@ -676,9 +598,6 @@ const targetId = getAlternatePath(currentPath, "id");
   }
 
   @media (max-width: 767px) {
-    .lang-switch {
-      display: none;
-    }
     .header-actions {
       gap: 0;
       border: 1px solid var(--border);
@@ -704,10 +623,6 @@ const targetId = getAlternatePath(currentPath, "id");
       height: 18px;
       border-right: 1px solid var(--border-strong);
       opacity: 0.55;
-    }
-    .drawer-lang {
-      margin-left: auto;
-      margin-right: 1rem;
     }
 
     .brand-toast {

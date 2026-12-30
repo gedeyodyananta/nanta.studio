@@ -708,7 +708,10 @@ test.describe("Nanta Portfolio (Hybrid Studio Integration)", () => {
     await openBtn.click();
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('.drawer-top [data-lang-link="id"]')).toBeVisible();
-    await expect(drawer.locator(".drawer-lang [data-lang-link]")).toHaveText(["ID", "EN"]);
+    await expect(drawer.locator(".lang-switch.is-drawer [data-lang-link]")).toHaveText([
+      "ID",
+      "EN",
+    ]);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(openBtn).toBeFocused();
