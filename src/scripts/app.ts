@@ -950,29 +950,184 @@ function swipeTabs(
   });
 }
 
+function attachSlidingIndicator(
+  container: HTMLElement,
+  mode: "pill" | "bar",
+  insetX = 0
+): (target: HTMLElement | null, immediate?: boolean) => void {
+  const indicator = document.createElement("span");
+  indicator.setAttribute(mode === "pill" ? "data-sliding-pill" : "data-sliding-bar", "");
+  indicator.setAttribute("aria-hidden", "true");
+  container.classList.add("has-sliding-indicator");
+  container.prepend(indicator);
+
+  let currentTarget: HTMLElement | null = null;
+  let initialized = false;
+
+  const move = (target: HTMLElement | null, immediate = false) => {
+    currentTarget = target;
+    if (!target || !target.offsetWidth) {
+      indicator.style.opacity = "0";
+      return;
+    }
+
+    const x = target.offsetLeft + insetX;
+    const width = Math.max(0, target.offsetWidth - insetX * 2);
+    const props =
+      mode === "pill"
+        ? { x, y: target.offsetTop, width, height: target.offsetHeight, opacity: 1 }
+        : { x, width, opacity: 1 };
+
+    if (immediate || !initialized || prefersReducedMotion()) {
+      gsap.killTweensOf(indicator);
+      gsap.set(indicator, props);
+      initialized = true;
+      return;
+    }
+
+    gsap.to(indicator, {
+      ...props,
+      duration: 0.26,
+      ease: motion.living.ease,
+      overwrite: "auto",
+    });
+  };
+
+  const ro = new ResizeObserver(() => {
+    if (currentTarget) move(currentTarget, true);
+  });
+  ro.observe(container);
+  activeCleanupFns.push(() => {
+    ro.disconnect();
+    gsap.killTweensOf(indicator);
+    indicator.remove();
+    container.classList.remove("has-sliding-indicator");
+  });
+
+  return move;
+}
+
+function setupHeaderIndicators(): void {
+  const langSwitch = document.querySelector<HTMLElement>(".lang-switch");
+  if (langSwitch) {
+    const moveLang = attachSlidingIndicator(langSwitch, "pill", 0);
+    const activeLang = langSwitch.querySelector<HTMLElement>(".lang-btn.is-active");
+    moveLang(activeLang, true);
+
+    const langLinks = Array.from(
+      langSwitch.querySelectorAll<HTMLAnchorElement>("[data-lang-link]")
+    );
+    langLinks.forEach((link) => {
+      const onEnter = () => moveLang(link);
+      const onLeave = () => moveLang(activeLang);
+      link.addEventListener("pointerenter", onEnter, { passive: true });
+      link.addEventListener("focus", onEnter);
+      link.addEventListener("pointerleave", onLeave, { passive: true });
+      link.addEventListener("blur", onLeave);
+      activeCleanupFns.push(() => {
+        link.removeEventListener("pointerenter", onEnter);
+        link.removeEventListener("focus", onEnter);
+        link.removeEventListener("pointerleave", onLeave);
+        link.removeEventListener("blur", onLeave);
+      });
+    });
+  }
+
+  const nav = document.querySelector<HTMLElement>(".desktop-nav");
+  if (!nav) return;
+  const moveNav = attachSlidingIndicator(nav, "pill", 0);
+  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>(".nav-link"));
+  const initialActive = links.find((l) => l.getAttribute("aria-current") === "page") ?? null;
+  moveNav(initialActive, true);
+
+  const sectionPairs = links
+    .map((link) => {
+      const hash = link.getAttribute("href")?.split("#")[1];
+      const el = hash ? document.getElementById(hash) : null;
+      return el ? { link, el } : null;
+    })
+    .filter((pair): pair is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(pair));
+
+  if (!sectionPairs.length) return;
+
+  const setActiveNav = (activeLink: HTMLAnchorElement | null) => {
+    links.forEach((l) => {
+      if (l === activeLink) l.setAttribute("aria-current", "page");
+      else l.removeAttribute("aria-current");
+    });
+    moveNav(activeLink);
+  };
+
+  const ratios = new Map<HTMLElement, number>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => ratios.set(e.target as HTMLElement, e.intersectionRatio));
+      if (window.scrollY < 180) {
+        setActiveNav(null);
+        return;
+      }
+      let best: { link: HTMLAnchorElement; el: HTMLElement } | null = null;
+      let bestRatio = 0.08;
+      for (const pair of sectionPairs) {
+        const r = ratios.get(pair.el) ?? 0;
+        if (r > bestRatio) {
+          bestRatio = r;
+          best = pair;
+        }
+      }
+      if (best) setActiveNav(best.link);
+    },
+    { threshold: [0, 0.12, 0.28, 0.5, 0.75], rootMargin: "-14% 0px -32% 0px" }
+  );
+
+  sectionPairs.forEach(({ el }) => observer.observe(el));
+  activeCleanupFns.push(() => observer.disconnect());
+}
+
 function setupChapterTabs(): void {
   const roots = document.querySelectorAll<HTMLElement>("[data-chapter-tabs]");
   roots.forEach((root) => {
+    const tablist = root.querySelector<HTMLElement>(".chapter-tablist");
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
     if (!tabs.length) return;
 
+    const moveBar = tablist ? attachSlidingIndicator(tablist, "bar", 4) : null;
+    let currentIdx = Math.max(
+      0,
+      tabs.findIndex((t) => t.getAttribute("aria-selected") === "true")
+    );
+    moveBar?.(tabs[currentIdx], true);
+
     const activate = (nextTab: HTMLButtonElement, moveFocus = false) => {
+      const nextIdx = tabs.indexOf(nextTab);
+      const dir = nextIdx >= currentIdx ? 1 : -1;
+      currentIdx = nextIdx;
+
       const targetId = nextTab.dataset.tabTarget;
       tabs.forEach((tab) => {
         const selected = tab === nextTab;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
       });
+      moveBar?.(nextTab);
 
       panels.forEach((panel) => {
         const match = panel.dataset.tabPanel === targetId;
         panel.hidden = !match;
         if (match && !prefersReducedMotion()) {
+          gsap.killTweensOf(panel);
           gsap.fromTo(
             panel,
-            { opacity: 0, y: 6 },
-            { opacity: 1, y: 0, ...motion.interface, clearProps: "transform,opacity" }
+            { opacity: 0, x: dir * 10 },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 0.22,
+              ease: "power2.out",
+              overwrite: "auto",
+              clearProps: "transform,opacity",
+            }
           );
         }
       });
@@ -1014,25 +1169,47 @@ function setupChapterTabs(): void {
 function setupPreviewSwitch(): void {
   const roots = document.querySelectorAll<HTMLElement>("[data-preview-switch]");
   roots.forEach((root) => {
+    const tablist = root.querySelector<HTMLElement>(".preview-tablist");
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-preview-btn]"));
     const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-preview-panel]"));
     if (!tabs.length) return;
 
+    const movePill = tablist ? attachSlidingIndicator(tablist, "pill", 0) : null;
+    let currentIdx = Math.max(
+      0,
+      tabs.findIndex((t) => t.getAttribute("aria-selected") === "true")
+    );
+    movePill?.(tabs[currentIdx], true);
+
     const activate = (nextBtn: HTMLButtonElement, moveFocus = false) => {
+      const nextIdx = tabs.indexOf(nextBtn);
+      const dir = nextIdx >= currentIdx ? 1 : -1;
+      currentIdx = nextIdx;
+
       const target = nextBtn.dataset.previewBtn;
       tabs.forEach((tab) => {
         const selected = tab === nextBtn;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
       });
+      movePill?.(nextBtn);
+
       panels.forEach((panel) => {
         const match = panel.dataset.previewPanel === target;
         panel.hidden = !match;
         if (match && !prefersReducedMotion()) {
+          gsap.killTweensOf(panel);
           gsap.fromTo(
             panel,
-            { opacity: 0, y: 6 },
-            { opacity: 1, y: 0, ...motion.interface, clearProps: "transform,opacity" }
+            { opacity: 0, x: dir * 12 },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 0.24,
+              ease: "power2.out",
+              overwrite: "auto",
+              clearProps: "transform,opacity",
+            }
           );
         }
       });
@@ -1125,19 +1302,105 @@ function setupPhotoLightbox(): void {
     const group = trigger.dataset.lightboxGroup;
     groupItems = group ? triggers.filter((t) => t.dataset.lightboxGroup === group) : [trigger];
     renderSlide(Math.max(0, groupItems.indexOf(trigger)));
+    const originRect = trigger.getBoundingClientRect();
     if (typeof dialog.showModal === "function" && !dialog.open) {
       dialog.showModal();
     }
+    if (!prefersReducedMotion() && imgEl && !imgEl.hidden) {
+      const targetRect = imgEl.getBoundingClientRect();
+      if (targetRect.width > 0 && originRect.width > 0) {
+        const dx =
+          originRect.left + originRect.width / 2 - (targetRect.left + targetRect.width / 2);
+        const dy =
+          originRect.top + originRect.height / 2 - (targetRect.top + targetRect.height / 2);
+        const s = Math.max(0.28, Math.min(1, originRect.width / targetRect.width));
+        gsap.killTweensOf(imgEl);
+        gsap.fromTo(
+          imgEl,
+          { x: dx, y: dy, scale: s, opacity: 0.72 },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.34,
+            ease: motion.paper.ease,
+            clearProps: "transform,opacity",
+          }
+        );
+      }
+    }
+    const shell = dialog.querySelector<HTMLElement>(".lb-shell");
+    if (shell && !prefersReducedMotion()) {
+      gsap.killTweensOf(shell);
+      gsap.fromTo(
+        shell,
+        { opacity: 0, scale: 0.97 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.24,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        }
+      );
+    }
+  };
+
+  let isClosing = false;
+  const closeWithMotion = () => {
+    if (!dialog.open || isClosing) return;
+    if (prefersReducedMotion()) {
+      dialog.close();
+      return;
+    }
+    const shell = dialog.querySelector<HTMLElement>(".lb-shell");
+    if (!shell) {
+      dialog.close();
+      return;
+    }
+    isClosing = true;
+    gsap.killTweensOf(shell);
+    if (imgEl && lastTrigger && !imgEl.hidden) {
+      const targetRect = imgEl.getBoundingClientRect();
+      const destRect = lastTrigger.getBoundingClientRect();
+      if (targetRect.width > 0 && destRect.width > 0) {
+        const dx = destRect.left + destRect.width / 2 - (targetRect.left + targetRect.width / 2);
+        const dy = destRect.top + destRect.height / 2 - (targetRect.top + targetRect.height / 2);
+        const s = Math.max(0.32, Math.min(1, destRect.width / targetRect.width));
+        gsap.to(imgEl, {
+          x: dx,
+          y: dy,
+          scale: s,
+          opacity: 0.35,
+          duration: 0.2,
+          ease: "power2.in",
+        });
+      }
+    }
+    gsap.to(shell, {
+      opacity: 0,
+      scale: 0.96,
+      duration: 0.2,
+      ease: "power2.in",
+      onComplete: () => {
+        isClosing = false;
+        gsap.set(shell, { clearProps: "transform,opacity" });
+        if (imgEl) gsap.set(imgEl, { clearProps: "transform,opacity" });
+        if (dialog.open) dialog.close();
+      },
+    });
   };
 
   const stepSlide = (delta: number) => {
     if (groupItems.length <= 1) return;
     renderSlide((activeIndex + delta + groupItems.length) % groupItems.length);
     if (figureEl && !prefersReducedMotion()) {
+      gsap.killTweensOf(figureEl);
       gsap.fromTo(
         figureEl,
-        { x: delta * 26 },
-        { x: 0, ...motion.interface, clearProps: "transform" }
+        { x: delta * 24, opacity: 0.65 },
+        { x: 0, opacity: 1, ...motion.interface, clearProps: "transform,opacity" }
       );
     }
   };
@@ -1152,11 +1415,11 @@ function setupPhotoLightbox(): void {
     activeCleanupFns.push(() => tr.removeEventListener("click", onClick));
   });
 
-  const onCloseBtn = () => dialog.close();
+  const onCloseBtn = () => closeWithMotion();
   const onPrev = () => stepSlide(-1);
   const onNext = () => stepSlide(1);
   const onBackdrop = (ev: MouseEvent) => {
-    if (ev.target === dialog) dialog.close();
+    if (ev.target === dialog) closeWithMotion();
   };
   const onKey = (ev: KeyboardEvent) => {
     if (!dialog.open) return;
@@ -1168,7 +1431,13 @@ function setupPhotoLightbox(): void {
       stepSlide(1);
     }
   };
+  const onCancel = (ev: Event) => {
+    if (prefersReducedMotion()) return;
+    ev.preventDefault();
+    closeWithMotion();
+  };
   const onDialogClose = () => {
+    isClosing = false;
     if (lastTrigger) {
       lastTrigger.focus();
       lastTrigger = null;
@@ -1180,6 +1449,7 @@ function setupPhotoLightbox(): void {
   nextBtn?.addEventListener("click", onNext);
   dialog.addEventListener("click", onBackdrop);
   dialog.addEventListener("keydown", onKey);
+  dialog.addEventListener("cancel", onCancel);
   dialog.addEventListener("close", onDialogClose);
 
   activeCleanupFns.push(() => {
@@ -1188,6 +1458,7 @@ function setupPhotoLightbox(): void {
     nextBtn?.removeEventListener("click", onNext);
     dialog.removeEventListener("click", onBackdrop);
     dialog.removeEventListener("keydown", onKey);
+    dialog.removeEventListener("cancel", onCancel);
     dialog.removeEventListener("close", onDialogClose);
   });
 }
@@ -1486,17 +1757,30 @@ function setupCurrentYear(): void {
 function setupToolkitFilter(): void {
   const root = document.querySelector<HTMLElement>("[data-toolkit-root]");
   if (!root) return;
+  const tablist = root.querySelector<HTMLElement>("[data-toolkit-tablist]");
   const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-toolkit-filter]"));
   const groups = Array.from(root.querySelectorAll<HTMLElement>("[data-toolkit-group]"));
   if (!tabs.length || !groups.length) return;
 
+  const moveBar = tablist ? attachSlidingIndicator(tablist, "bar", 4) : null;
+  let currentIdx = Math.max(
+    0,
+    tabs.findIndex((t) => t.getAttribute("aria-selected") === "true")
+  );
+  moveBar?.(tabs[currentIdx], true);
+
   const activate = (nextTab: HTMLButtonElement, moveFocus = false) => {
+    const nextIdx = tabs.indexOf(nextTab);
+    const dir = nextIdx >= currentIdx ? 1 : -1;
+    currentIdx = nextIdx;
+
     const filter = nextTab.dataset.toolkitFilter || "all";
     tabs.forEach((tab) => {
       const selected = tab === nextTab;
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     });
+    moveBar?.(nextTab);
 
     const visibleGroups: HTMLElement[] = [];
     groups.forEach((group) => {
@@ -1507,14 +1791,17 @@ function setupToolkitFilter(): void {
 
     root.querySelector("studio-workbench")?.dispatchEvent(new Event("toolkit-filter"));
     if (visibleGroups.length && !prefersReducedMotion()) {
+      gsap.killTweensOf(visibleGroups);
       gsap.fromTo(
         visibleGroups,
-        { opacity: 0, y: 6 },
+        { opacity: 0, x: dir * 10 },
         {
           opacity: 1,
-          y: 0,
-          ...motion.interface,
-          stagger: 0.035,
+          x: 0,
+          duration: 0.22,
+          ease: "power2.out",
+          stagger: 0.03,
+          overwrite: "auto",
           clearProps: "transform,opacity",
         }
       );
@@ -1836,9 +2123,10 @@ function setupSectionTransitions(): void {
     });
   });
 
-  // Each seam uses one scroll position for both sections. Measure the edge
-  // that stays in flow, so reversing or resizing never moves the trigger.
-  const seam = (trigger: string, edge = "top", end = "24%") =>
+  // Gentle vertical paper-layer rhythm across sections without competing
+  // sideways jitter or transforms on view-transitioned media frames.
+  const travel = () => Math.min(44, innerHeight * 0.048);
+  const seam = (trigger: string | Element, edge = "top", end = "28%") =>
     gsap.timeline({
       defaults: { ease: "sine.inOut", duration: 1 },
       scrollTrigger: {
@@ -1849,75 +2137,90 @@ function setupSectionTransitions(): void {
         invalidateOnRefresh: true,
       },
     });
-  const travel = () => Math.min(68, innerHeight * 0.068);
-  const gutter = () => Math.min(24, innerWidth * 0.028);
 
-  // Both columns of the next spread catch up to the previous project.
-  seam(".showcase-grid.has-divider")
-    .to(".showcase-grid:first-child", { y: () => travel() * 0.32 }, 0)
+  // Subtle vertical settle for each project band's text column (leaving
+  // .showcase-mat free for shared-element View Transition continuity).
+  document.querySelectorAll<HTMLElement>("#work [data-project]").forEach((band, idx) => {
+    if (idx === 0) return;
+    const body = band.querySelector(".showcase-body");
+    if (!body) return;
+    seam(band, "top", "35%").from(body, { y: () => travel() * 0.72, duration: 0.85 }, 0);
+  });
+
+  // Calm editorial handoff between major sections.
+  seam("#about", "top", "32%")
+    .to("#work .work-inner", { y: () => travel() * 0.25 }, 0)
+    .from("#about .about-grid", { y: () => travel() * 0.65, duration: 0.82 }, 0.04);
+
+  seam("#toolkit", "top", "32%")
+    .to("#about .about-grid", { y: () => -travel() * 0.24 }, 0)
     .from(
-      ".has-divider > .showcase-visuals, .has-divider > .showcase-body, .more-github-row",
-      { y: travel, duration: 0.78 },
+      ".toolkit-head, .toolkit-groups",
+      { y: () => travel() * 0.62, stagger: 0.08, duration: 0.78 },
       0.04
     );
 
-  // Slide the next sheet into the outgoing margin, then release it before
-  // the next chapter. Keep the last link above the edge even at 320px.
-  seam("#work", "bottom", "12%")
-    .to(".work-shell", { y: () => travel() * 0.36 }, 0.05)
-    .fromTo("#about", { y: 0 }, { y: () => -travel() * 0.55, duration: 0.69 }, 0)
-    .to("#about", { y: 0, duration: 0.36 }, 0.69);
+  seam("#github", "top", "36%")
+    .to("#toolkit > .container-shell", { y: () => -travel() * 0.24 }, 0)
+    .from("#github > .container-shell", { y: () => travel() * 0.45, duration: 0.8 }, 0);
 
-  // The portrait and narrative leave together. The tool sheet takes their
-  // place from the opposite side, within the existing editorial gutters.
-  seam("#toolkit")
-    .to(".about-grid", { x: () => -gutter(), y: () => travel() * 0.52 }, 0)
-    .from(
-      ".toolkit-head, .toolkit-groups",
-      { x: gutter, y: travel, stagger: 0.1, duration: 0.72 },
-      0.03
-    );
-
-  // The category grid gives way to the activity ledger in two steps.
-  // Filtering owns the individual group transforms.
-  seam("#github", "top", "37%")
-    .to("#toolkit > .container-shell", { y: () => -travel() * 0.4 }, 0.05)
-    .from("#github > .container-shell", { y: () => travel() * 0.32, duration: 0.78 }, 0);
-
-  // The journal emerges under the ledger's lower rule. The stationary
-  // section clips the page edge only, never the artwork or the desk.
   const journal = document.querySelector<HTMLElement>(".journal");
   if (journal) {
-    seam("#beyond", "top", "52%")
-      .to(".gh-head, .gh-body", { y: () => -travel() * 0.2, x: () => -gutter(), stagger: 0.1 }, 0)
-      .from(
-        journal,
-        {
-          y: () =>
-            -parseFloat(getComputedStyle(journal.parentElement!).paddingTop) - travel() * 0.55,
-          duration: 0.9,
-        },
-        0
-      );
+    seam("#beyond", "top", "42%")
+      .to(".gh-head, .gh-body", { y: () => -travel() * 0.2, stagger: 0.08 }, 0)
+      .from(journal, { y: () => travel() * 0.55, duration: 0.82 }, 0);
   }
 
-  // Keep the physical desk in its own coordinate system. Only the prints
-  // and the section label cross the space above it.
-  seam("#setup", "top", "39%")
-    .to(".scrapbook-wall", { y: () => travel() * 0.35 }, 0.12)
-    .from(".setup-head", { y: () => Math.min(20, travel() * 0.35), duration: 0.78 }, 0);
+  seam("#setup", "top", "36%")
+    .to(".scrapbook-wall", { y: () => travel() * 0.22 }, 0.08)
+    .from(".setup-head", { y: () => Math.min(18, travel() * 0.4), duration: 0.76 }, 0);
 
-  seam("#contact", "top", "16%")
-    .to(".setup-panel", { y: () => travel() * 0.53 }, 0)
-    .from(".contact-grid", { y: () => travel() * 0.72, duration: 0.84 }, 0.05);
+  seam("#contact", "top", "22%")
+    .to(".setup-panel", { y: () => travel() * 0.3 }, 0)
+    .from(".contact-grid", { y: () => travel() * 0.55, duration: 0.82 }, 0.04);
 
   gsap
     .timeline({
       defaults: { ease: "sine.inOut", duration: 1 },
       scrollTrigger: { trigger: ".site-footer", start: "top bottom", end: "max", scrub: true },
     })
-    .to(".contact-grid > *", { y: 12 }, 0)
-    .from(".footer-inner", { y: 22 }, 0);
+    .from(".footer-inner", { y: 16 }, 0);
+
+  // Distinct restrained accents per section: Polaroid settle, WITA poster settle, Endek loom reveal.
+  const polaroid = document.querySelector<HTMLElement>("#about .studio-polaroid");
+  if (polaroid) {
+    gsap.from(polaroid, {
+      y: 22,
+      rotation: 4.2,
+      duration: 0.72,
+      ease: motion.paper.ease,
+      clearProps: "transform",
+      scrollTrigger: { trigger: polaroid, start: "top 86%", once: true },
+    });
+  }
+
+  const witaPoster = document.querySelector<HTMLElement>("#contact .wita-poster");
+  if (witaPoster) {
+    gsap.from(witaPoster, {
+      y: 18,
+      rotation: -2.8,
+      duration: 0.65,
+      ease: motion.paper.ease,
+      clearProps: "transform",
+      scrollTrigger: { trigger: witaPoster, start: "top 88%", once: true },
+    });
+  }
+
+  const endek = document.querySelector<HTMLElement>(".endek-selvedge");
+  if (endek) {
+    gsap.from(endek, {
+      clipPath: "inset(0 100% 0 0)",
+      duration: 0.9,
+      ease: "power2.out",
+      clearProps: "clipPath",
+      scrollTrigger: { trigger: ".site-footer", start: "top 96%", once: true },
+    });
+  }
 }
 
 function setupMotion(deferHeroEntrance = false): void {
@@ -2830,11 +3133,6 @@ function setupInteractiveDesk(): void {
       keyboard: 6,
     };
 
-    const layerMap = new Map<string, HTMLElement>();
-    layers.forEach((el) => {
-      if (el.dataset.deskLayer) layerMap.set(el.dataset.deskLayer, el);
-    });
-
     let selectedId: string | null = null;
     let hoveredId: string | null = null;
 
@@ -2860,11 +3158,6 @@ function setupInteractiveDesk(): void {
         }
       });
 
-      hits.forEach((hit) => {
-        const isSelected = hit.dataset.deskHit === selectedId;
-        hit.setAttribute("aria-pressed", String(isSelected));
-      });
-
       triggers.forEach((btn) => {
         const isSelected = btn.dataset.setupTrigger === selectedId;
         btn.setAttribute("aria-pressed", String(isSelected));
@@ -2876,8 +3169,28 @@ function setupInteractiveDesk(): void {
       });
 
       if (idleEl) idleEl.hidden = Boolean(activeId);
+      hits.forEach((hit) => {
+        hit.dataset.active = String(hit.dataset.deskHit === activeId);
+      });
       details.forEach((detail) => {
-        detail.hidden = detail.dataset.setupDetail !== activeId;
+        const isMatch = detail.dataset.setupDetail === activeId;
+        const wasHidden = detail.hidden;
+        detail.hidden = !isMatch;
+        if (isMatch && wasHidden && !reduced) {
+          gsap.killTweensOf(detail);
+          gsap.fromTo(
+            detail,
+            { opacity: 0, y: 8 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.24,
+              ease: "power2.out",
+              overwrite: "auto",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
       });
     };
 
@@ -2935,7 +3248,7 @@ function setupInteractiveDesk(): void {
       stage.addEventListener("pointerleave", resetTilt, { passive: true });
     }
 
-    // Hit polygon interactions (mouse hover, click/tap, keyboard Enter/Space)
+    // Hit polygon pointer sync (keyboard & screen reader access lives on HTML list buttons)
     hits.forEach((hit) => {
       const id = hit.dataset.deskHit || "";
       if (!id) return;
@@ -2956,37 +3269,15 @@ function setupInteractiveDesk(): void {
         ev.stopPropagation();
         selectDevice(id, true);
       };
-      const onKey = (ev: KeyboardEvent) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          selectDevice(id, true);
-        }
-      };
-      const onFocus = () => {
-        hoveredId = id;
-        syncState();
-      };
-      const onBlur = () => {
-        if (hoveredId === id) {
-          hoveredId = null;
-          syncState();
-        }
-      };
 
       hit.addEventListener("pointerenter", onEnter, { passive: true });
       hit.addEventListener("pointerleave", onLeave, { passive: true });
       hit.addEventListener("click", onClick);
-      hit.addEventListener("keydown", onKey);
-      hit.addEventListener("focus", onFocus);
-      hit.addEventListener("blur", onBlur);
 
       activeCleanupFns.push(() => {
         hit.removeEventListener("pointerenter", onEnter);
         hit.removeEventListener("pointerleave", onLeave);
         hit.removeEventListener("click", onClick);
-        hit.removeEventListener("keydown", onKey);
-        hit.removeEventListener("focus", onFocus);
-        hit.removeEventListener("blur", onBlur);
       });
     });
 
@@ -3023,12 +3314,20 @@ function setupInteractiveDesk(): void {
       });
     });
 
+    const restoreTriggerFocus = (id: string | null) => {
+      if (!id) return;
+      const trigger = triggers.find((btn) => btn.dataset.setupTrigger === id);
+      trigger?.focus();
+    };
+
     resetBtns.forEach((btn) => {
       const onReset = (ev: Event) => {
         ev.stopPropagation();
+        const prev = selectedId;
         selectedId = null;
         hoveredId = null;
         syncState();
+        restoreTriggerFocus(prev);
       };
       btn.addEventListener("click", onReset);
       activeCleanupFns.push(() => btn.removeEventListener("click", onReset));
@@ -3045,8 +3344,14 @@ function setupInteractiveDesk(): void {
 
     const onEscape = (ev: KeyboardEvent) => {
       if (ev.key === "Escape" && selectedId) {
+        const prev = selectedId;
+        const active = document.activeElement;
+        const insideDetail = Boolean(
+          active && root.querySelector(".setup-detail-slot")?.contains(active)
+        );
         selectedId = null;
         syncState();
+        if (insideDetail) restoreTriggerFocus(prev);
       }
     };
 
@@ -3069,6 +3374,81 @@ function setupInteractiveDesk(): void {
   });
 }
 
+function setupProjectReturnContinuity(): void {
+  const RETURN_KEY = "nanta-return-project";
+
+  // Track the exact project opened from Selected Work so browser Back / Back to work restores it.
+  document.querySelectorAll<HTMLAnchorElement>("[data-project-nav]").forEach((link) => {
+    const onClick = () => {
+      const id = link.dataset.projectNav;
+      if (!id) return;
+      try {
+        sessionStorage.setItem("nanta-last-project", id);
+      } catch {
+        // Ignore restricted storage
+      }
+    };
+    link.addEventListener("click", onClick);
+    activeCleanupFns.push(() => link.removeEventListener("click", onClick));
+  });
+
+  // Also restore on scroll-back near top to keep header active indicator clear.
+  const navClear = () => {
+    if (window.scrollY < 160) {
+      document.querySelectorAll<HTMLAnchorElement>(".desktop-nav .nav-link").forEach((l) => {
+        if (!location.pathname.includes("/work/") && !location.pathname.includes("/proyek/")) {
+          l.removeAttribute("aria-current");
+        }
+      });
+      const pill = document.querySelector<HTMLElement>(".desktop-nav [data-sliding-pill]");
+      if (
+        pill &&
+        !location.pathname.includes("/work/") &&
+        !location.pathname.includes("/proyek/")
+      ) {
+        pill.style.opacity = "0";
+      }
+    }
+  };
+  window.addEventListener("scroll", navClear, { passive: true });
+  activeCleanupFns.push(() => window.removeEventListener("scroll", navClear));
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-return-project]").forEach((link) => {
+    const onClick = () => {
+      const id = link.dataset.returnProject;
+      if (!id) return;
+      try {
+        sessionStorage.setItem(RETURN_KEY, id);
+      } catch {
+        // Ignore restricted storage
+      }
+    };
+    link.addEventListener("click", onClick);
+    activeCleanupFns.push(() => link.removeEventListener("click", onClick));
+  });
+
+  if (!document.querySelector("#work")) return;
+
+  let returnId: string | null = null;
+  try {
+    returnId = sessionStorage.getItem(RETURN_KEY);
+    if (returnId) sessionStorage.removeItem(RETURN_KEY);
+  } catch {
+    returnId = null;
+  }
+
+  const targetId = returnId || window.location.hash.slice(1);
+  if (!targetId) return;
+  const target = document.getElementById(targetId);
+  if (!target || !target.hasAttribute("data-project")) return;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+  });
+}
+
 function init(): void {
   cleanup(true);
   const stored = getStoredTheme();
@@ -3077,6 +3457,7 @@ function init(): void {
 
   setupThemeToggle();
   setupHeaderScrollState();
+  setupHeaderIndicators();
   setupMobileDrawer();
   setupLanguageHashPreservation();
   setupAcademicSemester();
@@ -3107,6 +3488,7 @@ function init(): void {
     setupMonogramEyes();
   }
   setupMotion(welcomeRunning);
+  setupProjectReturnContinuity();
 }
 
 document.addEventListener("astro:page-load", init);

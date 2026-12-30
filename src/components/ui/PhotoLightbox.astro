@@ -30,7 +30,14 @@ const { t } = Astro.props;
       </button>
 
       <figure class="lb-figure" data-lb-figure>
-        <img class="lb-image" data-lb-img alt="" draggable="false" hidden />
+        <img
+          class="lb-image"
+          data-lb-img
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt=""
+          draggable="false"
+          hidden
+        />
         <div class="lb-placeholder dev-slot" data-lb-placeholder hidden>
           <span class="dev-slot-tag" data-lb-ph-tag>
             {t.lightbox.placeholderTag}
@@ -85,6 +92,7 @@ const { t } = Astro.props;
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-frame);
+    transform-origin: center center;
   }
 
   .lb-bar {
