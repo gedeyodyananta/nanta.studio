@@ -20,6 +20,7 @@ const atmosShot = atmosPreviews.desktop;
     data-drag-moved-msg={t.hero.dragMovedAnnouncement}
     data-drag-reset-msg={t.hero.dragResetAnnouncement}
   >
+    <div class="hero-halo" aria-hidden="true"></div>
     <p class="sr-only" id="hero-drag-help">
       {t.hero.dragKeyboardHelp}
     </p>
@@ -100,6 +101,7 @@ const atmosShot = atmosPreviews.desktop;
         <span data-drag-grip aria-hidden="true"></span>
         {baliShot?.asset ? (
           <>
+            <span class="print-tape is-work" aria-hidden="true"></span>
             <div class="work-mat has-photo">
               <Image
                 src={baliShot.asset}
@@ -148,16 +150,15 @@ const atmosShot = atmosPreviews.desktop;
           aria-label={t.hero.atmosPrintAria}
         >
           <span data-drag-grip aria-hidden="true"></span>
-          <span class="print-tape is-atmos" aria-hidden="true"></span>
           <div class="atmos-mat">
             {atmosShot.asset ? (
               <Image
                 src={atmosShot.asset}
                 alt={atmosShot.alt[t.locale]}
-                widths={[240, 480, 720]}
-                sizes="(min-width: 1280px) 228px, (min-width: 1024px) 206px, 232px"
+                widths={[360, 640, 960]}
+                sizes="(min-width: 1280px) 276px, (min-width: 1024px) 244px, 240px"
                 format="webp"
-                quality={90}
+                quality={95}
                 class="hero-photo hero-photo-atmos"
                 loading="eager"
                 decoding="async"
@@ -289,8 +290,27 @@ const atmosShot = atmosPreviews.desktop;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background-color: var(--bg);
+    background:
+      radial-gradient(880px 520px at 78% 24%, var(--hero-warm-wash), transparent 65%),
+      radial-gradient(640px 440px at 14% 86%, var(--hero-olive-wash), transparent 68%), var(--bg);
     overflow: clip;
+  }
+
+  .hero-halo {
+    display: none;
+    position: absolute;
+    right: 2%;
+    top: 6%;
+    width: 64%;
+    height: 80%;
+    border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
+    background: radial-gradient(
+      circle at 52% 45%,
+      color-mix(in srgb, var(--surface) 84%, transparent),
+      transparent 72%
+    );
+    pointer-events: none;
+    z-index: 2;
   }
 
   .hero-recess-scrim {
@@ -308,7 +328,7 @@ const atmosShot = atmosPreviews.desktop;
 
   .hero-hybrid[data-layered] {
     position: sticky;
-    top: min(var(--header-height), calc(100dvh - var(--hero-height)));
+    top: min(var(--header-height), calc(100dvh - var(--hero-height, 100svh)));
   }
 
   .hybrid-canvas {
@@ -419,6 +439,18 @@ const atmosShot = atmosPreviews.desktop;
         right: auto;
         top: -18px;
       }
+
+      .canvas-note [data-drag-grip],
+      .canvas-time [data-drag-grip] {
+        left: calc(50% - 26px);
+        right: auto;
+        top: -28px;
+      }
+
+      .canvas-note[data-free-drag],
+      .canvas-time[data-free-drag] {
+        padding-inline-end: 0.72rem;
+      }
     }
 
     .canvas-note[data-free-drag],
@@ -454,11 +486,11 @@ const atmosShot = atmosPreviews.desktop;
     transform: rotate(-8deg);
   }
 
-  .print-tape.is-atmos {
-    left: 16%;
-    width: 48px;
-    height: 15px;
-    transform: rotate(-5deg);
+  .print-tape.is-work {
+    right: 16%;
+    left: auto;
+    width: 56px;
+    transform: rotate(5deg);
   }
 
   .layer-portrait {
@@ -521,7 +553,8 @@ const atmosShot = atmosPreviews.desktop;
   .print-atmos {
     width: min(232px, 72vw);
     padding: 0.42rem 0.42rem 0.5rem;
-    border-radius: 6px;
+    border-radius: 4px;
+    border: 1.5px solid var(--text-primary);
     transform: rotate(-3.2deg);
   }
 
@@ -549,8 +582,8 @@ const atmosShot = atmosPreviews.desktop;
   }
 
   .print-atmos .print-cap {
-    font-size: 0.72rem;
-    line-height: 1.25;
+    font-size: 0.75rem;
+    line-height: 1.28;
     text-align: left;
   }
 
@@ -623,7 +656,12 @@ const atmosShot = atmosPreviews.desktop;
     margin: 0;
     font-family: var(--font-body);
     font-size: 0.76rem;
+    line-height: 1.32;
     color: var(--text-secondary);
+  }
+
+  .print-work .print-cap {
+    max-width: 30ch;
   }
 
   .print-outdoors {
@@ -758,10 +796,10 @@ const atmosShot = atmosPreviews.desktop;
   }
 
   .ct-city {
-    font-size: 0.64rem;
-    opacity: 0.8;
+    font-size: 0.75rem;
+    opacity: 0.85;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
   }
 
   /* Primary identity anchor */
@@ -852,7 +890,7 @@ const atmosShot = atmosPreviews.desktop;
     background: transparent;
     color: var(--text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     padding: 0.3rem 0.2rem;
   }
 
@@ -934,37 +972,158 @@ const atmosShot = atmosPreviews.desktop;
     .hybrid-canvas {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      align-content: space-between;
+      align-content: start;
+      gap: 0.85rem;
+      padding-top: 0.75rem;
+      padding-bottom: 1.5rem;
     }
 
     .identity-foreground {
-      grid-row: 1;
+      grid-area: 1 / 1;
+      order: 0;
+      gap: 0.65rem;
+      padding-bottom: 0.35rem;
+      padding-inline-end: 0;
+    }
+
+    .hero-name {
+      font-size: clamp(3.9rem, 16.5vw, 5.6rem);
+      line-height: 0.88;
+      padding-inline-end: 5.5rem;
+    }
+
+    .identity-bio {
+      font-size: 0.96rem;
+      line-height: 1.48;
+      max-width: 24rem;
+    }
+
+    .layer-time {
+      display: flex;
+      grid-area: 1 / 1;
+      justify-self: end;
+      align-self: start;
+      margin-top: 0.6rem;
+      z-index: 25;
+    }
+
+    .canvas-time {
+      padding: 0.34rem 0.68rem;
+      font-size: 0.75rem;
+      transform: rotate(2.4deg);
     }
 
     .layer-outdoors,
     .layer-portrait {
       grid-area: 2 / 1;
+      display: flex;
     }
 
     .layer-outdoors {
       align-self: center;
+      justify-content: flex-start;
+      z-index: 12;
     }
 
     .print-outdoors {
-      width: min(43vw, 224px);
-      transform: rotate(-5deg);
+      width: min(44vw, 200px);
+      padding: 0.35rem 0.35rem 0.5rem;
+      transform: rotate(-4.5deg);
     }
 
     .layer-portrait {
       justify-content: flex-end;
+      z-index: 14;
     }
 
     .print-portrait {
-      width: min(50vw, 295px);
+      width: min(54vw, 250px);
+      padding: 0.42rem 0.42rem 0.58rem;
+      transform: rotate(2deg);
+    }
+
+    .layer-note {
+      grid-area: 3 / 1;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      margin-top: -0.75rem;
+      margin-inline-start: 0.5rem;
+      z-index: 22;
+    }
+
+    .canvas-note {
+      padding: 0.46rem 0.86rem;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      transform: rotate(-4deg);
+    }
+
+    .layer-work {
+      grid-area: 3 / 1;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.9rem;
+      z-index: 16;
+    }
+
+    .print-work {
+      width: min(74vw, 290px);
+      padding: 0.38rem 0.38rem 0.52rem;
+      transform: rotate(2.2deg);
+    }
+
+    /* Keep Bali Scenic caption aligned right so ATMOS never overlaps its longer description */
+    .print-work .work-cap-bar {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .print-work .print-cap {
+      max-width: 18ch;
+      text-wrap: balance;
+    }
+
+    .layer-atmos {
+      grid-area: 4 / 1;
+      display: flex;
+      justify-content: flex-start;
+      margin-top: -2.4rem;
+      z-index: 19;
+    }
+
+    .print-atmos {
+      width: min(55vw, 224px);
+      transform: rotate(-2.8deg);
+    }
+
+    @media (max-width: 374px) {
+      .hero-name {
+        font-size: clamp(3.6rem, 17vw, 4.1rem);
+        padding-inline-end: 0;
+      }
+
+      .layer-time {
+        align-self: end;
+        margin-top: 0;
+        margin-bottom: 0.25rem;
+      }
+
+      .layer-atmos {
+        margin-top: 0.75rem;
+      }
+
+      .print-work .print-cap {
+        max-width: 17ch;
+      }
     }
   }
 
   @media (min-width: 1024px) {
+    .hero-halo {
+      display: block;
+    }
+
     .drag-whisper {
       display: block;
     }
@@ -972,19 +1131,21 @@ const atmosShot = atmosPreviews.desktop;
     .hybrid-canvas {
       display: block;
       padding-block: 0;
-      min-height: 596px;
+      min-height: 620px;
     }
 
+    /* Raised slightly higher for stronger first-impression balance */
     .identity-foreground {
       position: absolute;
       left: var(--gutter);
-      bottom: clamp(2.4rem, 5.5vh, 3.8rem);
+      bottom: clamp(5.2rem, 11vh, 7.6rem);
       order: 0;
-      max-width: 40rem;
+      max-width: 38rem;
     }
 
     .hero-name {
-      font-size: clamp(9rem, min(18.5vw, 23svh), 13rem);
+      font-size: clamp(7.2rem, min(14.5vw, 21svh), 11.4rem);
+      line-height: 0.86;
     }
 
     .print-layer {
@@ -992,9 +1153,10 @@ const atmosShot = atmosPreviews.desktop;
     }
 
     .layer-portrait {
-      top: 7%;
-      right: clamp(13%, 16vw, 19%);
+      top: 5%;
+      right: clamp(19%, 22vw, 24%);
       display: block;
+      z-index: 15;
     }
 
     .hero-photo {
@@ -1005,7 +1167,7 @@ const atmosShot = atmosPreviews.desktop;
     }
 
     .hero-photo-portrait {
-      object-position: center 18%;
+      object-position: center 16%;
     }
 
     .hero-photo-nature {
@@ -1030,49 +1192,58 @@ const atmosShot = atmosPreviews.desktop;
     }
 
     .print-portrait {
-      width: clamp(256px, 23.5vw, 352px);
+      width: clamp(248px, 22.8vw, 336px);
+      transform: rotate(1.6deg);
     }
 
     .layer-work {
       bottom: 6%;
-      right: var(--gutter);
+      right: clamp(3.5%, 6vw, 7.5%);
       display: block;
-      z-index: 14;
+      z-index: 18;
     }
 
     .print-work {
-      width: clamp(244px, 21vw, 324px);
+      width: clamp(256px, 23vw, 344px);
+      transform: rotate(2.1deg);
     }
 
     .layer-atmos {
-      bottom: 8.5%;
-      right: calc(var(--gutter) + clamp(244px, 21vw, 324px) + 18px);
+      top: 26.5%;
+      bottom: auto;
+      right: var(--gutter);
       margin-top: 0;
       display: block;
-      z-index: 13;
+      z-index: 16;
     }
 
     .print-atmos {
-      width: clamp(190px, 15.5vw, 228px);
-      transform: rotate(-3.5deg);
+      width: clamp(216px, 18.4vw, 276px);
+      transform: rotate(-3deg);
     }
 
     .layer-outdoors {
       display: block;
-      top: clamp(2.2rem, calc(24svh - 130px), 13%);
-      left: clamp(20%, 24vw, 29%);
+      top: clamp(2rem, 6.5vh, 4.4rem);
+      left: clamp(21%, 24vw, 26%);
+      z-index: 12;
     }
 
     .print-outdoors {
-      width: clamp(150px, min(16vw, 36svh - 96px), 228px);
+      width: clamp(154px, 14.8vw, 212px);
+      transform: rotate(-5.2deg);
     }
 
     .layer-note {
       display: block;
       margin-top: 0;
       top: 12%;
-      right: clamp(2rem, 4vw, 4.2rem);
+      right: clamp(2rem, 4.5vw, 4.5rem);
       z-index: 19;
+    }
+
+    .canvas-note {
+      transform: rotate(4.2deg);
     }
 
     .canvas-note:focus-visible,
@@ -1083,34 +1254,41 @@ const atmosShot = atmosPreviews.desktop;
 
     .layer-time {
       display: block;
-      bottom: 3.4%;
-      right: calc(var(--gutter) + clamp(244px, 21vw, 324px) + 56px);
-      z-index: 18;
+      top: 16%;
+      left: clamp(4.5%, 9vw, 10.5%);
+      bottom: auto;
+      right: auto;
+      z-index: 17;
     }
   }
 
-  /* Compact desktop range (1024px–1279px): keep ATMOS crisp beside Bali Scenic with zero overlap on `Nanta.` */
+  /* Compact desktop range (1024px–1279px) */
   @media (min-width: 1024px) and (max-width: 1279px) {
+    .identity-foreground {
+      bottom: clamp(4.2rem, 9vh, 6rem);
+    }
+
     .layer-portrait {
       top: 5.5%;
-      right: clamp(18%, 21vw, 22%);
+      right: clamp(21%, 23vw, 25%);
+    }
+
+    .layer-outdoors {
+      left: 20%;
     }
 
     .layer-atmos {
-      top: 29%;
-      bottom: auto;
+      top: 28%;
       right: var(--gutter);
-      z-index: 15;
     }
 
     .print-atmos {
-      width: clamp(178px, 17vw, 206px);
-      transform: rotate(-3.2deg);
+      width: clamp(192px, 17.5vw, 228px);
     }
 
     .layer-time {
-      bottom: 6%;
-      right: calc(var(--gutter) + clamp(244px, 21vw, 324px) + 26px);
+      top: 13%;
+      left: 4%;
     }
   }
 </style>

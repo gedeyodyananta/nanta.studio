@@ -58,14 +58,14 @@ const formattedUpdated = new Intl.DateTimeFormat(t.locale === "id" ? "id-ID" : "
     pointer-events: none;
     color: var(--accent);
     opacity: 0.28;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Cpath d='M0 5 L4.5 1 L9 5 L4.5 9 Z M18 5 L22.5 1 L27 5 L22.5 9 Z' fill='none' stroke='%23596543' stroke-width='0.9'/%3E%3Cpath d='M12.5 5 H14.5 M30.5 5 H32.5' stroke='%23b5a48c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='5' r='1' fill='%23596543'/%3E%3Ccircle cx='22.5' cy='5' r='1' fill='%23b5a48c'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Cpath d='M0 5 L4.5 1 L9 5 L4.5 9 Z M18 5 L22.5 1 L27 5 L22.5 9 Z' fill='none' stroke='%2355613f' stroke-width='0.9'/%3E%3Cpath d='M12.5 5 H14.5 M30.5 5 H32.5' stroke='%23b7a285' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='5' r='1' fill='%2355613f'/%3E%3Ccircle cx='22.5' cy='5' r='1' fill='%23b7a285'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-position: left bottom;
   }
 
   :global([data-theme="dark"]) .endek-selvedge {
     opacity: 0.24;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Cpath d='M0 5 L4.5 1 L9 5 L4.5 9 Z M18 5 L22.5 1 L27 5 L22.5 9 Z' fill='none' stroke='%23a7b78a' stroke-width='0.9'/%3E%3Cpath d='M12.5 5 H14.5 M30.5 5 H32.5' stroke='%23b5a48c' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='5' r='1' fill='%23a7b78a'/%3E%3Ccircle cx='22.5' cy='5' r='1' fill='%23b5a48c'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Cpath d='M0 5 L4.5 1 L9 5 L4.5 9 Z M18 5 L22.5 1 L27 5 L22.5 9 Z' fill='none' stroke='%23adc08e' stroke-width='0.9'/%3E%3Cpath d='M12.5 5 H14.5 M30.5 5 H32.5' stroke='%23b7a285' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='5' r='1' fill='%23adc08e'/%3E%3Ccircle cx='22.5' cy='5' r='1' fill='%23b7a285'/%3E%3C/svg%3E");
   }
 
   .footer-inner {
@@ -84,6 +84,12 @@ const formattedUpdated = new Intl.DateTimeFormat(t.locale === "id" ? "id-ID" : "
   }
 
   .footer-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-start: -0.65rem;
     font-size: 1.4rem;
     font-weight: 800;
     line-height: 1;

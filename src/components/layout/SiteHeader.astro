@@ -266,8 +266,6 @@ const targetId = getAlternatePath(currentPath, "id");
     z-index: 40;
     height: var(--header-height);
     background-color: var(--header-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid transparent;
     transition:
       border-color 220ms var(--ease-out-expo),
@@ -275,6 +273,7 @@ const targetId = getAlternatePath(currentPath, "id");
   }
 
   .site-header.is-scrolled {
+    background-color: var(--bg);
     border-bottom-color: var(--border);
   }
 
@@ -360,12 +359,15 @@ const targetId = getAlternatePath(currentPath, "id");
   }
 
   .desktop-nav {
+    position: relative;
     display: none;
     align-items: center;
     gap: 0.35rem;
   }
 
   .nav-link {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -386,6 +388,10 @@ const targetId = getAlternatePath(currentPath, "id");
     background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
   }
 
+  .desktop-nav:global(.has-sliding-indicator) .nav-link[aria-current="page"] {
+    background-color: transparent;
+  }
+
   .header-actions {
     display: flex;
     align-items: center;
@@ -393,6 +399,7 @@ const targetId = getAlternatePath(currentPath, "id");
   }
 
   .lang-switch {
+    position: relative;
     display: inline-flex;
     align-items: center;
     padding: 0;
@@ -403,6 +410,8 @@ const targetId = getAlternatePath(currentPath, "id");
   }
 
   .lang-btn {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -425,6 +434,10 @@ const targetId = getAlternatePath(currentPath, "id");
   .lang-btn.is-active {
     background-color: var(--text-primary);
     color: var(--bg);
+  }
+
+  .lang-switch:global(.has-sliding-indicator) .lang-btn.is-active {
+    background-color: transparent;
   }
 
   .icon-btn {
@@ -734,7 +747,7 @@ const targetId = getAlternatePath(currentPath, "id");
     }
 
     .site-header {
-      background-color: color-mix(in srgb, var(--bg) 92%, transparent);
+      background-color: var(--bg);
     }
   }
 
