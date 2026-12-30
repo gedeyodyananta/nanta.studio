@@ -112,7 +112,7 @@ const githubProfileUrl =
   }
 
   .gh-section:has([data-gh-message]:not([hidden])) .gh-heading {
-    display: none;
+    opacity: 0.92;
   }
 
   .gh-section .gh-heading {
@@ -134,9 +134,9 @@ const githubProfileUrl =
 
   .gh-kicker {
     color: var(--text-secondary);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 500;
   }
 
   .gh-heading {
@@ -314,7 +314,7 @@ const githubProfileUrl =
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
     align-self: flex-end;
   }
@@ -334,9 +334,9 @@ const githubProfileUrl =
 
   .gh-col-title {
     margin: 0;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--text-secondary);
   }
 
@@ -383,7 +383,7 @@ const githubProfileUrl =
 
   .gh-list :global(.gh-row-meta) {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
     white-space: nowrap;
     flex-shrink: 0;
@@ -400,7 +400,7 @@ const githubProfileUrl =
 
   .gh-sync {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
   }
 

@@ -56,4 +56,4 @@ export const githubReposUrl = "https://github.com/gedeyodyananta?tab=repositorie
 /**
  * Update this ISO date manually when portfolio content changes (not tied to every build).
  */
-export const lastContentUpdated = "2026-12-25";
+export const lastContentUpdated = "2026-12-30";

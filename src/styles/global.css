@@ -28,6 +28,7 @@ html {
 
   ::view-transition-old(root),
   ::view-transition-new(root),
+  ::view-transition-group(.project-media),
   ::view-transition-group(project-media-bali-scenic),
   ::view-transition-group(project-media-atmos) {
     animation: none !important;
@@ -44,6 +45,7 @@ html {
     animation: page-fade-in 280ms var(--ease-out-expo) both;
   }
 
+  ::view-transition-group(.project-media),
   ::view-transition-group(project-media-bali-scenic),
   ::view-transition-group(project-media-atmos) {
     animation-duration: 520ms;
@@ -396,7 +398,25 @@ button:disabled,
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .note-item[open] .note-answer {
+  :is(
+    .btn-primary,
+    .btn-quiet,
+    .preview-tab,
+    .chapter-tab,
+    .toolkit-tab,
+    .lang-btn,
+    .icon-btn,
+    .setup-row-btn,
+    .setup-reset-btn,
+    .lb-close,
+    .lb-nav
+  ):active {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+
+  .note-item[open] .note-answer,
+  .archive-drawer[open] .archive-list {
     animation: unfold-note 260ms var(--paper-ease);
   }
 
@@ -433,6 +453,35 @@ button:disabled,
     scale: 0.98;
     rotate: 0deg;
   }
+}
+
+/* Shared sliding selection indicators (progressive enhancement via JS) */
+[data-sliding-pill] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--text-primary);
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+[data-sliding-bar] {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent);
+  pointer-events: none;
+  transform-origin: left center;
+  will-change: transform, width;
+}
+
+.desktop-nav [data-sliding-pill] {
+  background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 
 /* Ensure GSAP reveals stay visible when JS is unavailable or reduced motion is active */

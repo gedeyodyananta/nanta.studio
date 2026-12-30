@@ -1,0 +1,110 @@
+---
+import type { Dictionary, Locale } from "../../i18n/types";
+
+interface Props {
+  locale: Locale;
+  targetId: string;
+  targetEn: string;
+  label: Dictionary["nav"]["languageLabel"];
+  placement: "header" | "drawer";
+}
+
+const { locale, targetId, targetEn, label, placement } = Astro.props;
+---
+
+<div
+  class:list={["lang-switch", placement === "drawer" ? "is-drawer" : "is-header"]}
+  role="group"
+  aria-label={label}
+  data-lang-switch
+>
+  <a
+    href={targetId}
+    data-lang-link="id"
+    class:list={["lang-btn", { "is-active": locale === "id" }]}
+    aria-current={locale === "id" ? "page" : undefined}
+    lang="id"
+    hreflang="id"
+  >
+    ID
+  </a>
+  <span class="lang-sep" aria-hidden="true">
+    /
+  </span>
+  <a
+    href={targetEn}
+    data-lang-link="en"
+    class:list={["lang-btn", { "is-active": locale === "en" }]}
+    aria-current={locale === "en" ? "page" : undefined}
+    lang="en"
+    hreflang="en"
+  >
+    EN
+  </a>
+</div>
+
+<style>
+  .lang-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .lang-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 180ms var(--ease-out-expo);
+  }
+
+  .lang-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .lang-btn.is-active {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+
+  .lang-switch:global(.has-sliding-indicator) .lang-btn.is-active {
+    text-decoration: none;
+  }
+
+  .lang-switch :global([data-sliding-bar]) {
+    bottom: 9px;
+    height: 2px;
+    background-color: var(--accent);
+  }
+
+  .lang-sep {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--border-strong);
+    user-select: none;
+  }
+
+  .lang-switch.is-drawer {
+    margin-left: auto;
+    margin-right: 1rem;
+  }
+
+  @media (max-width: 767px) {
+    .lang-switch.is-header {
+      display: none;
+    }
+  }
+</style>
