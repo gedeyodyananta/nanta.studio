@@ -1017,8 +1017,8 @@ function setupHeaderIndicators(): void {
     prevLang = null;
   }
 
-  document.querySelectorAll<HTMLElement>(".lang-switch, .drawer-lang").forEach((switcher) => {
-    const moveLang = attachSlidingIndicator(switcher, "pill", 0);
+  document.querySelectorAll<HTMLElement>("[data-lang-switch]").forEach((switcher) => {
+    const moveLang = attachSlidingIndicator(switcher, "bar", 10);
     const activeLang = switcher.querySelector<HTMLAnchorElement>("[data-lang-link].is-active");
     const prevLink =
       prevLang && prevLang !== activeLang?.dataset.langLink
@@ -1195,6 +1195,7 @@ function setupPreviewSwitch(): void {
       0,
       tabs.findIndex((t) => t.getAttribute("aria-selected") === "true")
     );
+    let transitionSeq = 0;
     movePill?.(tabs[currentIdx], true);
 
     const activate = (nextBtn: HTMLButtonElement, moveFocus = false) => {
@@ -1203,10 +1204,17 @@ function setupPreviewSwitch(): void {
         if (moveFocus) nextBtn.focus();
         return;
       }
-      const dir = nextIdx >= currentIdx ? 1 : -1;
+      const prevIdx = currentIdx;
+      const dir = nextIdx >= prevIdx ? 1 : -1;
       currentIdx = nextIdx;
+      const seq = ++transitionSeq;
 
       const target = nextBtn.dataset.previewBtn;
+      const outgoing = panels.find(
+        (p) => p.dataset.previewPanel === tabs[prevIdx]?.dataset.previewBtn
+      );
+      const incoming = panels.find((p) => p.dataset.previewPanel === target);
+
       tabs.forEach((tab) => {
         const selected = tab === nextBtn;
         tab.setAttribute("aria-selected", String(selected));
@@ -1214,25 +1222,74 @@ function setupPreviewSwitch(): void {
       });
       movePill?.(nextBtn);
 
-      panels.forEach((panel) => {
-        const match = panel.dataset.previewPanel === target;
-        panel.hidden = !match;
-        if (match && !prefersReducedMotion()) {
+      if (prefersReducedMotion() || !incoming) {
+        panels.forEach((panel) => {
           gsap.killTweensOf(panel);
-          gsap.fromTo(
-            panel,
-            { opacity: 0, x: dir * 12 },
-            {
-              opacity: 1,
-              x: 0,
-              duration: 0.26,
-              ease: motion.living.ease,
-              overwrite: "auto",
-              clearProps: "transform,opacity",
-            }
-          );
-        }
+          panel.classList.remove("is-exiting");
+          panel.removeAttribute("aria-hidden");
+          panel.hidden = panel !== incoming;
+          gsap.set(panel, { clearProps: "transform,opacity,zIndex" });
+        });
+        if (moveFocus) nextBtn.focus();
+        return;
+      }
+
+      // Synchronized interruptible cross-slide on shared 16:10 grid stage (no blank/dark flash).
+      panels.forEach((panel) => {
+        if (panel === incoming || panel === outgoing) return;
+        gsap.killTweensOf(panel);
+        panel.classList.remove("is-exiting");
+        panel.hidden = true;
+        gsap.set(panel, { clearProps: "transform,opacity,zIndex" });
       });
+
+      const currentInX = Number(gsap.getProperty(incoming, "x")) || 0;
+      const currentInOpacity = incoming.hidden ? 0 : Number(gsap.getProperty(incoming, "opacity"));
+
+      if (outgoing && outgoing !== incoming) {
+        gsap.killTweensOf(outgoing);
+        outgoing.hidden = false;
+        outgoing.classList.add("is-exiting");
+        outgoing.setAttribute("aria-hidden", "true");
+        gsap.set(outgoing, { zIndex: 1 });
+        gsap.to(outgoing, {
+          opacity: 0,
+          x: -dir * 16,
+          duration: 0.24,
+          ease: motion.living.ease,
+          overwrite: "auto",
+          onComplete: () => {
+            if (seq !== transitionSeq) return;
+            outgoing.classList.remove("is-exiting");
+            outgoing.hidden = true;
+            outgoing.removeAttribute("aria-hidden");
+            gsap.set(outgoing, { clearProps: "transform,opacity,zIndex" });
+          },
+        });
+      }
+
+      gsap.killTweensOf(incoming);
+      const wasHidden = incoming.hidden;
+      incoming.classList.remove("is-exiting");
+      incoming.removeAttribute("aria-hidden");
+      incoming.hidden = false;
+      gsap.set(incoming, { zIndex: 2 });
+      gsap.fromTo(
+        incoming,
+        {
+          opacity: wasHidden ? 0 : Math.min(currentInOpacity, 0.92),
+          x: wasHidden ? dir * 16 : currentInX || dir * 16,
+        },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.28,
+          ease: motion.living.ease,
+          overwrite: "auto",
+          clearProps: "transform,opacity,zIndex",
+        }
+      );
+
       if (moveFocus) nextBtn.focus();
     };
 

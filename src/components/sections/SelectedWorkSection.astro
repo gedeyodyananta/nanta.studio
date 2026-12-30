@@ -190,7 +190,7 @@ const { t } = Astro.props;
                                         sizes="(min-width: 1024px) 190px, (min-width: 640px) 26vw, 28vw"
                                         format="webp"
                                         quality={90}
-                                        loading="lazy"
+                                        loading="eager"
                                         decoding="async"
                                         class="real-preview-img is-mobile-shot"
                                       />
@@ -200,7 +200,7 @@ const { t } = Astro.props;
                                         width={shot.width}
                                         height={shot.height}
                                         alt={shot.alt[t.locale]}
-                                        loading="lazy"
+                                        loading="eager"
                                         class="real-preview-img is-mobile-shot"
                                       />
                                     )}
@@ -502,7 +502,12 @@ const { t } = Astro.props;
     font-weight: 600;
   }
 
-  .variant-telemetry .preview-tab[aria-selected="true"] {
+  .variant-telemetry .preview-tab:hover {
+    color: var(--band-telemetry-ink);
+  }
+
+  .variant-telemetry .preview-tab[aria-selected="true"],
+  .variant-telemetry .preview-tab[aria-selected="true"]:hover {
     background-color: var(--band-telemetry-accent);
     color: #11130e;
     font-weight: 700;
@@ -545,6 +550,7 @@ const { t } = Astro.props;
     border-radius: var(--radius-pill);
     background-color: var(--surface);
     border: 1px solid var(--border);
+    overflow: hidden;
   }
 
   .preview-tab {
@@ -562,7 +568,7 @@ const { t } = Astro.props;
     font-family: var(--font-body);
     font-size: 0.86rem;
     font-weight: 500;
-    transition: color 200ms var(--ease-out-expo);
+    transition: color 180ms var(--ease-out-expo);
   }
 
   .preview-tab:hover {
@@ -575,24 +581,14 @@ const { t } = Astro.props;
     color: var(--bg);
   }
 
-  .variant-telemetry .preview-tab:hover {
-    color: var(--band-telemetry-ink);
-  }
-
-  .variant-telemetry .preview-tab[aria-selected="true"],
-  .variant-telemetry .preview-tab[aria-selected="true"]:hover {
-    background-color: var(--band-telemetry-accent);
-    color: #11130e;
-    font-weight: 700;
-  }
-
-  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"] {
-    background-color: transparent;
-  }
-
+  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"],
+  .preview-tablist:global(.has-sliding-indicator) .preview-tab[aria-selected="true"]:hover,
   .variant-telemetry
     .preview-tablist:global(.has-sliding-indicator)
-    .preview-tab[aria-selected="true"] {
+    .preview-tab[aria-selected="true"],
+  .variant-telemetry
+    .preview-tablist:global(.has-sliding-indicator)
+    .preview-tab[aria-selected="true"]:hover {
     background-color: transparent;
   }
 
@@ -630,6 +626,8 @@ const { t } = Astro.props;
   .showcase-mat {
     position: relative;
     z-index: 1;
+    display: grid;
+    aspect-ratio: 16 / 10;
     padding: 0;
     background-color: var(--surface-elevated);
     border: 1px solid var(--border);
@@ -647,13 +645,24 @@ const { t } = Astro.props;
   .variant-telemetry .showcase-mat {
     border-radius: 3px;
     border-color: var(--band-telemetry-border);
-    background-color: #10110e;
+    background-color: var(--band-telemetry-bg);
     box-shadow: none;
     transform: none;
   }
 
+  .preview-panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    will-change: transform, opacity;
+  }
+
   .preview-panel[hidden] {
     display: none;
+  }
+
+  .preview-panel.is-exiting {
+    pointer-events: none;
   }
 
   .frame-trigger {
