@@ -15,6 +15,34 @@ export interface ProjectChapter {
   note?: string;
 }
 
+export interface ProjectNarrativeRow {
+  kicker: string;
+  heading: string;
+  body: string;
+  note?: string;
+  points?: string[];
+}
+
+export interface ProjectWorkflowColumn {
+  label: string;
+  title: string;
+  steps: string[];
+}
+
+export interface ProjectWorkflowComparison {
+  heading: string;
+  intro: string;
+  before: ProjectWorkflowColumn;
+  after: ProjectWorkflowColumn;
+  evidenceNote: string;
+}
+
+export interface ProjectUpcomingNote {
+  label: string;
+  heading: string;
+  body: string;
+}
+
 export interface ProjectLocalizedContent {
   tagline: string;
   summary: string;
@@ -22,7 +50,9 @@ export interface ProjectLocalizedContent {
   callout?: string;
   meta: Array<{ label: string; value: string }>;
   chapters: ProjectChapter[];
-  narrativeRows: Array<{ kicker: string; heading: string; body: string; note?: string }>;
+  narrativeRows: ProjectNarrativeRow[];
+  workflowComparison?: ProjectWorkflowComparison;
+  upcomingNote?: ProjectUpcomingNote;
   highlightsHeading: string;
   highlights: string[];
   stackHeading: string;
@@ -42,11 +72,17 @@ export interface ProjectLocalizedContent {
   nextCta: string;
 }
 
+export type ProjectThemeVariant = "editorial" | "telemetry";
+
 export interface ProjectData {
-  id: "bali-scenic" | "atmos";
+  id: string;
   index: string;
   title: string;
   slug: Record<Locale, string>;
+  featured: boolean;
+  order: number;
+  themeVariant: ProjectThemeVariant;
+  year?: string;
   visibility: "private" | "public";
   repoUrl: string | null;
   demoUrl: string | null;
@@ -60,12 +96,11 @@ export interface ProjectData {
 }
 
 /**
- * Only two featured projects (per owner direction):
- * 1. Bali Scenic — public university team project.
- * 2. ATMOS — verified from gedeyodyananta/atmos-weather README.md & package.json.
- * LinkVault and portofolio-ukmcc2026 are intentionally excluded.
+ * Scalable project registry. Add future projects here and mark `featured: true`
+ * to display them on the homepage; non-featured entries appear automatically in
+ * the expandable archive below Selected Work when present.
  */
-export const featuredProjects: ProjectData[] = [
+export const projectRegistry: ProjectData[] = [
   {
     id: "bali-scenic",
     index: "01",
@@ -74,6 +109,9 @@ export const featuredProjects: ProjectData[] = [
       en: "/work/bali-scenic/",
       id: "/id/proyek/bali-scenic/",
     },
+    featured: true,
+    order: 1,
+    themeVariant: "editorial",
     visibility: "public",
     repoUrl: "https://github.com/gedeyodyananta/baliscenic-pbl-3a2",
     demoUrl: null,
@@ -83,35 +121,35 @@ export const featuredProjects: ProjectData[] = [
     content: {
       en: {
         tagline: "Tourism Booking Platform",
-        badge: "Project-Based Learning (PBL)",
+        badge: "University team project",
         summary:
-          "Our university team built a way to check availability and book tickets for natural attractions across Bali.",
+          "A collaborative university web app at Politeknik Negeri Bali that evolved from manual approval and transfer screenshots into a bilingual booking flow with simulated Midtrans Snap Sandbox payments.",
         callout:
-          "Payments use Midtrans Sandbox reconciliation (test mode only, no live production transactions).",
+          "Payments use simulated Midtrans Snap Sandbox checkout with no real money. E-tickets are issued only after the simulated payment is verified.",
         meta: [
           { label: "Role", value: "Team Lead & Development Contributor" },
-          { label: "Type", value: "Project-Based Learning (PBL)" },
+          { label: "Format", value: "Project-based learning team project" },
           { label: "Institution", value: "Politeknik Negeri Bali" },
           { label: "Repository", value: "Public" },
-          { label: "Payments", value: "Midtrans Sandbox" },
+          { label: "Payments", value: "Simulated (Midtrans Sandbox)" },
         ],
         chapters: [
           {
             id: "overview",
             label: "Overview",
-            heading: "What happens after checkout?",
-            body: "Each payment attempt leaves a record. The server checks the booking against Midtrans Sandbox so the team can trace how its payment status changed.",
+            heading: "From manual confirmation to automated checks.",
+            body: "After our first presentation, lecturer feedback pushed the team to drop screenshot-based payment approval and build a clearer 3-step booking flow backed by Midtrans Snap Sandbox.",
           },
           {
             id: "features",
             label: "Features",
-            heading: "Built beyond a simple ticket form.",
-            body: "Includes customer reviews with moderation, reporting, and voucher rewards, saved destinations, in-app customer notifications, scheduler-driven booking completion, and an admin analytics dashboard.",
+            heading: "Built for local and international visitors.",
+            body: "Pairs bilingual English and Indonesian pages with paid natural attractions, a 24-hour payment deadline, saved destinations, moderated reviews with voucher rewards, notifications, and admin analytics.",
           },
           {
             id: "testing",
             label: "Testing",
-            heading: "Backed by automated Laravel feature checks.",
+            heading: "Core flows covered by automated checks.",
             body: "Documented on GitHub with 40+ PHPUnit feature tests covering core application workflows.",
           },
           {
@@ -123,65 +161,119 @@ export const featuredProjects: ProjectData[] = [
         ],
         narrativeRows: [
           {
-            kicker: "Overview",
-            heading: "One booking, two perspectives.",
-            body: "I led the team and contributed to development for this university project at Politeknik Negeri Bali. Visitors need to know which tickets are available. The team managing bookings needs to see what happened after each payment attempt.",
+            kicker: "Starting point",
+            heading: "Fragmented information and offline ticket queues.",
+            body: "Planning a trip to Bali's natural attractions often means piecing together prices, locations, and opening details from separate places, then buying tickets directly on site. We started Bali Scenic as a Project-Based Learning (PBL) team project to bring destination info and online ticket booking into one reliable web flow.",
           },
           {
-            kicker: "Payments",
-            heading: "Midtrans integration with reconciliation logs.",
-            body: "The booking flow integrates the Midtrans payment gateway with server-side reconciliation and a payment attempts log so transaction states stay traceable. Payments run in Sandbox mode.",
+            kicker: "First presentation",
+            heading: "An initial proposal built around manual approval.",
+            body: "At our proposal and first presentation, we pitched the core concept with a manual workflow: visitors booked a ticket, uploaded a payment transfer screenshot, and waited for an admin to review and approve the order before receiving a ticket. It proved the idea on paper, yet it also exposed clear operational bottlenecks.",
           },
           {
-            kicker: "Operations",
-            heading: "Reviews, notifications, and admin analytics.",
-            body: "Beyond booking, the platform includes a review system with moderation, reporting, and voucher rewards, saved destinations, in-app customer notifications, scheduler-driven booking completion, and an admin analytics dashboard.",
+            kicker: "Lecturer feedback",
+            heading: "Five concrete notes that reshaped the product.",
+            body: "After reviewing our first presentation, our lecturers gave focused direction that shifted how we scoped and built the platform:",
+            points: [
+              "Focus the catalog on paid natural attractions rather than trying to cover every free viewpoint.",
+              "Define clear booking time limits so unpaid reservations do not stay open indefinitely.",
+              "Use reliable, verifiable destination data instead of loose placeholder entries.",
+              "Support both Indonesian and international visitors across navigation and content.",
+              "Simplify the booking and payment flow so visitors spend fewer steps checking out.",
+            ],
           },
           {
-            kicker: "Testing",
-            heading: "40+ PHPUnit feature tests.",
-            body: "Core application workflows are backed by more than 40 automated PHPUnit feature tests.",
+            kicker: "Key decisions",
+            heading: "Why we replaced manual checks with Midtrans Snap Sandbox.",
+            body: "Manual approval created friction on both sides: visitors waited without instant confirmation, and admins had to inspect transfer screenshots one by one. Moving to Midtrans Snap Sandbox let the server verify payment status automatically, record each payment attempt, and issue an official e-ticket only after confirmation. We also added a visible 24-hour payment deadline (seen in the checkout screen below) and reorganized booking into three clear steps: Booking, Payment, and E-ticket.",
+            note: "All payments are simulated in Midtrans Snap Sandbox with no real money. E-tickets are issued only after the simulated payment is verified.",
+          },
+          {
+            kicker: "Challenges",
+            heading: "Balancing scope, bilingual clarity, and payment states.",
+            body: "Tightening our scope around paid destinations required trimming ideas early and making trade-offs together. Keeping English and Indonesian copy consistent across destination details, checkout states, and admin moderation added extra maintenance, while handling pending or cancelled payment states forced us to think beyond the happy path. Automated PHPUnit feature tests (40+) helped catch regressions as the flow evolved.",
+          },
+          {
+            kicker: "Team lead reflection",
+            heading: "What leading the revision taught me.",
+            body: "As project team leader, I learned that a working prototype is only the starting point. Translating lecturer feedback into clear priorities, keeping the team aligned on one simplified flow, and deciding what to improve first mattered as much as writing code. Checking the product from a visitor's perspective (can they tell if their payment is pending, expired, or verified?) sharpened how I approach software quality.",
           },
         ],
-        highlightsHeading: "Key features",
+        workflowComparison: {
+          heading: "How the booking workflow evolved",
+          intro:
+            "Side-by-side comparison between the original proposal flow and the revised build documented in the screenshots below.",
+          before: {
+            label: "Original workflow",
+            title: "Manual admin verification",
+            steps: [
+              "Visitor submits a booking without a fixed payment deadline.",
+              "Visitor transfers manually and uploads a payment screenshot.",
+              "Admin inspects the screenshot and approves the order by hand.",
+              "Confirmation is delayed until an admin completes the review.",
+            ],
+          },
+          after: {
+            label: "Revised workflow",
+            title: "Simpler Midtrans Snap Sandbox flow",
+            steps: [
+              "3-step booking flow (Booking, Payment, E-ticket) with a 24-hour payment deadline.",
+              "Visitor pays directly through Midtrans Snap Sandbox test checkout.",
+              "Server verifies payment status automatically and logs each payment attempt.",
+              "Verified orders generate an official e-ticket with download, print, and copy options.",
+            ],
+          },
+          evidenceNote:
+            "Note on visual evidence: earlier manual-approval screens are not archived in this repository, so the gallery below documents the revised build only.",
+        },
+        highlightsHeading: "Other improvements in the revised build",
         highlights: [
-          "Destination catalog with availability management and cover photography",
-          "Booking flow with Midtrans payment gateway, server-side reconciliation, and payment attempts log",
-          "Review system with moderation, reporting, and voucher rewards",
-          "Saved destinations and in-app customer notifications",
-          "Scheduler-driven booking completion and admin analytics dashboard",
-          "40+ PHPUnit feature tests",
+          "Bilingual Indonesian and English experience for local and international visitors",
+          "Redesigned UI across landing, destination detail, checkout, e-ticket, and mobile views",
+          "Moderated review system with reporting, moderation settings, audit logs, and voucher rewards",
+          "Saved destinations (wishlist) and in-app customer notifications",
+          "Scheduler-driven booking completion and admin sales analytics dashboard",
+          "40+ PHPUnit feature tests covering core Laravel workflows",
         ],
+        upcomingNote: {
+          label: "Final presentation",
+          heading: "Not presented yet.",
+          body: "The final PBL presentation has not taken place yet. Actual lecturer feedback, Q&A notes, and post-presentation reflections will be added here once the session is complete.",
+        },
         stackHeading: "Tech stack",
-        galleryHeading: "Booking flow",
+        galleryHeading: "Revised build screens",
         galleryNote:
-          "Curated screens from the visitor landing page through Midtrans Sandbox booking, e-ticket confirmation, mobile views, and admin analytics.",
+          "Current screenshots tracing the revised visitor journey from landing page to Air Terjun Sekumpul, 24-hour Midtrans Snap Sandbox checkout, confirmed e-ticket, mobile views, and admin analytics.",
         gallerySlots: [
           {
             label: "Homepage",
-            description: "Landing page featuring Kelingking Beach and the destination entry point.",
+            description:
+              "Redesigned landing page featuring Kelingking Beach and the catalog entry point.",
           },
           {
             label: "Destination detail",
             description:
-              "Air Terjun Sekumpul page showing ticket price, availability, and booking panel.",
+              "Air Terjun Sekumpul page showing ticket price (Rp 20.000), availability, wishlist toggle, and sign-in to book.",
           },
           {
             label: "Booking & Midtrans Sandbox",
             description:
-              "Order waiting for confirmation via Midtrans Snap in test mode (no live charges).",
+              "Revised 3-step checkout showing the 24-hour payment deadline, pending status, and Midtrans Snap Sandbox action.",
           },
           {
             label: "Confirmed e-ticket",
-            description: "Official entry pass issued after verified Sandbox payment.",
+            description:
+              "Official entry pass (BS-6333C741) issued automatically after verified Sandbox payment, with download, print, and copy actions.",
           },
           {
             label: "Mobile views",
-            description: "Homepage, Sekumpul detail, and confirmed entry ticket on phone screens.",
+            description:
+              "Homepage, Sekumpul detail, and confirmed entry ticket adapted for phone screens.",
           },
           {
             label: "Admin analytics dashboard",
-            description: "Summary of bookings, ticket revenue chart, and recent customer orders.",
+            description:
+              "Indonesian admin overview with bookings summary, daily chart, recent orders, and review moderation queue.",
           },
         ],
         devDesktopLabel: "Desktop preview",
@@ -195,35 +287,35 @@ export const featuredProjects: ProjectData[] = [
       },
       id: {
         tagline: "Platform Pemesanan Wisata",
-        badge: "Proyek tim (PBL)",
+        badge: "Proyek tim kuliah",
         summary:
-          "Bersama tim di kampus, aku mengembangkan aplikasi untuk mengecek ketersediaan dan memesan tiket wisata alam di Bali.",
+          "Proyek kolaboratif di Politeknik Negeri Bali yang berkembang dari konfirmasi manual dan unggah bukti transfer menjadi alur pemesanan dwibahasa dengan simulasi pembayaran Midtrans Snap Sandbox.",
         callout:
-          "Pembayaran menggunakan rekonsiliasi Midtrans Sandbox (mode uji coba, bukan transaksi produksi).",
+          "Pembayaran menggunakan simulasi Midtrans Snap Sandbox tanpa uang asli. E-ticket terbit hanya setelah pembayaran simulasi terverifikasi.",
         meta: [
           { label: "Peran", value: "Ketua Tim & Kontributor Pengembangan" },
-          { label: "Jenis", value: "Proyek tim (PBL)" },
+          { label: "Jenis", value: "Proyek tim project-based learning" },
           { label: "Institusi", value: "Politeknik Negeri Bali" },
           { label: "Repositori", value: "Publik" },
-          { label: "Pembayaran", value: "Midtrans Sandbox" },
+          { label: "Pembayaran", value: "Simulasi (Midtrans Sandbox)" },
         ],
         chapters: [
           {
             id: "overview",
             label: "Gambaran",
-            heading: "Apa yang terjadi setelah pemesanan?",
-            body: "Sistem mencatat setiap percobaan pembayaran. Server mencocokkan status pesanan dengan data Midtrans Sandbox agar tim bisa menelusuri perubahan statusnya.",
+            heading: "Dari konfirmasi manual ke verifikasi otomatis.",
+            body: "Setelah presentasi awal, masukan dosen mendorong tim mengganti persetujuan bukti transfer manual dengan alur pemesanan 3 langkah berbasis Midtrans Snap Sandbox.",
           },
           {
             id: "features",
             label: "Fitur",
-            heading: "Lebih dari sekadar formulir tiket sederhana.",
-            body: "Mencakup sistem ulasan dengan moderasi, pelaporan, dan hadiah voucher, destinasi tersimpan, notifikasi pelanggan dalam aplikasi, penyelesaian pemesanan otomatis lewat scheduler, serta dashboard analitik admin.",
+            heading: "Dirancang untuk wisatawan lokal dan mancanegara.",
+            body: "Menghadirkan halaman dwibahasa Indonesia dan Inggris, destinasi alam berbayar, batas waktu bayar 24 jam, destinasi tersimpan, ulasan bermoderasi dengan hadiah voucher, notifikasi, dan analitik admin.",
           },
           {
             id: "testing",
             label: "Pengujian",
-            heading: "Didukung pengujian fitur Laravel otomatis.",
+            heading: "Alur utama dijaga pengujian otomatis.",
             body: "Terdokumentasi di GitHub dengan 40+ feature test PHPUnit yang mencakup alur utama aplikasi.",
           },
           {
@@ -235,66 +327,119 @@ export const featuredProjects: ProjectData[] = [
         ],
         narrativeRows: [
           {
-            kicker: "Gambaran",
-            heading: "Satu pesanan dari dua sisi.",
-            body: "Di proyek kampus ini, aku memimpin tim dan ikut mengembangkan aplikasi. Pengunjung perlu tahu tiket mana yang tersedia. Pengelola perlu menelusuri apa yang terjadi setelah setiap percobaan pembayaran.",
+            kicker: "Titik awal",
+            heading: "Informasi wisata yang tersebar dan pemesanan offline.",
+            body: "Mencari informasi wisata alam di Bali sering mengharuskan pengunjung mengumpulkan harga tiket, lokasi, dan detail kunjungan dari berbagai sumber, lalu tetap membeli tiket secara offline di tempat. Kami memulai Bali Scenic sebagai proyek tim Project-Based Learning (PBL) untuk menyatukan informasi destinasi dan pemesanan tiket online dalam satu alur web.",
           },
           {
-            kicker: "Pembayaran",
-            heading: "Integrasi Midtrans dengan log rekonsiliasi.",
-            body: "Alur booking mengintegrasikan Midtrans dengan rekonsiliasi sisi server dan pencatatan percobaan pembayaran agar status transaksi tetap terlacak. Transaksi berjalan dalam mode Sandbox.",
+            kicker: "Presentasi awal",
+            heading: "Proposal pertama yang masih mengandalkan alur manual.",
+            body: "Pada proposal dan presentasi pertama, kami mengajukan konsep pemesanan manual: pengunjung memesan tiket, mengunggah tangkapan layar bukti transfer, lalu menunggu admin memeriksa dan menyetujui pesanan sebelum tiket diberikan. Alur ini membantu menjelaskan ide awal, tetapi juga memperlihatkan proses yang rawan terlambat dan tidak praktis.",
           },
           {
-            kicker: "Operasional",
-            heading: "Ulasan, notifikasi, dan analitik admin.",
-            body: "Selain pemesanan, platform ini menyediakan sistem ulasan bermoderasi dengan pelaporan dan hadiah voucher, destinasi tersimpan, notifikasi pelanggan dalam aplikasi, penyelesaian booking otomatis lewat scheduler, dan dashboard analitik admin.",
+            kicker: "Masukan dosen",
+            heading: "Lima catatan dosen yang mengubah arah pengembangan.",
+            body: "Setelah meninjau presentasi pertama, dosen memberikan arahan spesifik yang langsung membentuk ulang cakupan dan pengalaman produk kami:",
+            points: [
+              "Berfokus pada destinasi wisata alam berbayar agar cakupan proyek lebih realistis.",
+              "Menetapkan batas waktu pemesanan agar pesanan yang belum dibayar tidak menggantung.",
+              "Menggunakan data destinasi yang tepercaya dan dapat dipertanggungjawabkan.",
+              "Mendukung pengunjung Indonesia maupun internasional pada konten dan navigasi.",
+              "Menyederhanakan alur pemesanan dan pembayaran agar proses checkout lebih ringkas.",
+            ],
           },
           {
-            kicker: "Pengujian",
-            heading: "40+ PHPUnit feature tests.",
-            body: "Alur utama aplikasi diuji melalui lebih dari 40 feature test PHPUnit otomatis.",
+            kicker: "Keputusan utama",
+            heading: "Mengganti verifikasi manual dengan Midtrans Snap Sandbox.",
+            body: "Persetujuan manual menyulitkan kedua sisi: pengunjung tidak langsung mendapat kepastian, sementara admin harus mengecek bukti transfer satu per satu. Integrasi Midtrans Snap Sandbox memungkinkan server memverifikasi status pembayaran secara otomatis, mencatat setiap percobaan pembayaran, dan menerbitkan e-ticket hanya setelah pembayaran terkonfirmasi. Kami juga menampilkan batas waktu bayar 24 jam (terlihat pada layar checkout di bawah) dan merapikan proses menjadi 3 langkah jelas: Booking, Payment, dan E-ticket.",
+            note: "Seluruh pembayaran disimulasikan melalui Midtrans Snap Sandbox tanpa uang asli. E-ticket terbit hanya setelah pembayaran simulasi terverifikasi.",
+          },
+          {
+            kicker: "Tantangan",
+            heading: "Menjaga cakupan, konsistensi dwibahasa, dan status pesanan.",
+            body: "Memfokuskan produk pada destinasi berbayar membuat tim harus berani memangkas fitur yang kurang relevan sejak awal. Menjaga konsistensi teks Indonesia dan Inggris di halaman destinasi, status pembayaran, dan panel admin juga menambah pekerjaan perawatan. Selain itu, menangani kondisi pending dan pembatalan memaksa kami memikirkan skenario di luar alur berhasil saja. Lebih dari 40 feature test PHPUnit membantu menjaga alur inti tetap stabil saat revisi berjalan.",
+          },
+          {
+            kicker: "Refleksi ketua tim",
+            heading: "Hal yang kupelajari saat memimpin revisi.",
+            body: "Sebagai ketua tim, aku belajar bahwa prototipe pertama baru langkah awal. Menerjemahkan masukan dosen menjadi prioritas kerja, menjaga tim tetap sepakat pada alur yang sederhana, dan memutuskan perbaikan mana yang paling berdampak sama pentingnya dengan menulis kode. Melihat aplikasi dari sudut pandang pengunjung (apakah status pembayaran pending, kedaluwarsa, atau terverifikasi mudah dipahami?) mengubah caraku menilai kualitas produk.",
           },
         ],
-        highlightsHeading: "Fitur utama",
+        workflowComparison: {
+          heading: "Perubahan alur pemesanan",
+          intro:
+            "Perbandingan alur proposal awal dengan hasil revisi yang terdokumentasi pada tangkapan layar di bawah.",
+          before: {
+            label: "Alur awal",
+            title: "Persetujuan admin secara manual",
+            steps: [
+              "Pengunjung mengirim pesanan tanpa batas waktu pembayaran yang jelas.",
+              "Pengunjung mentransfer manual lalu mengunggah tangkapan layar bukti bayar.",
+              "Admin memeriksa bukti transfer dan menyetujui pesanan satu per satu.",
+              "Konfirmasi tiket tertunda sampai admin selesai melakukan verifikasi.",
+            ],
+          },
+          after: {
+            label: "Alur revisi",
+            title: "Alur ringkas dengan Midtrans Snap Sandbox",
+            steps: [
+              "Pemesanan 3 langkah (Booking, Payment, E-ticket) dengan batas waktu bayar 24 jam.",
+              "Pengunjung membayar lewat checkout uji coba Midtrans Snap Sandbox.",
+              "Server memverifikasi status pembayaran otomatis dan mencatat riwayat percobaan bayar.",
+              "Pesanan terverifikasi menghasilkan e-ticket resmi dengan opsi unduh, cetak, dan salin kode.",
+            ],
+          },
+          evidenceNote:
+            "Catatan bukti visual: tangkapan layar alur manual awal tidak tersimpan di repositori ini, sehingga galeri di bawah hanya menampilkan hasil revisi.",
+        },
+        highlightsHeading: "Penyempurnaan lainnya pada hasil revisi",
         highlights: [
-          "Katalog destinasi dengan manajemen ketersediaan dan foto sampul",
-          "Alur pemesanan dengan Midtrans, rekonsiliasi sisi server, dan log percobaan pembayaran",
-          "Sistem ulasan dengan moderasi, pelaporan, dan hadiah voucher",
-          "Destinasi tersimpan dan notifikasi pelanggan dalam aplikasi",
-          "Penyelesaian pemesanan berbasis scheduler dan dashboard analitik admin",
-          "40+ PHPUnit feature tests",
+          "Antarmuka dwibahasa Indonesia dan Inggris untuk pengunjung lokal dan internasional",
+          "Desain ulang UI pada beranda, detail destinasi, checkout, e-ticket, dan tampilan mobile",
+          "Sistem ulasan bermoderasi dengan pelaporan, pengaturan moderasi, log audit, dan hadiah voucher",
+          "Destinasi tersimpan (wishlist) dan notifikasi pelanggan dalam aplikasi",
+          "Penyelesaian pemesanan otomatis lewat scheduler dan dashboard analitik admin",
+          "40+ feature test PHPUnit untuk alur utama aplikasi",
         ],
+        upcomingNote: {
+          label: "Presentasi akhir",
+          heading: "Belum dilaksanakan.",
+          body: "Presentasi akhir PBL belum berlangsung. Masukan langsung dari dosen, catatan tanya jawab, dan refleksi akhir akan ditambahkan di sini setelah sesi selesai.",
+        },
         stackHeading: "Teknologi",
-        galleryHeading: "Alur pemesanan",
+        galleryHeading: "Tampilan hasil revisi",
         galleryNote:
-          "Pilihan layar dari halaman utama, detail destinasi, pembayaran Midtrans Sandbox, e-ticket, tampilan mobile, hingga dashboard admin.",
+          "Tangkapan layar terbaru yang mengikuti alur pengunjung dari beranda, detail Air Terjun Sekumpul, checkout Midtrans Snap Sandbox dengan batas waktu 24 jam, e-ticket terkonfirmasi, tampilan mobile, hingga dashboard admin.",
         gallerySlots: [
           {
             label: "Beranda",
-            description: "Halaman utama dengan foto Kelingking Beach dan akses ke katalog wisata.",
+            description:
+              "Desain ulang halaman utama dengan foto Kelingking Beach dan akses ke katalog wisata.",
           },
           {
             label: "Detail destinasi",
             description:
-              "Halaman Air Terjun Sekumpul dengan harga tiket, status ketersediaan, dan panel pesan.",
+              "Halaman Air Terjun Sekumpul menampilkan harga tiket (Rp 20.000), status ketersediaan, tombol simpan, dan masuk untuk memesan.",
           },
           {
             label: "Pemesanan & Midtrans Sandbox",
             description:
-              "Pesanan menunggu konfirmasi lewat Midtrans Snap mode uji coba (tanpa transaksi asli).",
+              "Alur checkout 3 langkah revisi dengan batas waktu bayar 24 jam, status menunggu konfirmasi, dan tombol Midtrans Snap Sandbox.",
           },
           {
             label: "E-ticket terkonfirmasi",
-            description: "Tiket masuk resmi setelah pembayaran Sandbox terverifikasi.",
+            description:
+              "Tiket masuk resmi (BS-6333C741) terbit otomatis setelah pembayaran Sandbox terverifikasi, lengkap dengan unduh, cetak, dan salin kode.",
           },
           {
             label: "Tampilan mobile",
-            description: "Beranda, detail Sekumpul, dan e-ticket terkonfirmasi di layar ponsel.",
+            description:
+              "Beranda, detail Sekumpul, dan e-ticket terkonfirmasi yang diadaptasi untuk layar ponsel.",
           },
           {
             label: "Dashboard analitik admin",
             description:
-              "Ringkasan jumlah pemesanan, grafik pendapatan tiket, dan pesanan terbaru.",
+              "Ringkasan admin berbahasa Indonesia dengan statistik pesanan, grafik harian, pesanan terbaru, dan antrean moderasi ulasan.",
           },
         ],
         devDesktopLabel: "Pratinjau desktop",
@@ -316,6 +461,9 @@ export const featuredProjects: ProjectData[] = [
       en: "/work/atmos/",
       id: "/id/proyek/atmos/",
     },
+    featured: true,
+    order: 2,
+    themeVariant: "telemetry",
     visibility: "public",
     repoUrl: "https://github.com/gedeyodyananta/atmos-weather",
     demoUrl: "https://atmos-weather-azure.vercel.app",
@@ -544,6 +692,14 @@ export const featuredProjects: ProjectData[] = [
   },
 ];
 
-export function getProjectById(id: ProjectData["id"]): ProjectData {
-  return featuredProjects.find((p) => p.id === id) ?? featuredProjects[0];
+export const featuredProjects: ProjectData[] = projectRegistry
+  .filter((project) => project.featured)
+  .sort((a, b) => a.order - b.order);
+
+export const archiveProjects: ProjectData[] = projectRegistry
+  .filter((project) => !project.featured)
+  .sort((a, b) => a.order - b.order);
+
+export function getProjectById(id: string): ProjectData {
+  return projectRegistry.find((p) => p.id === id) ?? featuredProjects[0];
 }
